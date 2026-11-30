@@ -111,7 +111,7 @@ function renderHome() {
       <section class="card" style="margin-bottom:20px;">
         <div class="section-head">
           <h3>Chính khóa JPD123 — Giáo trình Dekiru Nihongo (Bài 4–7)</h3>
-          <span class="text-muted">282 Từ vựng • 43 Kanji chính thức • 35 Ngữ pháp</span>
+          <span class="text-muted">${coreLessons.reduce((s, l) => s + (l.vocab ? l.vocab.length : 0), 0)} Từ vựng (giáo trình + slide/bài tập) • ${coreLessons.reduce((s, l) => s + (l.kanji ? l.kanji.length : 0), 0)} Kanji chính thức • ${coreLessons.reduce((s, l) => s + (l.grammar ? l.grammar.length : 0), 0)} Ngữ pháp</span>
         </div>
         <div class="lesson-overview-list">
           ${coreLessons.map(l => {
