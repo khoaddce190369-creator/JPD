@@ -1,19 +1,302 @@
 /* ============================================================
-   data.js — JPD123 Study Hub Ultimate Engine
-   - 500 từ vựng Bài 1–7 kèm cách đọc chuẩn
-   - 10 Đề Midterm chuẩn Bài 4–5 (150 câu không trùng lặp)
-   - Lộ trình 21 Ngày thi đấu bám sát lịch 30/11 -> 20/12
-   - Ngân hàng Speaking FE chuẩn Min Thep (35 bài đọc audio + 63 câu talking + 62 tranh)
-   - Đầy đủ GRAMMAR_BANK, ROADMAP, SPEAKING_BANK, SPEAKING_DATA
+   data.js — JPD123 Study Hub (Chuẩn Syllabus FPT University ID 14470)
+   - Bài 4–7: Giáo trình Dekiru Nihongo Sơ cấp 1 (Từ vựng, Ngữ pháp, 43 Kanji)
+   - Bài 1–3: Nền tảng JPD113 (Phân loại 🟢 Quan trọng -> 🟡 Nên học -> 🔴 Không cần học)
+   - Lộ trình 20 Sessions (60 Tiết) chuẩn FPT + Lộ trình ôn thi 10 ngày
+   - Hướng dẫn Speaking FPT (45/45/10), Đề Demo A-0/B-0 & Ngân hàng Speaking
    ============================================================ */
+
+const SYLLABUS_INFO = {
+  "id": 14470,
+  "code": "JPD123",
+  "name": "Elementary Japanese 1-A1.2 (Tiếng Nhật sơ cấp 1-A1.2)",
+  "credits": 3,
+  "prerequisite": "JPD113",
+  "timeAllocation": "150 giờ (45 giờ trên lớp = 20 sessions × 135 phút + 1 giờ thi + 104 giờ tự học)",
+  "decision": "1028/QĐ-ĐHFPT (21/08/2026)",
+  "passCondition": "Điểm quá trình > 0 • Thi cuối kỳ >= 4/10 • Tổng điểm >= 5/10 • Không kỹ năng FE nào bị 0 • Tham dự >= 80% số giờ học",
+  "materials": [
+    {
+      "name": "できる日本語 初級 本冊 (Giáo trình chính Dekiru quyển đỏ)",
+      "author": "嶋田和子",
+      "year": "2011",
+      "isMain": true
+    },
+    {
+      "name": "わたしのことばノート 初級 (Sổ từ vựng)",
+      "author": "嶋田和子",
+      "year": "2012",
+      "isMain": false
+    },
+    {
+      "name": "わたしの文法ノート 初級 (Sổ ngữ pháp)",
+      "author": "嶋田和子",
+      "year": "2011",
+      "isMain": false
+    },
+    {
+      "name": "漢字たまご 初級 (Giáo trình Kanji)",
+      "author": "有山優樹 & 嶋田和子",
+      "year": "2012",
+      "isMain": false
+    }
+  ],
+  "clos": [
+    {
+      "code": "CLO1",
+      "desc": "Ghi nhớ gần 300 từ vựng, hơn 40 chữ Hán (43 chữ chính thức Bài 4–7), gần 30 cấu trúc ngữ pháp cơ bản."
+    },
+    {
+      "code": "CLO2",
+      "desc": "Vận dụng để: (1) giới thiệu quê hương; (2) nói về dự định/việc làm ngày nghỉ; (3) rủ bạn & hẹn lịch; (4) mô tả vị trí xung quanh & nhờ vả/đề xuất."
+    },
+    {
+      "code": "CLO3",
+      "desc": "Đọc hiểu được đoạn văn ngắn trình độ sơ cấp bằng tiếng Nhật."
+    },
+    {
+      "code": "CLO4",
+      "desc": "Rèn luyện kỹ năng làm việc nhóm thông qua các hoạt động role-play trên lớp."
+    }
+  ],
+  "assessments": [
+    {
+      "name": "Tham gia giờ học tại giảng đường",
+      "weight": "15%",
+      "type": "On-going",
+      "detail": "Chuyên cần (5%) + Thái độ, tích cực trên lớp (10%). Bắt buộc >= 80% số giờ."
+    },
+    {
+      "name": "Small Test 1 (Bài 4 & 5)",
+      "weight": "20%",
+      "type": "On-going (Tiết 31)",
+      "detail": "Trắc nghiệm 30–35 câu trong 35 phút (Từ vựng, Kanji, Ngữ pháp, Đọc hiểu Bài 4–5)."
+    },
+    {
+      "name": "Small Test 2 (Bài 6 & 7)",
+      "weight": "20%",
+      "type": "On-going (Tiết 58)",
+      "detail": "Trắc nghiệm 30–35 câu trong 35 phút (Từ vựng, Kanji, Ngữ pháp, Đọc hiểu Bài 6–7)."
+    },
+    {
+      "name": "Final Exam: Phần Nói (Speaking)",
+      "weight": "30%",
+      "type": "Final Exam (10'/SV)",
+      "detail": "Đọc 1 đoạn văn (~150 chữ, 5–7 Hán tự, 2–4 Katakana) + Trả lời 3 câu hỏi Q&A."
+    },
+    {
+      "name": "Final Exam: Trắc nghiệm tổng hợp",
+      "weight": "15%",
+      "type": "Final Exam (30')",
+      "detail": "30 câu trong 30 phút (Từ vựng, Ngữ pháp, Chữ Hán, Đọc hiểu Bài 4–7)."
+    }
+  ]
+};
+
+const FPT_SPEAKING_GUIDE = {
+  "rubric": [
+    {
+      "part": "1. READING",
+      "points": "45 / 100 điểm",
+      "desc": "Đọc trôi chảy 1 đoạn văn khoảng 150 chữ (gồm Hiragana, tối thiểu 5–7 chữ Hán, 2–4 chữ Katakana). Chuẩn bị 20 giây trước khi đọc."
+    },
+    {
+      "part": "2. Q&A (3 câu hỏi)",
+      "points": "45 / 100 điểm",
+      "desc": "Trả lời 3 câu hỏi ngẫu nhiên từ mã đề B: gồm 1 câu hỏi dựa vào tranh & 2 câu hỏi không có tranh. Mỗi câu hỏi tối đa 3 lần, mỗi lần suy nghĩ không quá 10 giây."
+    },
+    {
+      "part": "3. TÁC PHONG & PHÁT ÂM",
+      "points": "10 / 100 điểm",
+      "desc": "Chào hỏi đầu & cuối giờ, tác phong tự tin, độ trôi chảy, phát âm chuẩn trường âm (ー) và âm ngắt (っ)."
+    }
+  ],
+  "rules": [
+    "BẮT BUỘC mang theo giấy tờ tùy thân có ảnh (CCCD, thẻ SV...) khi vào phòng thi.",
+    "Vào phòng theo thứ tự gọi tên, xuất trình giấy tờ để giám thị kiểm tra.",
+    "Bốc thăm ngẫu nhiên mã đề đọc (A-1, A-2...) và mã đề Q&A (B-1, B-2...). Số thứ tự đề A và B có thể KHÔNG giống nhau (ví dụ A3 và B9).",
+    "Sinh viên KHÔNG được đổi đề thi. Mỗi câu hỏi được nghe tối đa 3 lần, mỗi lần không suy nghĩ quá 10 giây."
+  ],
+  "demo": {
+    "readingCode": "Đề A – 0",
+    "readingText": "わたしは 今年の8月（がつ）に ベトナムへ 行きました。ハノイで ともだちに 会いました。それから、いっしょに ゆうめいな きょうかいへ 行きました。とても きれいでした。おいしい 食べ物も たくさん 食べました。時間が ありませんでしたから、ホーチミン市へ 行きませんでした。また ホーチミン市へ 行きたいです。",
+    "readingRomaji": "Watashi wa kotoshi no hachigatsu ni Betonamu e ikimashita. Hanoi de tomodachi ni aimashita. Sorekara, issho ni yuumei na kyoukai e ikimashita. Totemo kirei deshita. Oishii tabemono mo takusan tabemashita. Jikan ga arimasen deshita kara, Hoochimin-shi e ikimasen deshita. Mata Hoochimin-shi e ikitai desu.",
+    "readingTranslation": "Tháng 8 năm nay tôi đã đi Việt Nam. Ở Hà Nội tôi đã gặp bạn. Sau đó, chúng tôi đã cùng nhau đi đến nhà thờ nổi tiếng. Nó rất đẹp. Tôi cũng đã ăn nhiều món ăn ngon. Vì không có thời gian nên tôi đã không đi TP. Hồ Chí Minh. Tôi muốn đi TP. Hồ Chí Minh một lần nữa.",
+    "qaCode": "Q&A B – 0",
+    "qaPictureHint": "Tranh gợi ý câu 1: Hà Nội ➔ Máy bay (2時間はん) ➔ Hồ Chí Minh",
+    "qaQuestions": [
+      {
+        "q": "ハノイからホーチミンまでどのくらいですか。",
+        "hint": "Nhìn tranh: Hà Nội -> Hồ Chí Minh bằng máy bay (2 tiếng rưỡi)",
+        "sample": "ハノイから ホーチミンまで ひこうきで 2時間半（にじかんはん）くらいです。"
+      },
+      {
+        "q": "今、何が欲しいですか。",
+        "hint": "Bây giờ bạn muốn có cái gì nhất?",
+        "sample": "今、新しいパソコンが ほしいです。勉強に とても 便利（べんり）ですから。"
+      },
+      {
+        "q": "春と夏とどちらが好きですか。",
+        "hint": "Giữa mùa xuân và mùa hè bạn thích mùa nào hơn?",
+        "sample": "春のほうが 好きです。春は 暖かいですから。"
+      }
+    ]
+  },
+  "referenceQuestions": {
+    "4": [
+      {
+        "q": "〜から〜までどのくらいですか。",
+        "sample": "ハノイから ホーチミンまで 2時間くらいです。"
+      },
+      {
+        "q": "〜から〜まで〜でどのくらいですか。",
+        "sample": "うちから 学校まで バイクで 20分くらいです。"
+      },
+      {
+        "q": "〜はどんなところ／まち／大学／国／人ですか。",
+        "sample": "FPT大学は 新しくて、きれいな 大学です。"
+      },
+      {
+        "q": "〜さんのまちはどんなところですか。",
+        "sample": "私のまちは にぎやかな ところです。そして、食べ物が おいしいです。"
+      },
+      {
+        "q": "〜はどうですか。",
+        "sample": "とても いいですよ。人が 親切です。"
+      },
+      {
+        "q": "〜さんのまちはにぎやかですか。",
+        "sample": "はい、とても にぎやかです。人が 多いです。"
+      },
+      {
+        "q": "〜さんのまちは大きいですか。",
+        "sample": "いいえ、あまり 大きくないですが、きれいです。"
+      },
+      {
+        "q": "〜さんのまちにきょうかい／おてら／やまがありますか。",
+        "sample": "はい、大きい おてらが あります。"
+      },
+      {
+        "q": "〜は〜月／はる、どうですか／あついですか。",
+        "sample": "8月は とても 暑いです。そして、雨が 多いです。"
+      }
+    ],
+    "5": [
+      {
+        "q": "きのう／せんしゅう、〜さんは何をしましたか。",
+        "sample": "きのう、うちで 日本語を 勉強しました。それから、ゲームを しました。"
+      },
+      {
+        "q": "きのうどこかへ行きましたか。",
+        "sample": "はい、ともだちと スーパーへ 行きました。／いいえ、どこへも 行きませんでした。"
+      },
+      {
+        "q": "せんしゅう、〜さんはだれと〜Vましたか。",
+        "sample": "せんしゅう、かぞくと レストランで 食事を しました。"
+      },
+      {
+        "q": "〜さんはきのうどうして学校へ行きませんでしたか。",
+        "sample": "きのう、風邪（かぜ）でしたから、学校へ 行きませんでした。"
+      },
+      {
+        "q": "今、〜さんは何がいちばんほしいですか。",
+        "sample": "今、新しい カメラが いちばん ほしいです。旅行が 好きですから。"
+      },
+      {
+        "q": "今、〜さんは何がいちばんすきですか。",
+        "sample": "今、日本の アニメが いちばん 好きです。"
+      },
+      {
+        "q": "今、〜さんはお金がたくさんあります。何をしたいですか。",
+        "sample": "日本へ 旅行に 行きたいです。そして、おすしを 食べたいです。"
+      },
+      {
+        "q": "〜さんはあした何をしに行きますか。",
+        "sample": "あした、デパートへ 友達の プレゼントを 買いに 行きます。"
+      }
+    ],
+    "6": [
+      {
+        "q": "こんばん、いっしょに〜Vませんか。",
+        "sample": "いいですね。いっしょに 行きましょう！／すみません、今晩は ちょっと…。用事が ありますから。"
+      },
+      {
+        "q": "〜で何がありますか。",
+        "sample": "今度の 日曜日、お台場で 花火（はなび）が あります。"
+      },
+      {
+        "q": "〜で何がいちばん A ですか。",
+        "sample": "ベトナム料理で フォーが いちばん おいしいです。"
+      },
+      {
+        "q": "〜でだれがいちばん A ですか。",
+        "sample": "クラスで ミンさんが いちばん 日本語が 上手（じょうず）です。"
+      },
+      {
+        "q": "〜でどこがいちばん A ですか。",
+        "sample": "日本で 東京が いちばん にぎやかです。"
+      },
+      {
+        "q": "〜で何月がいちばん A ですか。",
+        "sample": "1年で 1月が いちばん 寒いです。"
+      },
+      {
+        "q": "〜と〜とどちらが A ですか。",
+        "sample": "コーヒーと お茶と どちらが 好きですか。— お茶のほうが 好きです。"
+      },
+      {
+        "q": "もう〜Vましたか。",
+        "sample": "はい、もう しました。／いいえ、まだです。"
+      }
+    ],
+    "7": [
+      {
+        "q": "〜さんのうち／FPT大学はどこにありますか。",
+        "sample": "FPT大学は ホアラックに あります。私のうちは ハノイに あります。"
+      },
+      {
+        "q": "〜さん／ねこ／いぬはどこにいますか。",
+        "sample": "ねこは テーブルの 下に います。／友達は 教室の 中に います。"
+      },
+      {
+        "q": "〜の近く（ちかく）に何がありますか。",
+        "sample": "駅の 近くに コンビニや 喫茶店が あります。"
+      },
+      {
+        "q": "〜さんのうちの近くに何がありますか。",
+        "sample": "私のうちの 近くに 大きい 公園と スーパーが あります。"
+      },
+      {
+        "q": "何でパン／やさい／りんごをきりますか。",
+        "sample": "ナイフで パンを きります。"
+      },
+      {
+        "q": "ベトナム人はフォークとナイフでご飯を食べますか。",
+        "sample": "いいえ、はしと スプーンで 食べます。"
+      },
+      {
+        "q": "日本人／ベトナム人／アメリカ人／インド人は何でご飯を食べますか。",
+        "sample": "日本人と ベトナム人は はしで 食べます。アメリカ人は フォークと ナイフで 食べます。"
+      },
+      {
+        "q": "〜さんは何をしていますか。",
+        "sample": "（Tranh）ワンさんは 電話を かけています。／アンナさんは お皿を 洗っています。"
+      },
+      {
+        "q": "だれが〜Vていますか。",
+        "sample": "（Tranh）パクさんが ギターを 弾いて（ひいて）います。"
+      }
+    ]
+  }
+};
 
 const LESSONS = [
   {
     "id": 1,
     "title": "Bài 1 - はじめまして",
-    "vnTitle": "Tự giới thiệu: tên, quốc tịch, tuổi, sinh nhật, sở thích",
+    "vnTitle": "Tự giới thiệu: tên, quốc tịch, tuổi, sinh nhật, sở thích (Nền tảng JPD113)",
     "days": "Ngày 1-4",
-    "objective": "Dùng được các mẫu tự giới thiệu cơ bản, trả lời được câu hỏi về tên, quốc gia, ngày sinh, tuổi và sở thích.",
+    "objective": "[Nền tảng JPD113] Dùng được các mẫu tự giới thiệu cơ bản, trả lời được câu hỏi về tên, quốc gia, ngày sinh, tuổi và sở thích. Đã phân loại ưu tiên phục vụ JPD123: 🟢 Quan trọng • 🟡 Nên học • 🔴 Không cần học.",
     "katakana": [
       {
         "word": "スポーツ",
@@ -36,292 +319,350 @@ const LESSONS = [
       {
         "jp": "私",
         "vi": "tôi",
-        "reading": "わたし"
+        "reading": "わたし",
+        "priority": "green"
       },
       {
         "jp": "名前",
         "vi": "tên",
-        "reading": "なまえ"
+        "reading": "なまえ",
+        "priority": "green"
       },
       {
         "jp": "国",
         "vi": "nước",
-        "reading": "くに"
+        "reading": "くに",
+        "priority": "green"
       },
       {
         "jp": "日本",
         "vi": "Nhật Bản",
-        "reading": "にほん"
-      },
-      {
-        "jp": "アメリカ",
-        "vi": "Mỹ",
-        "reading": "アメリカ"
-      },
-      {
-        "jp": "イタリア",
-        "vi": "Ý",
-        "reading": "イタリア"
-      },
-      {
-        "jp": "オーストラリア",
-        "vi": "Úc",
-        "reading": "オーストラリア"
-      },
-      {
-        "jp": "韓国",
-        "vi": "Hàn Quốc",
-        "reading": "かんこく"
-      },
-      {
-        "jp": "タイ",
-        "vi": "Thái Lan",
-        "reading": "タイ"
-      },
-      {
-        "jp": "中国",
-        "vi": "Trung Quốc",
-        "reading": "ちゅうごく"
-      },
-      {
-        "jp": "ロシア",
-        "vi": "Nga",
-        "reading": "ロシア"
+        "reading": "にほん",
+        "priority": "green"
       },
       {
         "jp": "高校",
         "vi": "trung học phổ thông",
-        "reading": "こうこう"
+        "reading": "こうこう",
+        "priority": "green"
       },
       {
         "jp": "大学",
         "vi": "đại học",
-        "reading": "だいがく"
-      },
-      {
-        "jp": "日本語学校",
-        "vi": "trường tiếng Nhật",
-        "reading": "にほんごがっこう"
+        "reading": "だいがく",
+        "priority": "green"
       },
       {
         "jp": "仕事",
         "vi": "công việc",
-        "reading": "しごと"
+        "reading": "しごと",
+        "priority": "green"
       },
       {
         "jp": "学生",
         "vi": "học sinh / sinh viên",
-        "reading": "がくせい"
+        "reading": "がくせい",
+        "priority": "green"
       },
       {
         "jp": "先生",
         "vi": "giáo viên",
-        "reading": "せんせい"
-      },
-      {
-        "jp": "教師",
-        "vi": "giáo viên",
-        "reading": "きょうし"
+        "reading": "せんせい",
+        "priority": "green"
       },
       {
         "jp": "会社員",
         "vi": "nhân viên công ty",
-        "reading": "かいしゃいん"
-      },
-      {
-        "jp": "社員",
-        "vi": "nhân viên công ty",
-        "reading": "しゃいん"
+        "reading": "かいしゃいん",
+        "priority": "green"
       },
       {
         "jp": "〜さん",
         "vi": "anh/chị ~",
-        "reading": "さん"
+        "reading": "さん",
+        "priority": "green"
       },
       {
         "jp": "〜人",
         "vi": "người ~",
-        "reading": "じん"
-      },
-      {
-        "jp": "どちら",
-        "vi": "nào / ở đâu",
-        "reading": "どちら"
+        "reading": "じん",
+        "priority": "green"
       },
       {
         "jp": "はじめまして",
         "vi": "rất hân hạnh gặp lần đầu",
-        "reading": "はじめまして"
+        "reading": "はじめまして",
+        "priority": "green"
       },
       {
         "jp": "どうぞよろしくお願いします",
         "vi": "rất mong được giúp đỡ",
-        "reading": "どうぞよろしくおねがいします"
-      },
-      {
-        "jp": "こちらこそ",
-        "vi": "chính tôi cũng vậy",
-        "reading": "こちらこそ"
-      },
-      {
-        "jp": "あのう",
-        "vi": "à... / ừm...",
-        "reading": "あのう"
+        "reading": "どうぞよろしくおねがいします",
+        "priority": "green"
       },
       {
         "jp": "すみません",
         "vi": "xin lỗi",
-        "reading": "すみません"
-      },
-      {
-        "jp": "そうですか",
-        "vi": "thế à",
-        "reading": "そうですか"
+        "reading": "すみません",
+        "priority": "green"
       },
       {
         "jp": "はい",
         "vi": "vâng",
-        "reading": "はい"
+        "reading": "はい",
+        "priority": "green"
       },
       {
         "jp": "いいえ",
         "vi": "không",
-        "reading": "いいえ"
+        "reading": "いいえ",
+        "priority": "green"
       },
       {
         "jp": "誕生日",
         "vi": "sinh nhật",
-        "reading": "たんじょうび"
-      },
-      {
-        "jp": "ブラジル",
-        "vi": "Brazil",
-        "reading": "ブラジル"
+        "reading": "たんじょうび",
+        "priority": "green"
       },
       {
         "jp": "〜月",
         "vi": "tháng ~",
-        "reading": "がつ"
+        "reading": "がつ",
+        "priority": "green"
       },
       {
         "jp": "〜日",
         "vi": "ngày ~",
-        "reading": "にち"
+        "reading": "にち",
+        "priority": "green"
       },
       {
         "jp": "〜歳",
         "vi": "~ tuổi",
-        "reading": "さい"
+        "reading": "さい",
+        "priority": "green"
       },
       {
         "jp": "いつ",
         "vi": "khi nào",
-        "reading": "いつ"
+        "reading": "いつ",
+        "priority": "green"
       },
       {
         "jp": "趣味",
         "vi": "sở thích",
-        "reading": "しゅみ"
+        "reading": "しゅみ",
+        "priority": "green"
       },
       {
         "jp": "スポーツ",
         "vi": "thể thao",
-        "reading": "スポーツ"
+        "reading": "スポーツ",
+        "priority": "green"
       },
       {
         "jp": "サッカー",
         "vi": "bóng đá",
-        "reading": "サッカー"
+        "reading": "サッカー",
+        "priority": "green"
       },
       {
         "jp": "テニス",
         "vi": "quần vợt",
-        "reading": "テニス"
-      },
-      {
-        "jp": "水泳",
-        "vi": "bơi",
-        "reading": "すいえい"
+        "reading": "テニス",
+        "priority": "green"
       },
       {
         "jp": "映画",
         "vi": "điện ảnh / phim",
-        "reading": "えいが"
+        "reading": "えいが",
+        "priority": "green"
       },
       {
         "jp": "音楽",
         "vi": "âm nhạc",
-        "reading": "おんがく"
+        "reading": "おんがく",
+        "priority": "green"
       },
       {
         "jp": "読書",
         "vi": "đọc sách",
-        "reading": "どくしょ"
+        "reading": "どくしょ",
+        "priority": "green"
       },
       {
         "jp": "旅行",
         "vi": "du lịch",
-        "reading": "りょこう"
+        "reading": "りょこう",
+        "priority": "green"
       },
       {
         "jp": "料理",
         "vi": "nấu ăn",
-        "reading": "りょうり"
+        "reading": "りょうり",
+        "priority": "green"
       },
       {
         "jp": "何",
         "vi": "gì / cái gì",
-        "reading": "なに / なん"
-      },
-      {
-        "jp": "あ（っ）",
-        "vi": "a / à",
-        "reading": "あっ"
-      },
-      {
-        "jp": "わあ",
-        "vi": "ôi",
-        "reading": "わあ"
-      },
-      {
-        "jp": "同じですね",
-        "vi": "giống nhau nhỉ",
-        "reading": "おなじですね"
+        "reading": "なに / なん",
+        "priority": "green"
       },
       {
         "jp": "大学生",
         "vi": "Sinh viên đại học",
-        "reading": "だいがくせい"
+        "reading": "だいがくせい",
+        "priority": "green"
       },
       {
         "jp": "日本人",
         "vi": "Người Nhật",
-        "reading": "にほんじん"
-      },
-      {
-        "jp": "初めまして",
-        "vi": "Rất vui được làm quen",
-        "reading": "はじめまして"
-      },
-      {
-        "jp": "どうぞよろしく",
-        "vi": "Mong được giúp đỡ",
-        "reading": "どうぞよろしく"
+        "reading": "にほんじん",
+        "priority": "green"
       },
       {
         "jp": "お名前",
         "vi": "Tên (lịch sự)",
-        "reading": "おなまえ"
+        "reading": "おなまえ",
+        "priority": "green"
       },
       {
         "jp": "お国",
         "vi": "Đất nước (lịch sự)",
-        "reading": "おくに"
+        "reading": "おくに",
+        "priority": "green"
+      },
+      {
+        "jp": "アメリカ",
+        "vi": "Mỹ",
+        "reading": "アメリカ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "イタリア",
+        "vi": "Ý",
+        "reading": "イタリア",
+        "priority": "yellow"
+      },
+      {
+        "jp": "オーストラリア",
+        "vi": "Úc",
+        "reading": "オーストラリア",
+        "priority": "yellow"
+      },
+      {
+        "jp": "韓国",
+        "vi": "Hàn Quốc",
+        "reading": "かんこく",
+        "priority": "yellow"
+      },
+      {
+        "jp": "タイ",
+        "vi": "Thái Lan",
+        "reading": "タイ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "中国",
+        "vi": "Trung Quốc",
+        "reading": "ちゅうごく",
+        "priority": "yellow"
+      },
+      {
+        "jp": "ロシア",
+        "vi": "Nga",
+        "reading": "ロシア",
+        "priority": "yellow"
+      },
+      {
+        "jp": "日本語学校",
+        "vi": "trường tiếng Nhật",
+        "reading": "にほんごがっこう",
+        "priority": "yellow"
+      },
+      {
+        "jp": "どちら",
+        "vi": "nào / ở đâu",
+        "reading": "どちら",
+        "priority": "yellow"
+      },
+      {
+        "jp": "こちらこそ",
+        "vi": "chính tôi cũng vậy",
+        "reading": "こちらこそ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "そうですか",
+        "vi": "thế à",
+        "reading": "そうですか",
+        "priority": "yellow"
+      },
+      {
+        "jp": "ブラジル",
+        "vi": "Brazil",
+        "reading": "ブラジル",
+        "priority": "yellow"
+      },
+      {
+        "jp": "水泳",
+        "vi": "bơi",
+        "reading": "すいえい",
+        "priority": "yellow"
+      },
+      {
+        "jp": "同じですね",
+        "vi": "giống nhau nhỉ",
+        "reading": "おなじですね",
+        "priority": "yellow"
+      },
+      {
+        "jp": "初めまして",
+        "vi": "Rất vui được làm quen",
+        "reading": "はじめまして",
+        "priority": "yellow"
+      },
+      {
+        "jp": "どうぞよろしく",
+        "vi": "Mong được giúp đỡ",
+        "reading": "どうぞよろしく",
+        "priority": "yellow"
+      },
+      {
+        "jp": "教師",
+        "vi": "giáo viên",
+        "reading": "きょうし",
+        "priority": "red"
+      },
+      {
+        "jp": "社員",
+        "vi": "nhân viên công ty",
+        "reading": "しゃいん",
+        "priority": "red"
+      },
+      {
+        "jp": "あのう",
+        "vi": "à... / ừm...",
+        "reading": "あのう",
+        "priority": "red"
+      },
+      {
+        "jp": "あ（っ）",
+        "vi": "a / à",
+        "reading": "あっ",
+        "priority": "red"
+      },
+      {
+        "jp": "わあ",
+        "vi": "ôi",
+        "reading": "わあ",
+        "priority": "red"
       },
       {
         "jp": "年齢",
         "vi": "Tuổi",
-        "reading": "ねんれい"
+        "reading": "ねんれい",
+        "priority": "red"
       }
     ],
     "grammar": [
@@ -329,94 +670,111 @@ const LESSONS = [
         "pattern": "N1 は N2 です",
         "use": "Giới thiệu / khẳng định",
         "example": "わたしはベトナム人です。",
-        "vocabLink": "Gắn với 国, 学生, 大学生."
+        "vocabLink": "Gắn với 国, 学生, 大学生.",
+        "priority": "green"
       },
       {
         "pattern": "N1 は N2 ですか",
         "use": "Hỏi xác nhận",
         "example": "ミンさんは学生ですか。",
-        "vocabLink": "Gắn với 学生, 日本人."
-      },
-      {
-        "pattern": "N は どちら / いつ / 何ですか",
-        "use": "Hỏi quốc gia, sinh nhật, sở thích",
-        "example": "お国はどちらですか。誕生日はいつですか。趣味は何ですか。",
-        "vocabLink": "Gắn với 国, 誕生日, 趣味."
+        "vocabLink": "Gắn với 学生, 日本人.",
+        "priority": "green"
       },
       {
         "pattern": "N1 の N2",
         "use": "Sở hữu / bổ nghĩa",
         "example": "わたしの誕生日は五月四日です。",
-        "vocabLink": "Gắn với 名前, 趣味."
-      },
-      {
-        "pattern": "N1 と N2",
-        "use": "Liệt kê 2 danh từ",
-        "example": "趣味は音楽と旅行です。",
-        "vocabLink": "Gắn với sở thích."
+        "vocabLink": "Gắn với 名前, 趣味.",
+        "priority": "green"
       },
       {
         "pattern": "N も",
         "use": "Cũng",
         "example": "わたしの趣味も料理です。",
-        "vocabLink": "Làm câu tự nhiên hơn."
+        "vocabLink": "Làm câu tự nhiên hơn.",
+        "priority": "green"
+      },
+      {
+        "pattern": "N は どちら / いつ / 何ですか",
+        "use": "Hỏi quốc gia, sinh nhật, sở thích",
+        "example": "お国はどちらですか。誕生日はいつですか。趣味は何ですか。",
+        "vocabLink": "Gắn với 国, 誕生日, 趣味.",
+        "priority": "yellow"
+      },
+      {
+        "pattern": "N1 と N2",
+        "use": "Liệt kê 2 danh từ",
+        "example": "趣味は音楽と旅行です。",
+        "vocabLink": "Gắn với sở thích.",
+        "priority": "yellow"
       }
     ],
     "kanji": [
       {
         "word": "私",
         "reading": "わたし",
-        "meaning": "tôi"
+        "meaning": "tôi",
+        "priority": "green"
       },
       {
         "word": "人",
         "reading": "ひと / じん",
-        "meaning": "người"
-      },
-      {
-        "word": "才",
-        "reading": "さい",
-        "meaning": "tuổi"
+        "meaning": "người",
+        "priority": "green"
       },
       {
         "word": "学校",
         "reading": "がっこう",
-        "meaning": "trường học"
+        "meaning": "trường học",
+        "priority": "green"
       },
       {
         "word": "大学",
         "reading": "だいがく",
-        "meaning": "đại học"
+        "meaning": "đại học",
+        "priority": "green"
       },
       {
         "word": "大学生",
         "reading": "だいがくせい",
-        "meaning": "sinh viên đại học"
+        "meaning": "sinh viên đại học",
+        "priority": "green"
       },
       {
         "word": "日本",
         "reading": "にほん",
-        "meaning": "Nhật Bản"
+        "meaning": "Nhật Bản",
+        "priority": "green"
       },
       {
         "word": "日本語",
         "reading": "にほんご",
-        "meaning": "tiếng Nhật"
+        "meaning": "tiếng Nhật",
+        "priority": "green"
       },
       {
         "word": "日本人",
         "reading": "にほんじん",
-        "meaning": "người Nhật"
+        "meaning": "người Nhật",
+        "priority": "green"
       },
       {
         "word": "名前",
         "reading": "なまえ",
-        "meaning": "tên"
+        "meaning": "tên",
+        "priority": "green"
       },
       {
         "word": "国",
         "reading": "くに",
-        "meaning": "quốc gia"
+        "meaning": "quốc gia",
+        "priority": "green"
+      },
+      {
+        "word": "才",
+        "reading": "さい",
+        "meaning": "tuổi",
+        "priority": "red"
       }
     ],
     "reading": "はじめまして。わたしはミンです。ベトナム人です。大学生です。誕生日は五月四日です。趣味は音楽と旅行です。スポーツも好きです。サッカーが好きです。どうぞよろしくお願いします。",
@@ -433,14 +791,15 @@ const LESSONS = [
         "q": "趣味は何ですか。",
         "a": "趣味は 音楽 と 読書 です。"
       }
-    ]
+    ],
+    "isFoundation": true
   },
   {
     "id": 2,
     "title": "Bài 2 - 買い物・食事",
-    "vnTitle": "Mua sắm, hỏi chỗ, hỏi giá, gọi món",
+    "vnTitle": "Mua sắm, hỏi chỗ, hỏi giá, gọi món (Nền tảng JPD113)",
     "days": "Ngày 5-8",
-    "objective": "Xử lý được các mẫu hỏi địa điểm, hỏi giá, gọi món.",
+    "objective": "[Nền tảng JPD113] Xử lý được các mẫu hỏi địa điểm, hỏi giá, gọi món. Đã phân loại ưu tiên phục vụ JPD123: 🟢 Quan trọng • 🟡 Nên học • 🔴 Không cần học.",
     "katakana": [
       {
         "word": "スーパー",
@@ -463,472 +822,566 @@ const LESSONS = [
       {
         "jp": "おいしい",
         "vi": "ngon",
-        "reading": "おいしい"
+        "reading": "おいしい",
+        "priority": "green"
       },
       {
         "jp": "ここ／こちら",
         "vi": "chỗ này",
-        "reading": "ここ"
+        "reading": "ここ",
+        "priority": "green"
       },
       {
         "jp": "そこ／そちら",
         "vi": "chỗ đấy",
-        "reading": "そこ"
+        "reading": "そこ",
+        "priority": "green"
       },
       {
         "jp": "あそこ／あちら",
         "vi": "chỗ kia",
-        "reading": "あそこ"
-      },
-      {
-        "jp": "インフォメーション",
-        "vi": "thông tin",
-        "reading": "インフォメーション"
-      },
-      {
-        "jp": "ATM",
-        "vi": "máy rút tiền",
-        "reading": "ＡＴＭ"
-      },
-      {
-        "jp": "エスカレーター",
-        "vi": "cầu thang cuốn",
-        "reading": "エスカレーター"
-      },
-      {
-        "jp": "エレベーター",
-        "vi": "thang máy",
-        "reading": "エレベーター"
-      },
-      {
-        "jp": "喫煙所",
-        "vi": "chỗ hút thuốc",
-        "reading": "きつえんじょ"
-      },
-      {
-        "jp": "トイレ",
-        "vi": "toilet",
-        "reading": "トイレ"
-      },
-      {
-        "jp": "レジ",
-        "vi": "quầy tính tiền",
-        "reading": "レジ"
+        "reading": "あそこ",
+        "priority": "green"
       },
       {
         "jp": "喫茶店",
         "vi": "quán trà / cà phê",
-        "reading": "きっさてん"
+        "reading": "きっさてん",
+        "priority": "green"
       },
       {
         "jp": "スーパー",
         "vi": "siêu thị",
-        "reading": "スーパー"
-      },
-      {
-        "jp": "100円ショップ",
-        "vi": "cửa hàng 100 yên",
-        "reading": "ひゃくえんショップ"
+        "reading": "スーパー",
+        "priority": "green"
       },
       {
         "jp": "レストラン",
         "vi": "nhà hàng",
-        "reading": "レストラン"
-      },
-      {
-        "jp": "地下",
-        "vi": "dưới lòng đất",
-        "reading": "ちか"
+        "reading": "レストラン",
+        "priority": "green"
       },
       {
         "jp": "カメラ",
         "vi": "máy ảnh",
-        "reading": "カメラ"
+        "reading": "カメラ",
+        "priority": "green"
       },
       {
         "jp": "携帯電話",
         "vi": "điện thoại cầm tay",
-        "reading": "けいたいでんわ"
-      },
-      {
-        "jp": "電子辞書",
-        "vi": "từ điển điện tử",
-        "reading": "でんしじしょ"
+        "reading": "けいたいでんわ",
+        "priority": "green"
       },
       {
         "jp": "パソコン",
         "vi": "máy vi tính",
-        "reading": "パソコン"
+        "reading": "パソコン",
+        "priority": "green"
       },
       {
         "jp": "靴",
         "vi": "giày",
-        "reading": "くつ"
-      },
-      {
-        "jp": "消しゴム",
-        "vi": "tẩy",
-        "reading": "けしゴム"
-      },
-      {
-        "jp": "ペン",
-        "vi": "bút",
-        "reading": "ペン"
-      },
-      {
-        "jp": "トイレットペーパー",
-        "vi": "giấy vệ sinh",
-        "reading": "トイレットペーパー"
+        "reading": "くつ",
+        "priority": "green"
       },
       {
         "jp": "本",
         "vi": "sách",
-        "reading": "ほん"
-      },
-      {
-        "jp": "油",
-        "vi": "dầu",
-        "reading": "あぶら"
-      },
-      {
-        "jp": "ケーキ",
-        "vi": "bánh ngọt",
-        "reading": "ケーキ"
-      },
-      {
-        "jp": "米",
-        "vi": "gạo",
-        "reading": "こめ"
+        "reading": "ほん",
+        "priority": "green"
       },
       {
         "jp": "卵",
         "vi": "trứng",
-        "reading": "たまご"
+        "reading": "たまご",
+        "priority": "green"
       },
       {
         "jp": "パン",
         "vi": "bánh mì",
-        "reading": "パン"
+        "reading": "パン",
+        "priority": "green"
       },
       {
         "jp": "水",
         "vi": "nước",
-        "reading": "みず"
-      },
-      {
-        "jp": "店員",
-        "vi": "người bán hàng",
-        "reading": "てんいん"
+        "reading": "みず",
+        "priority": "green"
       },
       {
         "jp": "〜階",
         "vi": "tầng ~",
-        "reading": "かい"
+        "reading": "かい",
+        "priority": "green"
       },
       {
         "jp": "〜屋",
         "vi": "cửa hàng ~",
-        "reading": "や"
+        "reading": "や",
+        "priority": "green"
       },
       {
         "jp": "どこ",
         "vi": "ở đâu",
-        "reading": "どこ"
-      },
-      {
-        "jp": "いらっしゃいませ",
-        "vi": "xin chào quý khách",
-        "reading": "いらっしゃいませ"
+        "reading": "どこ",
+        "priority": "green"
       },
       {
         "jp": "どうもありがとうございます",
         "vi": "xin cảm ơn",
-        "reading": "どうもありがとうございます"
+        "reading": "どうもありがとうございます",
+        "priority": "green"
       },
       {
         "jp": "これ",
         "vi": "cái này",
-        "reading": "これ"
+        "reading": "これ",
+        "priority": "green"
       },
       {
         "jp": "それ",
         "vi": "cái đó",
-        "reading": "それ"
+        "reading": "それ",
+        "priority": "green"
       },
       {
         "jp": "あれ",
         "vi": "cái kia",
-        "reading": "あれ"
+        "reading": "あれ",
+        "priority": "green"
       },
       {
         "jp": "この",
         "vi": "này",
-        "reading": "この"
+        "reading": "この",
+        "priority": "green"
       },
       {
         "jp": "その",
         "vi": "đó",
-        "reading": "その"
+        "reading": "その",
+        "priority": "green"
       },
       {
         "jp": "あの",
         "vi": "kia",
-        "reading": "あの"
+        "reading": "あの",
+        "priority": "green"
       },
       {
         "jp": "かばん",
         "vi": "túi / cặp",
-        "reading": "かばん"
-      },
-      {
-        "jp": "ズボン",
-        "vi": "quần",
-        "reading": "ズボン"
-      },
-      {
-        "jp": "Tシャツ",
-        "vi": "áo phông",
-        "reading": "Ｔシャツ"
+        "reading": "かばん",
+        "priority": "green"
       },
       {
         "jp": "時計",
         "vi": "đồng hồ",
-        "reading": "とけい"
+        "reading": "とけい",
+        "priority": "green"
       },
       {
         "jp": "〜円",
         "vi": "~ yên",
-        "reading": "えん"
+        "reading": "えん",
+        "priority": "green"
       },
       {
         "jp": "いくら",
         "vi": "bao nhiêu tiền",
-        "reading": "いくら"
+        "reading": "いくら",
+        "priority": "green"
       },
       {
         "jp": "じゃ",
         "vi": "thế thì",
-        "reading": "じゃ"
+        "reading": "じゃ",
+        "priority": "green"
       },
       {
         "jp": "魚",
         "vi": "cá",
-        "reading": "さかな"
+        "reading": "さかな",
+        "priority": "green"
       },
       {
         "jp": "肉",
         "vi": "thịt",
-        "reading": "にく"
+        "reading": "にく",
+        "priority": "green"
       },
       {
         "jp": "牛肉",
         "vi": "thịt bò",
-        "reading": "ぎゅうにく"
+        "reading": "ぎゅうにく",
+        "priority": "green"
       },
       {
         "jp": "鶏肉",
         "vi": "thịt gà",
-        "reading": "とりにく"
+        "reading": "とりにく",
+        "priority": "green"
       },
       {
         "jp": "豚肉",
         "vi": "thịt lợn",
-        "reading": "ぶたにく"
+        "reading": "ぶたにく",
+        "priority": "green"
       },
       {
         "jp": "野菜",
         "vi": "rau",
-        "reading": "やさい"
-      },
-      {
-        "jp": "イチゴ",
-        "vi": "dâu tây",
-        "reading": "イチゴ"
-      },
-      {
-        "jp": "リンゴ",
-        "vi": "táo",
-        "reading": "リンゴ"
-      },
-      {
-        "jp": "料理",
-        "vi": "món ăn",
-        "reading": "りょうり"
-      },
-      {
-        "jp": "カレー",
-        "vi": "cà ri",
-        "reading": "カレー"
-      },
-      {
-        "jp": "スープ",
-        "vi": "súp",
-        "reading": "スープ"
-      },
-      {
-        "jp": "とんかつ",
-        "vi": "thịt heo chiên xù",
-        "reading": "とんかつ"
-      },
-      {
-        "jp": "ハンバーグ",
-        "vi": "thịt băm rán",
-        "reading": "ハンバーグ"
+        "reading": "やさい",
+        "priority": "green"
       },
       {
         "jp": "ご飯",
         "vi": "cơm",
-        "reading": "ごはん"
-      },
-      {
-        "jp": "ライス",
-        "vi": "cơm / rice",
-        "reading": "ライス"
+        "reading": "ごはん",
+        "priority": "green"
       },
       {
         "jp": "ジュース",
         "vi": "nước hoa quả",
-        "reading": "ジュース"
+        "reading": "ジュース",
+        "priority": "green"
       },
       {
         "jp": "コーヒー",
         "vi": "cà phê",
-        "reading": "コーヒー"
+        "reading": "コーヒー",
+        "priority": "green"
       },
       {
         "jp": "紅茶",
         "vi": "trà đen",
-        "reading": "こうちゃ"
+        "reading": "こうちゃ",
+        "priority": "green"
       },
       {
         "jp": "お茶",
         "vi": "trà xanh",
-        "reading": "おちゃ"
+        "reading": "おちゃ",
+        "priority": "green"
       },
       {
         "jp": "ビール",
         "vi": "bia",
-        "reading": "ビール"
-      },
-      {
-        "jp": "ワイン",
-        "vi": "rượu vang",
-        "reading": "ワイン"
-      },
-      {
-        "jp": "インド",
-        "vi": "Ấn Độ",
-        "reading": "インド"
-      },
-      {
-        "jp": "ドイツ",
-        "vi": "Đức",
-        "reading": "ドイツ"
-      },
-      {
-        "jp": "フランス",
-        "vi": "Pháp",
-        "reading": "フランス"
+        "reading": "ビール",
+        "priority": "green"
       },
       {
         "jp": "財布",
         "vi": "ví",
-        "reading": "さいふ"
+        "reading": "さいふ",
+        "priority": "green"
       },
       {
         "jp": "英語",
         "vi": "tiếng Anh",
-        "reading": "えいご"
+        "reading": "えいご",
+        "priority": "green"
       },
       {
         "jp": "〜語",
         "vi": "tiếng ~",
-        "reading": "ご"
+        "reading": "ご",
+        "priority": "green"
       },
       {
         "jp": "〜つ",
         "vi": "~ cái",
-        "reading": "つ"
+        "reading": "つ",
+        "priority": "green"
       },
       {
         "jp": "誰",
         "vi": "ai",
-        "reading": "だれ"
-      },
-      {
-        "jp": "注文をお願いします",
-        "vi": "cho tôi gọi món",
-        "reading": "ちゅうもんをおねがいします"
-      },
-      {
-        "jp": "どうぞ",
-        "vi": "xin mời",
-        "reading": "どうぞ"
-      },
-      {
-        "jp": "こちらへどうぞ",
-        "vi": "xin mời đến đây",
-        "reading": "こちらへどうぞ"
-      },
-      {
-        "jp": "メニュー",
-        "vi": "thực đơn",
-        "reading": "メニュー"
-      },
-      {
-        "jp": "少々お待ちください",
-        "vi": "xin đợi một chút",
-        "reading": "しょうしょうおまちください"
-      },
-      {
-        "jp": "ショッピングビル",
-        "vi": "Tòa nhà mua sắm",
-        "reading": "ショッピングビル"
-      },
-      {
-        "jp": "案内所",
-        "vi": "Quầy hướng dẫn",
-        "reading": "あんないじょ"
-      },
-      {
-        "jp": "売り場",
-        "vi": "Quầy bán hàng",
-        "reading": "うりば"
+        "reading": "だれ",
+        "priority": "green"
       },
       {
         "jp": "場所",
         "vi": "Địa điểm",
-        "reading": "ばしょ"
+        "reading": "ばしょ",
+        "priority": "green"
       },
       {
         "jp": "値段",
         "vi": "Giá cả",
-        "reading": "ねだん"
+        "reading": "ねだん",
+        "priority": "green"
       },
       {
         "jp": "店",
         "vi": "Cửa hàng",
-        "reading": "みせ"
+        "reading": "みせ",
+        "priority": "green"
       },
       {
         "jp": "誰の",
         "vi": "Của ai",
-        "reading": "だれの"
+        "reading": "だれの",
+        "priority": "green"
       },
       {
         "jp": "何の",
         "vi": "Loại gì, của gì",
-        "reading": "なんの"
+        "reading": "なんの",
+        "priority": "green"
       },
       {
         "jp": "どこの",
         "vi": "Của nước nào, ở đâu",
-        "reading": "どこの"
+        "reading": "どこの",
+        "priority": "green"
       },
       {
         "jp": "お金",
         "vi": "Tiền",
-        "reading": "おかね"
+        "reading": "おかね",
+        "priority": "green"
+      },
+      {
+        "jp": "エスカレーター",
+        "vi": "cầu thang cuốn",
+        "reading": "エスカレーター",
+        "priority": "yellow"
+      },
+      {
+        "jp": "エレベーター",
+        "vi": "thang máy",
+        "reading": "エレベーター",
+        "priority": "yellow"
+      },
+      {
+        "jp": "トイレ",
+        "vi": "toilet",
+        "reading": "トイレ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "レジ",
+        "vi": "quầy tính tiền",
+        "reading": "レジ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "100円ショップ",
+        "vi": "cửa hàng 100 yên",
+        "reading": "ひゃくえんショップ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "地下",
+        "vi": "dưới lòng đất",
+        "reading": "ちか",
+        "priority": "yellow"
+      },
+      {
+        "jp": "消しゴム",
+        "vi": "tẩy",
+        "reading": "けしゴム",
+        "priority": "yellow"
+      },
+      {
+        "jp": "ペン",
+        "vi": "bút",
+        "reading": "ペン",
+        "priority": "yellow"
+      },
+      {
+        "jp": "ケーキ",
+        "vi": "bánh ngọt",
+        "reading": "ケーキ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "店員",
+        "vi": "người bán hàng",
+        "reading": "てんいん",
+        "priority": "yellow"
+      },
+      {
+        "jp": "いらっしゃいませ",
+        "vi": "xin chào quý khách",
+        "reading": "いらっしゃいませ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "イチゴ",
+        "vi": "dâu tây",
+        "reading": "イチゴ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "リンゴ",
+        "vi": "táo",
+        "reading": "リンゴ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "料理",
+        "vi": "món ăn",
+        "reading": "りょうり",
+        "priority": "yellow"
+      },
+      {
+        "jp": "カレー",
+        "vi": "cà ri",
+        "reading": "カレー",
+        "priority": "yellow"
+      },
+      {
+        "jp": "スープ",
+        "vi": "súp",
+        "reading": "スープ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "ワイン",
+        "vi": "rượu vang",
+        "reading": "ワイン",
+        "priority": "yellow"
+      },
+      {
+        "jp": "インド",
+        "vi": "Ấn Độ",
+        "reading": "インド",
+        "priority": "yellow"
+      },
+      {
+        "jp": "ドイツ",
+        "vi": "Đức",
+        "reading": "ドイツ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "フランス",
+        "vi": "Pháp",
+        "reading": "フランス",
+        "priority": "yellow"
+      },
+      {
+        "jp": "注文をお願いします",
+        "vi": "cho tôi gọi món",
+        "reading": "ちゅうもんをおねがいします",
+        "priority": "yellow"
+      },
+      {
+        "jp": "どうぞ",
+        "vi": "xin mời",
+        "reading": "どうぞ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "こちらへどうぞ",
+        "vi": "xin mời đến đây",
+        "reading": "こちらへどうぞ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "メニュー",
+        "vi": "thực đơn",
+        "reading": "メニュー",
+        "priority": "yellow"
+      },
+      {
+        "jp": "少々お待ちください",
+        "vi": "xin đợi một chút",
+        "reading": "しょうしょうおまちください",
+        "priority": "yellow"
+      },
+      {
+        "jp": "インフォメーション",
+        "vi": "thông tin",
+        "reading": "インフォメーション",
+        "priority": "red"
+      },
+      {
+        "jp": "ATM",
+        "vi": "máy rút tiền",
+        "reading": "ＡＴＭ",
+        "priority": "red"
+      },
+      {
+        "jp": "喫煙所",
+        "vi": "chỗ hút thuốc",
+        "reading": "きつえんじょ",
+        "priority": "red"
+      },
+      {
+        "jp": "電子辞書",
+        "vi": "từ điển điện tử",
+        "reading": "でんしじしょ",
+        "priority": "red"
+      },
+      {
+        "jp": "トイレットペーパー",
+        "vi": "giấy vệ sinh",
+        "reading": "トイレットペーパー",
+        "priority": "red"
+      },
+      {
+        "jp": "油",
+        "vi": "dầu",
+        "reading": "あぶら",
+        "priority": "red"
+      },
+      {
+        "jp": "米",
+        "vi": "gạo",
+        "reading": "こめ",
+        "priority": "red"
+      },
+      {
+        "jp": "ズボン",
+        "vi": "quần",
+        "reading": "ズボン",
+        "priority": "red"
+      },
+      {
+        "jp": "Tシャツ",
+        "vi": "áo phông",
+        "reading": "Ｔシャツ",
+        "priority": "red"
+      },
+      {
+        "jp": "とんかつ",
+        "vi": "thịt heo chiên xù",
+        "reading": "とんかつ",
+        "priority": "red"
+      },
+      {
+        "jp": "ハンバーグ",
+        "vi": "thịt băm rán",
+        "reading": "ハンバーグ",
+        "priority": "red"
+      },
+      {
+        "jp": "ライス",
+        "vi": "cơm / rice",
+        "reading": "ライス",
+        "priority": "red"
+      },
+      {
+        "jp": "ショッピングビル",
+        "vi": "Tòa nhà mua sắm",
+        "reading": "ショッピングビル",
+        "priority": "red"
+      },
+      {
+        "jp": "案内所",
+        "vi": "Quầy hướng dẫn",
+        "reading": "あんないじょ",
+        "priority": "red"
+      },
+      {
+        "jp": "売り場",
+        "vi": "Quầy bán hàng",
+        "reading": "うりば",
+        "priority": "red"
       }
     ],
     "grammar": [
@@ -936,115 +1389,136 @@ const LESSONS = [
         "pattern": "これ / それ / あれ",
         "use": "Chỉ đồ vật",
         "example": "これは10,000円です。",
-        "vocabLink": "Gắn với かばん, 時計."
+        "vocabLink": "Gắn với かばん, 時計.",
+        "priority": "green"
       },
       {
         "pattern": "この / その / あの + N",
         "use": "Chỉ danh từ cụ thể",
         "example": "あのTシャツは3,000円です。",
-        "vocabLink": "Gắn với đồ mua sắm."
+        "vocabLink": "Gắn với đồ mua sắm.",
+        "priority": "green"
       },
       {
         "pattern": "ここ / そこ / あそこ / どこ",
         "use": "Hỏi địa điểm",
         "example": "トイレはどこですか。― あそこです。",
-        "vocabLink": "Cực hay ra speaking."
-      },
-      {
-        "pattern": "N を（〜つ）ください",
-        "use": "Gọi món / mua đồ",
-        "example": "カレーを一つください。",
-        "vocabLink": "Gắn với カレー, スープ."
+        "vocabLink": "Cực hay ra speaking.",
+        "priority": "green"
       },
       {
         "pattern": "これは いくらですか",
         "use": "Hỏi giá",
         "example": "このかばんはいくらですか。",
-        "vocabLink": "Gắn với Tシャツ, かばん."
+        "vocabLink": "Gắn với Tシャツ, かばん.",
+        "priority": "green"
+      },
+      {
+        "pattern": "N を（〜つ）ください",
+        "use": "Gọi món / mua đồ",
+        "example": "カレーを一つください。",
+        "vocabLink": "Gắn với カレー, スープ.",
+        "priority": "yellow"
       },
       {
         "pattern": "何の N / どこの N / 誰の N",
         "use": "Hỏi loại / xuất xứ / chủ sở hữu",
         "example": "これは何のカレーですか。",
-        "vocabLink": "Hay ra hỏi đáp."
+        "vocabLink": "Hay ra hỏi đáp.",
+        "priority": "yellow"
       },
       {
         "pattern": "〜で 何ですか",
         "use": "Hỏi bằng ngôn ngữ",
         "example": "『ぶたにく』は英語で何ですか。",
-        "vocabLink": "Gắn với 英語 / 日本語."
+        "vocabLink": "Gắn với 英語 / 日本語.",
+        "priority": "red"
       }
     ],
     "kanji": [
       {
         "word": "一円",
         "reading": "いちえん",
-        "meaning": "1 yên"
+        "meaning": "1 yên",
+        "priority": "green"
       },
       {
         "word": "百円",
         "reading": "ひゃくえん",
-        "meaning": "100 yên"
+        "meaning": "100 yên",
+        "priority": "green"
       },
       {
         "word": "千円",
         "reading": "せんえん",
-        "meaning": "1000 yên"
+        "meaning": "1000 yên",
+        "priority": "green"
       },
       {
         "word": "一万円",
         "reading": "いちまんえん",
-        "meaning": "10,000 yên"
+        "meaning": "10,000 yên",
+        "priority": "green"
       },
       {
         "word": "一月",
         "reading": "いちがつ",
-        "meaning": "tháng 1"
-      },
-      {
-        "word": "三月",
-        "reading": "さんがつ",
-        "meaning": "tháng 3"
-      },
-      {
-        "word": "五月",
-        "reading": "ごがつ",
-        "meaning": "tháng 5"
+        "meaning": "tháng 1",
+        "priority": "green"
       },
       {
         "word": "七月",
         "reading": "しちがつ",
-        "meaning": "tháng 7"
-      },
-      {
-        "word": "八月",
-        "reading": "はちがつ",
-        "meaning": "tháng 8"
-      },
-      {
-        "word": "十月",
-        "reading": "じゅうがつ",
-        "meaning": "tháng 10"
-      },
-      {
-        "word": "十一月",
-        "reading": "じゅういちがつ",
-        "meaning": "tháng 11"
-      },
-      {
-        "word": "十二月",
-        "reading": "じゅうにがつ",
-        "meaning": "tháng 12"
+        "meaning": "tháng 7",
+        "priority": "green"
       },
       {
         "word": "二人",
         "reading": "ふたり",
-        "meaning": "2 người"
+        "meaning": "2 người",
+        "priority": "green"
+      },
+      {
+        "word": "三月",
+        "reading": "さんがつ",
+        "meaning": "tháng 3",
+        "priority": "yellow"
+      },
+      {
+        "word": "五月",
+        "reading": "ごがつ",
+        "meaning": "tháng 5",
+        "priority": "yellow"
+      },
+      {
+        "word": "八月",
+        "reading": "はちがつ",
+        "meaning": "tháng 8",
+        "priority": "yellow"
+      },
+      {
+        "word": "十月",
+        "reading": "じゅうがつ",
+        "meaning": "tháng 10",
+        "priority": "yellow"
+      },
+      {
+        "word": "十一月",
+        "reading": "じゅういちがつ",
+        "meaning": "tháng 11",
+        "priority": "red"
+      },
+      {
+        "word": "十二月",
+        "reading": "じゅうにがつ",
+        "meaning": "tháng 12",
+        "priority": "red"
       },
       {
         "word": "九人",
         "reading": "きゅうにん",
-        "meaning": "9 người"
+        "meaning": "9 người",
+        "priority": "red"
       }
     ],
     "reading": "いらっしゃいませ。すみません、このTシャツはいくらですか。それは三千円です。じゃ、これをください。それから、カレーをひとつとスープをひとつください。コーヒーもお願いします。",
@@ -1061,14 +1535,15 @@ const LESSONS = [
         "q": "これは何の料理ですか。",
         "a": "豚肉の料理です。"
       }
-    ]
+    ],
+    "isFoundation": true
   },
   {
     "id": 3,
     "title": "Bài 3 - スケジュール",
-    "vnTitle": "Giờ giấc, lịch trình, sinh hoạt hằng ngày",
+    "vnTitle": "Giờ giấc, lịch trình, sinh hoạt hằng ngày (Nền tảng JPD113)",
     "days": "Ngày 9-12",
-    "objective": "Nắm vững giờ, ngày trong tuần, lịch hàng ngày và mẫu từ ... đến ....",
+    "objective": "[Nền tảng JPD113] Nắm vững giờ, ngày trong tuần, lịch hàng ngày và mẫu từ ... đến .... Đã phân loại ưu tiên phục vụ JPD123: 🟢 Quan trọng • 🟡 Nên học • 🔴 Không cần học.",
     "katakana": [
       {
         "word": "スケジュール",
@@ -1091,337 +1566,404 @@ const LESSONS = [
       {
         "jp": "週末",
         "vi": "cuối tuần",
-        "reading": "しゅうまつ"
+        "reading": "しゅうまつ",
+        "priority": "green"
       },
       {
         "jp": "今",
         "vi": "bây giờ",
-        "reading": "いま"
+        "reading": "いま",
+        "priority": "green"
       },
       {
         "jp": "午前",
         "vi": "buổi sáng",
-        "reading": "ごぜん"
+        "reading": "ごぜん",
+        "priority": "green"
       },
       {
         "jp": "午後",
         "vi": "buổi chiều",
-        "reading": "ごご"
+        "reading": "ごご",
+        "priority": "green"
       },
       {
         "jp": "昼",
         "vi": "buổi trưa",
-        "reading": "ひる"
+        "reading": "ひる",
+        "priority": "green"
       },
       {
         "jp": "銀行",
         "vi": "ngân hàng",
-        "reading": "ぎんこう"
-      },
-      {
-        "jp": "体育館",
-        "vi": "nhà thi đấu",
-        "reading": "たいいくかん"
+        "reading": "ぎんこう",
+        "priority": "green"
       },
       {
         "jp": "図書館",
         "vi": "thư viện",
-        "reading": "としょかん"
+        "reading": "としょかん",
+        "priority": "green"
       },
       {
         "jp": "病院",
         "vi": "bệnh viện",
-        "reading": "びょういん"
+        "reading": "びょういん",
+        "priority": "green"
       },
       {
         "jp": "郵便局",
         "vi": "bưu điện",
-        "reading": "ゆうびんきょく"
+        "reading": "ゆうびんきょく",
+        "priority": "green"
       },
       {
         "jp": "授業",
         "vi": "giờ học",
-        "reading": "じゅぎょう"
+        "reading": "じゅぎょう",
+        "priority": "green"
       },
       {
         "jp": "テスト",
         "vi": "bài kiểm tra",
-        "reading": "テスト"
+        "reading": "テスト",
+        "priority": "green"
       },
       {
         "jp": "休み",
         "vi": "giờ nghỉ / nghỉ",
-        "reading": "やすみ"
+        "reading": "やすみ",
+        "priority": "green"
       },
       {
         "jp": "時間",
         "vi": "thời gian",
-        "reading": "じかん"
+        "reading": "じかん",
+        "priority": "green"
       },
       {
         "jp": "〜時",
         "vi": "~ giờ",
-        "reading": "じ"
+        "reading": "じ",
+        "priority": "green"
       },
       {
         "jp": "〜分",
         "vi": "~ phút",
-        "reading": "ふん / ぷん"
+        "reading": "ふん / ぷん",
+        "priority": "green"
       },
       {
         "jp": "〜時半",
         "vi": "~ giờ rưỡi",
-        "reading": "じはん"
+        "reading": "じはん",
+        "priority": "green"
       },
       {
         "jp": "〜曜日",
         "vi": "thứ ~",
-        "reading": "ようび"
-      },
-      {
-        "jp": "スケジュール",
-        "vi": "lịch trình",
-        "reading": "スケジュール"
+        "reading": "ようび",
+        "priority": "green"
       },
       {
         "jp": "アルバイト",
         "vi": "việc làm thêm",
-        "reading": "アルバイト"
-      },
-      {
-        "jp": "スキー",
-        "vi": "trượt tuyết",
-        "reading": "スキー"
+        "reading": "アルバイト",
+        "priority": "green"
       },
       {
         "jp": "パーティー",
         "vi": "bữa tiệc",
-        "reading": "パーティー"
-      },
-      {
-        "jp": "バーベキュー",
-        "vi": "tiệc thịt nướng",
-        "reading": "バーベキュー"
+        "reading": "パーティー",
+        "priority": "green"
       },
       {
         "jp": "花火",
         "vi": "pháo hoa",
-        "reading": "はなび"
-      },
-      {
-        "jp": "お花見",
-        "vi": "ngắm hoa",
-        "reading": "おはなみ"
-      },
-      {
-        "jp": "ホームステイ",
-        "vi": "ở homestay",
-        "reading": "ホームステイ"
+        "reading": "はなび",
+        "priority": "green"
       },
       {
         "jp": "お祭り",
         "vi": "lễ hội",
-        "reading": "おまつり"
+        "reading": "おまつり",
+        "priority": "green"
       },
       {
         "jp": "海",
         "vi": "biển",
-        "reading": "うみ"
+        "reading": "うみ",
+        "priority": "green"
       },
       {
         "jp": "公園",
         "vi": "công viên",
-        "reading": "こうえん"
-      },
-      {
-        "jp": "桜",
-        "vi": "hoa anh đào",
-        "reading": "さくら"
+        "reading": "こうえん",
+        "priority": "green"
       },
       {
         "jp": "お酒",
         "vi": "rượu",
-        "reading": "おさけ"
+        "reading": "おさけ",
+        "priority": "green"
       },
       {
         "jp": "おすし",
         "vi": "sushi",
-        "reading": "おすし"
+        "reading": "おすし",
+        "priority": "green"
       },
       {
         "jp": "バス",
         "vi": "xe buýt",
-        "reading": "バス"
+        "reading": "バス",
+        "priority": "green"
       },
       {
         "jp": "お弁当",
         "vi": "cơm hộp",
-        "reading": "おべんとう"
-      },
-      {
-        "jp": "留学生",
-        "vi": "lưu học sinh",
-        "reading": "りゅうがくせい"
-      },
-      {
-        "jp": "１年",
-        "vi": "năm thứ nhất",
-        "reading": "いちねん"
+        "reading": "おべんとう",
+        "priority": "green"
       },
       {
         "jp": "春",
         "vi": "mùa xuân",
-        "reading": "はる"
+        "reading": "はる",
+        "priority": "green"
       },
       {
         "jp": "夏",
         "vi": "mùa hè",
-        "reading": "なつ"
+        "reading": "なつ",
+        "priority": "green"
       },
       {
         "jp": "秋",
         "vi": "mùa thu",
-        "reading": "あき"
+        "reading": "あき",
+        "priority": "green"
       },
       {
         "jp": "冬",
         "vi": "mùa đông",
-        "reading": "ふゆ"
-      },
-      {
-        "jp": "ゴールデンウィーク",
-        "vi": "Tuần lễ vàng",
-        "reading": "ゴールデンウィーク"
+        "reading": "ふゆ",
+        "priority": "green"
       },
       {
         "jp": "何",
         "vi": "gì",
-        "reading": "なに / なん"
+        "reading": "なに / なん",
+        "priority": "green"
       },
       {
         "jp": "行きます",
         "vi": "đi",
-        "reading": "いきます"
+        "reading": "いきます",
+        "priority": "green"
       },
       {
         "jp": "帰ります",
         "vi": "về",
-        "reading": "かえります"
+        "reading": "かえります",
+        "priority": "green"
       },
       {
         "jp": "飲みます",
         "vi": "uống",
-        "reading": "のみます"
+        "reading": "のみます",
+        "priority": "green"
       },
       {
         "jp": "食べます",
         "vi": "ăn",
-        "reading": "たべます"
+        "reading": "たべます",
+        "priority": "green"
       },
       {
         "jp": "見ます",
         "vi": "xem",
-        "reading": "みます"
+        "reading": "みます",
+        "priority": "green"
       },
       {
         "jp": "します",
         "vi": "làm",
-        "reading": "します"
+        "reading": "します",
+        "priority": "green"
       },
       {
         "jp": "いいですね",
         "vi": "hay nhỉ / thích nhỉ",
-        "reading": "いいですね"
+        "reading": "いいですね",
+        "priority": "green"
       },
       {
         "jp": "聞きます",
         "vi": "nghe / hỏi",
-        "reading": "ききます"
+        "reading": "ききます",
+        "priority": "green"
       },
       {
         "jp": "働きます",
         "vi": "làm việc",
-        "reading": "はたらきます"
+        "reading": "はたらきます",
+        "priority": "green"
       },
       {
         "jp": "読みます",
         "vi": "đọc",
-        "reading": "よみます"
+        "reading": "よみます",
+        "priority": "green"
       },
       {
         "jp": "起きます",
         "vi": "thức dậy",
-        "reading": "おきます"
+        "reading": "おきます",
+        "priority": "green"
       },
       {
         "jp": "寝ます",
         "vi": "ngủ",
-        "reading": "ねます"
+        "reading": "ねます",
+        "priority": "green"
       },
       {
         "jp": "勉強します",
         "vi": "học",
-        "reading": "べんきょうします"
+        "reading": "べんきょうします",
+        "priority": "green"
       },
       {
         "jp": "来ます",
         "vi": "đến",
-        "reading": "きます"
+        "reading": "きます",
+        "priority": "green"
       },
       {
         "jp": "朝",
         "vi": "Buổi sáng",
-        "reading": "あさ"
+        "reading": "あさ",
+        "priority": "green"
       },
       {
         "jp": "夜",
         "vi": "Buổi tối",
-        "reading": "よる"
+        "reading": "よる",
+        "priority": "green"
       },
       {
         "jp": "毎日",
         "vi": "Hằng ngày",
-        "reading": "まいにち"
+        "reading": "まいにち",
+        "priority": "green"
       },
       {
         "jp": "毎朝",
         "vi": "Mỗi sáng",
-        "reading": "まいあさ"
+        "reading": "まいあさ",
+        "priority": "green"
       },
       {
         "jp": "毎晩",
         "vi": "Mỗi tối",
-        "reading": "まいばん"
+        "reading": "まいばん",
+        "priority": "green"
       },
       {
         "jp": "朝ご飯",
         "vi": "Bữa sáng",
-        "reading": "あさごはん"
+        "reading": "あさごはん",
+        "priority": "green"
       },
       {
         "jp": "昼ご飯",
         "vi": "Bữa trưa",
-        "reading": "ひるごはん"
+        "reading": "ひるごはん",
+        "priority": "green"
       },
       {
         "jp": "学校",
         "vi": "Trường học",
-        "reading": "がっこう"
+        "reading": "がっこう",
+        "priority": "green"
       },
       {
         "jp": "会社",
         "vi": "Công ty",
-        "reading": "かいしゃ"
+        "reading": "かいしゃ",
+        "priority": "green"
       },
       {
         "jp": "コンビニ",
         "vi": "Cửa hàng tiện lợi",
-        "reading": "コンビニ"
+        "reading": "コンビニ",
+        "priority": "green"
       },
       {
         "jp": "買います",
         "vi": "Mua",
-        "reading": "かいます"
+        "reading": "かいます",
+        "priority": "green"
+      },
+      {
+        "jp": "体育館",
+        "vi": "nhà thi đấu",
+        "reading": "たいいくかん",
+        "priority": "yellow"
+      },
+      {
+        "jp": "スケジュール",
+        "vi": "lịch trình",
+        "reading": "スケジュール",
+        "priority": "yellow"
+      },
+      {
+        "jp": "スキー",
+        "vi": "trượt tuyết",
+        "reading": "スキー",
+        "priority": "yellow"
+      },
+      {
+        "jp": "お花見",
+        "vi": "ngắm hoa",
+        "reading": "おはなみ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "桜",
+        "vi": "hoa anh đào",
+        "reading": "さくら",
+        "priority": "yellow"
+      },
+      {
+        "jp": "留学生",
+        "vi": "lưu học sinh",
+        "reading": "りゅうがくせい",
+        "priority": "yellow"
+      },
+      {
+        "jp": "１年",
+        "vi": "năm thứ nhất",
+        "reading": "いちねん",
+        "priority": "yellow"
+      },
+      {
+        "jp": "バーベキュー",
+        "vi": "tiệc thịt nướng",
+        "reading": "バーベキュー",
+        "priority": "red"
+      },
+      {
+        "jp": "ホームステイ",
+        "vi": "ở homestay",
+        "reading": "ホームステイ",
+        "priority": "red"
+      },
+      {
+        "jp": "ゴールデンウィーク",
+        "vi": "Tuần lễ vàng",
+        "reading": "ゴールデンウィーク",
+        "priority": "red"
       }
     ],
     "grammar": [
@@ -1429,115 +1971,136 @@ const LESSONS = [
         "pattern": "Vます / Vません",
         "use": "Hoạt động hiện tại / thói quen",
         "example": "毎日、朝ご飯を食べます。",
-        "vocabLink": "Gắn với 起きます, 寝ます."
+        "vocabLink": "Gắn với 起きます, 寝ます.",
+        "priority": "green"
       },
       {
         "pattern": "N へ Vます",
         "use": "Đi đâu",
         "example": "日曜日、図書館へ行きます。",
-        "vocabLink": "Gắn với 図書館, 公園."
+        "vocabLink": "Gắn với 図書館, 公園.",
+        "priority": "green"
       },
       {
         "pattern": "N を Vます",
         "use": "Tân ngữ trực tiếp",
         "example": "日本語を勉強します。",
-        "vocabLink": "Gắn với 朝ご飯, 日本語."
+        "vocabLink": "Gắn với 朝ご飯, 日本語.",
+        "priority": "green"
       },
       {
         "pattern": "N に Vます",
         "use": "Mốc thời gian",
         "example": "六時に起きます。",
-        "vocabLink": "Cực quan trọng cho bài 3."
+        "vocabLink": "Cực quan trọng cho bài 3.",
+        "priority": "green"
       },
       {
         "pattern": "N で Vます",
         "use": "Nơi diễn ra hành động / phương tiện",
         "example": "北海道でスキーをします。",
-        "vocabLink": "Hay tái dùng về sau."
+        "vocabLink": "Hay tái dùng về sau.",
+        "priority": "green"
       },
       {
         "pattern": "〜から 〜まで",
         "use": "Từ ... đến ...",
         "example": "郵便局は午前九時から午後五時までです。",
-        "vocabLink": "Câu điểm cao."
+        "vocabLink": "Câu điểm cao.",
+        "priority": "green"
       },
       {
         "pattern": "N や N など",
         "use": "Liệt kê mở",
         "example": "朝、パンやサラダなどを食べます。",
-        "vocabLink": "Câu tự nhiên hơn."
+        "vocabLink": "Câu tự nhiên hơn.",
+        "priority": "yellow"
       }
     ],
     "kanji": [
       {
         "word": "何",
         "reading": "なに / なん",
-        "meaning": "cái gì"
-      },
-      {
-        "word": "月曜日",
-        "reading": "げつようび",
-        "meaning": "thứ hai"
-      },
-      {
-        "word": "火曜日",
-        "reading": "かようび",
-        "meaning": "thứ ba"
-      },
-      {
-        "word": "水曜日",
-        "reading": "すいようび",
-        "meaning": "thứ tư"
-      },
-      {
-        "word": "木曜日",
-        "reading": "もくようび",
-        "meaning": "thứ năm"
-      },
-      {
-        "word": "金曜日",
-        "reading": "きんようび",
-        "meaning": "thứ sáu"
+        "meaning": "cái gì",
+        "priority": "green"
       },
       {
         "word": "土曜日",
         "reading": "どようび",
-        "meaning": "thứ bảy"
+        "meaning": "thứ bảy",
+        "priority": "green"
       },
       {
         "word": "日曜日",
         "reading": "にちようび",
-        "meaning": "chủ nhật"
+        "meaning": "chủ nhật",
+        "priority": "green"
       },
       {
         "word": "二時",
         "reading": "にじ",
-        "meaning": "2 giờ"
+        "meaning": "2 giờ",
+        "priority": "green"
       },
       {
         "word": "四時",
         "reading": "よじ",
-        "meaning": "4 giờ"
+        "meaning": "4 giờ",
+        "priority": "green"
       },
       {
         "word": "七時",
         "reading": "しちじ",
-        "meaning": "7 giờ"
+        "meaning": "7 giờ",
+        "priority": "green"
       },
       {
         "word": "九時",
         "reading": "くじ",
-        "meaning": "9 giờ"
+        "meaning": "9 giờ",
+        "priority": "green"
       },
       {
         "word": "十分",
         "reading": "じゅっぷん",
-        "meaning": "10 phút"
+        "meaning": "10 phút",
+        "priority": "green"
       },
       {
         "word": "時間",
         "reading": "じかん",
-        "meaning": "thời gian/tiếng"
+        "meaning": "thời gian/tiếng",
+        "priority": "green"
+      },
+      {
+        "word": "月曜日",
+        "reading": "げつようび",
+        "meaning": "thứ hai",
+        "priority": "yellow"
+      },
+      {
+        "word": "火曜日",
+        "reading": "かようび",
+        "meaning": "thứ ba",
+        "priority": "yellow"
+      },
+      {
+        "word": "水曜日",
+        "reading": "すいようび",
+        "meaning": "thứ tư",
+        "priority": "yellow"
+      },
+      {
+        "word": "木曜日",
+        "reading": "もくようび",
+        "meaning": "thứ năm",
+        "priority": "yellow"
+      },
+      {
+        "word": "金曜日",
+        "reading": "きんようび",
+        "meaning": "thứ sáu",
+        "priority": "yellow"
       }
     ],
     "reading": "わたしは毎日六時に起きます。午前七時に朝ご飯を食べます。八時から授業があります。午後、図書館で日本語を勉強します。日曜日は公園へ行きます。友だちとスポーツをします。",
@@ -1554,14 +2117,16 @@ const LESSONS = [
         "q": "日曜日にどこへ行きますか。",
         "a": "公園へ行きます。"
       }
-    ]
+    ],
+    "isFoundation": true
   },
   {
     "id": 4,
     "title": "Bài 4 - 私の国・町",
-    "vnTitle": "Nói về quốc gia, thành phố, khoảng cách, đặc điểm nơi chốn",
-    "days": "Ngày 13-16",
-    "objective": "Diễn tả được quê hương/quốc gia/thành phố, hỏi khoảng cách và mô tả nơi chốn.",
+    "vnTitle": "Đất nước & Thành phố của tôi (ST1: どこ？ • ST2: どんなところ？ • ST3: 季節・料理)",
+    "days": "Sessions 1–5 (Tiết 1–13)",
+    "isFoundation": false,
+    "objective": "Giới thiệu nơi xuất thân: vị trí địa lý, thời gian & phương tiện di chuyển, đặc điểm thành phố, danh lam thắng cảnh, thời tiết các mùa và món ăn nổi tiếng.",
     "katakana": [
       {
         "word": "チョコレート",
@@ -1583,485 +2148,735 @@ const LESSONS = [
     "vocab": [
       {
         "jp": "チョコレート",
+        "reading": "チョコレート",
         "vi": "sô-cô-la",
-        "reading": "チョコレート"
+        "topic": "話読聞書"
       },
       {
         "jp": "美術館",
+        "reading": "びじゅつかん",
         "vi": "bảo tàng mỹ thuật",
-        "reading": "びじゅつかん"
+        "topic": "話読聞書"
       },
       {
         "jp": "皆さん",
-        "vi": "các bạn / quý vị",
-        "reading": "みなさん"
+        "reading": "みなさん",
+        "vi": "các bạn, quý vị",
+        "topic": "話読聞書"
       },
       {
         "jp": "いろいろ（な）",
-        "vi": "nhiều / đa dạng",
-        "reading": "いろいろ"
+        "reading": "いろいろ",
+        "vi": "nhiều, đa dạng",
+        "topic": "話読聞書"
       },
       {
         "jp": "〜から来ました",
-        "vi": "đến từ ~",
-        "reading": "からきました"
+        "reading": "からきました",
+        "vi": "từ ~ đến",
+        "topic": "話読聞書"
       },
       {
         "jp": "ぜひ来てください",
+        "reading": "ぜひきてください",
         "vi": "rất mong anh/chị đến",
-        "reading": "ぜひきてください"
+        "topic": "話読聞書"
       },
       {
         "jp": "北",
+        "reading": "きた",
         "vi": "bắc",
-        "reading": "きた"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "南",
+        "reading": "みなみ",
         "vi": "nam",
-        "reading": "みなみ"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "東",
+        "reading": "ひがし",
         "vi": "đông",
-        "reading": "ひがし"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "西",
+        "reading": "にし",
         "vi": "tây",
-        "reading": "にし"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "真ん中",
+        "reading": "まんなか",
         "vi": "giữa",
-        "reading": "まんなか"
+        "topic": "ST1: どこ？"
+      },
+      {
+        "jp": "中心",
+        "reading": "ちゅうしん",
+        "vi": "trung tâm",
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "車",
+        "reading": "くるま",
         "vi": "xe ô tô",
-        "reading": "くるま"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "新幹線",
-        "vi": "tàu cao tốc",
-        "reading": "しんかんせん"
+        "reading": "しんかんせん",
+        "vi": "tàu điện cao tốc Shinkansen",
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "電車",
+        "reading": "でんしゃ",
         "vi": "tàu điện",
-        "reading": "でんしゃ"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "飛行機",
+        "reading": "ひこうき",
         "vi": "máy bay",
-        "reading": "ひこうき"
+        "topic": "ST1: どこ？"
+      },
+      {
+        "jp": "バス",
+        "reading": "バス",
+        "vi": "xe buýt",
+        "topic": "ST1: どこ？"
+      },
+      {
+        "jp": "タクシー",
+        "reading": "タクシー",
+        "vi": "xe taxi",
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "駅",
+        "reading": "えき",
         "vi": "nhà ga",
-        "reading": "えき"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "町",
-        "vi": "thành phố / khu phố",
-        "reading": "まち"
+        "reading": "まち",
+        "vi": "khu phố, thành phố",
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "〜時間",
+        "reading": "じかん",
         "vi": "~ tiếng",
-        "reading": "じかん"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "〜時間半",
+        "reading": "じかんはん",
         "vi": "~ tiếng rưỡi",
-        "reading": "じかんはん"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "〜分",
+        "reading": "ふん / ぷん",
         "vi": "~ phút",
-        "reading": "ふん / ぷん"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "歩いて",
+        "reading": "あるいて",
         "vi": "đi bộ",
-        "reading": "あるいて"
+        "topic": "ST1: どこ？"
       },
       {
-        "jp": "〜くらい",
+        "jp": "〜くらい / ぐらい",
+        "reading": "くらい",
         "vi": "khoảng ~",
-        "reading": "くらい"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "どのくらい",
+        "reading": "どのくらい",
         "vi": "khoảng bao nhiêu",
-        "reading": "どのくらい"
+        "topic": "ST1: どこ？"
       },
       {
         "jp": "温泉",
+        "reading": "おんせん",
         "vi": "suối nước nóng",
-        "reading": "おんせん"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "川",
+        "reading": "かわ",
         "vi": "sông",
-        "reading": "かわ"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "山",
+        "reading": "やま",
         "vi": "núi",
-        "reading": "やま"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "教会",
+        "reading": "きょうかい",
         "vi": "nhà thờ",
-        "reading": "きょうかい"
+        "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "お城",
-        "vi": "lâu đài",
-        "reading": "おしろ"
+        "jp": "（お）城",
+        "reading": "おしろ",
+        "vi": "lâu đài, thành",
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "神社",
-        "vi": "đền thần đạo",
-        "reading": "じんじゃ"
+        "reading": "じんじゃ",
+        "vi": "đền thờ đạo Thần",
+        "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "お寺",
+        "jp": "（お）寺",
+        "reading": "おてら",
         "vi": "chùa",
-        "reading": "おてら"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "ビル",
-        "vi": "tòa nhà",
-        "reading": "ビル"
+        "reading": "ビル",
+        "vi": "tòa nhà nhiều tầng",
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "ところ",
-        "vi": "chỗ / nơi",
-        "reading": "ところ"
+        "reading": "ところ",
+        "vi": "chỗ, nơi",
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "人",
+        "reading": "ひと",
         "vi": "người",
-        "reading": "ひと"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "緑",
-        "vi": "màu xanh lá",
-        "reading": "みどり"
+        "reading": "みどり",
+        "vi": "màu xanh lá cây",
+        "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "あります",
-        "vi": "có",
-        "reading": "あります"
+        "jp": "あります［ある］",
+        "reading": "あります",
+        "vi": "có (tồn tại / sở hữu)",
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "新しい",
+        "reading": "あたらしい",
         "vi": "mới",
-        "reading": "あたらしい"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "古い",
+        "reading": "ふるい",
         "vi": "cũ",
-        "reading": "ふるい"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "いい",
-        "vi": "tốt / được",
-        "reading": "いい"
+        "reading": "いい",
+        "vi": "tốt, được",
+        "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "（～が）多い",
+        "jp": "悪い",
+        "reading": "わるい",
+        "vi": "xấu, tệ",
+        "topic": "ST2: どんなところ？"
+      },
+      {
+        "jp": "（〜が）多い",
+        "reading": "おおい",
         "vi": "nhiều",
-        "reading": "おおい"
+        "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "（～が）少ない",
+        "jp": "（〜が）少ない",
+        "reading": "すくない",
         "vi": "ít",
-        "reading": "すくない"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "大きい",
-        "vi": "to",
-        "reading": "おおきい"
+        "reading": "おおきい",
+        "vi": "to, lớn",
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "小さい",
+        "reading": "ちいさい",
         "vi": "nhỏ",
-        "reading": "ちいさい"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "高い",
+        "reading": "たかい",
         "vi": "cao",
-        "reading": "たかい"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "低い",
+        "reading": "ひくい",
         "vi": "thấp",
-        "reading": "ひくい"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "きれい（な）",
-        "vi": "đẹp / sạch",
-        "reading": "きれい"
+        "reading": "きれい",
+        "vi": "đẹp, sạch",
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "静か（な）",
+        "reading": "しずか",
         "vi": "yên tĩnh",
-        "reading": "しずか"
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "にぎやか（な）",
-        "vi": "nhộn nhịp",
-        "reading": "にぎやか"
+        "reading": "にぎやか",
+        "vi": "náo nhiệt",
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "有名（な）",
+        "reading": "ゆうめい",
         "vi": "nổi tiếng",
-        "reading": "ゆうめい"
+        "topic": "ST2: どんなところ？"
+      },
+      {
+        "jp": "親切（な）",
+        "reading": "しんせつ",
+        "vi": "tốt bụng, thân thiện",
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "どんな",
-        "vi": "như thế nào",
-        "reading": "どんな"
+        "reading": "どんな",
+        "vi": "thế nào (+ danh từ)",
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "そして",
-        "vi": "và",
-        "reading": "そして"
+        "reading": "そして",
+        "vi": "và (nối câu)",
+        "topic": "ST2: どんなところ？"
+      },
+      {
+        "jp": "〜が、〜",
+        "reading": "が",
+        "vi": "nhưng ~",
+        "topic": "ST2: どんなところ？"
       },
       {
         "jp": "雨",
+        "reading": "あめ",
         "vi": "mưa",
-        "reading": "あめ"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "雪",
+        "reading": "ゆき",
         "vi": "tuyết",
-        "reading": "ゆき"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "日",
+        "reading": "ひ",
         "vi": "ngày",
-        "reading": "ひ"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "メロン",
-        "vi": "dưa lưới",
-        "reading": "メロン"
+        "reading": "メロン",
+        "vi": "dưa lê / dưa lưới",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "暖かい",
-        "vi": "ấm",
-        "reading": "あたたかい"
+        "reading": "あたたかい",
+        "vi": "ấm (thời tiết)",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "涼しい",
+        "reading": "すずしい",
         "vi": "mát",
-        "reading": "すずしい"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "暑い",
-        "vi": "nóng",
-        "reading": "あつい"
+        "reading": "あつい",
+        "vi": "nóng (thời tiết)",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "寒い",
-        "vi": "lạnh",
-        "reading": "さむい"
+        "reading": "さむい",
+        "vi": "lạnh (thời tiết)",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "天気がいい",
+        "reading": "てんきがいい",
         "vi": "trời đẹp",
-        "reading": "てんきがいい"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "天気が悪い",
+        "reading": "てんきがわるい",
         "vi": "trời xấu",
-        "reading": "てんきがわるい"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "温かい",
-        "vi": "ấm",
-        "reading": "あたたかい"
+        "reading": "あたたかい",
+        "vi": "ấm (đồ ăn/uống)",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "熱い",
-        "vi": "nóng",
-        "reading": "あつい"
+        "reading": "あつい",
+        "vi": "nóng (đồ ăn/chạm vào)",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "冷たい",
-        "vi": "lạnh",
-        "reading": "つめたい"
+        "reading": "つめたい",
+        "vi": "lạnh (đồ ăn/uống)",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "おいしい",
+        "reading": "おいしい",
         "vi": "ngon",
-        "reading": "おいしい"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "甘い",
+        "reading": "あまい",
         "vi": "ngọt",
-        "reading": "あまい"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "辛い",
+        "reading": "からい",
         "vi": "cay",
-        "reading": "からい"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "苦い",
+        "reading": "にがい",
         "vi": "đắng",
-        "reading": "にがい"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "すっぱい",
+        "reading": "すっぱい",
         "vi": "chua",
-        "reading": "すっぱい"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "一年中",
-        "vi": "quanh năm",
-        "reading": "いちねんじゅう"
+        "reading": "いちねんじゅう",
+        "vi": "cả năm",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "あまり",
-        "vi": "không ~ lắm",
-        "reading": "あまり"
+        "reading": "あまり",
+        "vi": "(không ~) lắm (+ phủ định)",
+        "topic": "ST3: 季節・料理"
+      },
+      {
+        "jp": "ぜんぜん",
+        "reading": "ぜんぜん",
+        "vi": "hoàn toàn không (+ phủ định)",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "少し",
-        "vi": "ít / hơi",
-        "reading": "すこし"
+        "reading": "すこし",
+        "vi": "ít, hơi",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "とても",
+        "reading": "とても",
         "vi": "rất",
-        "reading": "とても"
+        "topic": "ST3: 季節・料理"
+      },
+      {
+        "jp": "たいへん",
+        "reading": "たいへん",
+        "vi": "cực kỳ, vô cùng",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "どう",
+        "reading": "どう",
         "vi": "thế nào",
-        "reading": "どう"
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "そうですね",
-        "vi": "đúng thế / ừ nhỉ",
-        "reading": "そうですね"
+        "reading": "そうですね",
+        "vi": "vâng, đúng thế",
+        "topic": "ST3: 季節・料理"
       },
       {
         "jp": "たくさん",
+        "reading": "たくさん",
         "vi": "nhiều",
-        "reading": "たくさん"
+        "topic": "もう一度聞こう"
       }
     ],
     "grammar": [
       {
-        "pattern": "N は A です / くないです / じゃありません",
-        "use": "Nói đặc điểm nơi chốn",
-        "example": "わたしの町はきれいです。",
-        "vocabLink": "Gắn với きれい, 静か, にぎやか."
+        "pattern": "[Nơi] は [Quốc gia/Nơi] の [Phương hướng/Vị trí] です",
+        "use": "Nói vị trí địa lý: 北 (bắc), 南 (nam), 東 (đông), 西 (tây), 真ん中 (giữa), 中心 (trung tâm).",
+        "example": "ハノイは ベトナムの 北です。／シドニーは オーストラリアの 東です。"
       },
       {
-        "pattern": "A + N / ナA + な + N",
-        "use": "Bổ nghĩa danh từ",
-        "example": "きれいなところです。",
-        "vocabLink": "Cực hay dùng khi speaking."
+        "pattern": "[Địa điểm 1] から [Địa điểm 2] まで（[Phương tiện] で）どのくらいですか",
+        "use": "Hỏi và trả lời thời gian/phương tiện di chuyển. Chú ý: 歩いて (đi bộ) KHÔNG dùng で.",
+        "example": "ハノイから ホーチミンまで 飛行機で 2時間くらいです。／うちから 駅まで 歩いて 10分です。"
       },
       {
-        "pattern": "N に N があります",
-        "use": "Nói nơi có gì",
-        "example": "町にきれいな川があります。",
-        "vocabLink": "Gắn với 山, 川, 温泉."
+        "pattern": "N は イAです／イAくないです ・ ナAです／ナAじゃありません",
+        "use": "Miêu tả tính chất ở hiện tại. Bất quy tắc: いい ➔ よくないです. Tính từ な không dùng な trước です.",
+        "example": "私の町は 大きくないです。／ハノイは 静かじゃありません。"
       },
       {
-        "pattern": "N は N の 東/西/南/北/真ん中です",
-        "use": "Nói vị trí",
-        "example": "沖縄は日本の南です。",
-        "vocabLink": "Rất quan trọng."
+        "pattern": "N1 は イA＋N2 ／ ナA＋な＋N2 です ・ どんな N ですか",
+        "use": "Ghép tính từ bổ nghĩa cho danh từ & hỏi đặc điểm bằng どんな.",
+        "example": "A: ハノイは どんな 町ですか。 B: にぎやかな 町です。／おいしい 料理が 多いです。"
       },
       {
-        "pattern": "〜から〜までどのくらいですか",
-        "use": "Hỏi khoảng cách / thời lượng",
-        "example": "東京から箱根までどのくらいですか。",
-        "vocabLink": "Speaking trọng điểm."
+        "pattern": "[Địa điểm] に N があります (Tồn tại) vs N1 は N2 があります (Sở hữu)",
+        "use": "Nơi tồn tại dùng trợ từ に + N + があります.",
+        "example": "私の町に きれいな 川が あります。／私は パソコンが あります。"
       },
       {
-        "pattern": "N で",
-        "use": "Bằng phương tiện",
-        "example": "電車で三十分です。",
-        "vocabLink": "Gắn với 車, 電車, 飛行機."
+        "pattern": "そして (Và) ・ 〜が、〜 (Nhưng)",
+        "use": "そして nối 2 câu cùng chiều; が nối 2 vế đối lập.",
+        "example": "このビルは 新しいです。そして、きれいです。／私の町は 小さいですが、人が 多いです。"
       },
       {
-        "pattern": "どんな N ですか",
-        "use": "Hỏi nơi chốn thế nào",
-        "example": "アユタヤはどんなところですか。",
-        "vocabLink": "Câu mẫu speaking."
+        "pattern": "〜は [Mùa/Tháng/一年中]、A です & Phó từ (とても/あまり〜ない)",
+        "use": "Nói thời tiết theo mùa/tháng. Chú ý: あまり／ぜんぜん đi với thể phủ định.",
+        "example": "私の国は 8月、とても 暑いです。／夏は あまり 暑くないです。"
       },
       {
-        "pattern": "そして / が",
-        "use": "Nối ý / đối lập nhẹ",
-        "example": "この町はきれいです。そして、にぎやかです。",
-        "vocabLink": "Giúp câu không quá ngắn."
+        "pattern": "〜はどうですか ・ 〜ね (Đồng cảm) / 〜よ (Thông báo)",
+        "use": "Hỏi cảm nhận bằng どうですか; 〜ね thể hiện đồng cảm.",
+        "example": "A: 今日は 涼しいですね。 B: そうですね。／Aさんの国は どうですか。"
       }
     ],
     "kanji": [
       {
         "word": "東",
+        "hanviet": "ĐÔNG",
+        "kun": "ひがし",
+        "on": "とう",
         "reading": "ひがし / とう",
-        "meaning": "đông"
+        "meaning": "Hướng đông",
+        "compounds": [
+          {
+            "word": "東",
+            "reading": "ひがし",
+            "meaning": "phía đông"
+          },
+          {
+            "word": "東京",
+            "reading": "とうきょう",
+            "meaning": "Tokyo"
+          }
+        ]
       },
       {
-        "word": "市",
-        "reading": "し",
-        "meaning": "thành phố / thị"
+        "word": "京",
+        "hanviet": "KINH",
+        "kun": "—",
+        "on": "きょう",
+        "reading": "きょう",
+        "meaning": "Kinh đô, kinh thành",
+        "compounds": [
+          {
+            "word": "東京",
+            "reading": "とうきょう",
+            "meaning": "Tokyo"
+          }
+        ]
       },
       {
-        "word": "前日",
-        "reading": "ぜんじつ",
-        "meaning": "ngày hôm trước"
+        "word": "名",
+        "hanviet": "DANH",
+        "kun": "な",
+        "on": "めい",
+        "reading": "な / めい",
+        "meaning": "Tên, nổi tiếng, danh dự",
+        "compounds": [
+          {
+            "word": "名前",
+            "reading": "なまえ",
+            "meaning": "tên"
+          },
+          {
+            "word": "有名",
+            "reading": "ゆうめい",
+            "meaning": "nổi tiếng"
+          }
+        ]
       },
       {
-        "word": "午前",
-        "reading": "ごぜん",
-        "meaning": "buổi sáng"
-      },
-      {
-        "word": "外国",
-        "reading": "がいこく",
-        "meaning": "nước ngoài"
-      },
-      {
-        "word": "区",
-        "reading": "く",
-        "meaning": "quận/khu"
+        "word": "前",
+        "hanviet": "TIỀN",
+        "kun": "まえ",
+        "on": "ぜん",
+        "reading": "まえ / ぜん",
+        "meaning": "Trước, phía trước",
+        "compounds": [
+          {
+            "word": "前",
+            "reading": "まえ",
+            "meaning": "phía trước"
+          },
+          {
+            "word": "名前",
+            "reading": "なまえ",
+            "meaning": "tên"
+          },
+          {
+            "word": "前日",
+            "reading": "ぜんじつ",
+            "meaning": "ngày hôm trước"
+          },
+          {
+            "word": "午前",
+            "reading": "ごぜん",
+            "meaning": "buổi sáng (AM)"
+          }
+        ]
       },
       {
         "word": "国",
+        "hanviet": "QUỐC",
+        "kun": "くに",
+        "on": "こく",
         "reading": "くに / こく",
-        "meaning": "nước"
+        "meaning": "Đất nước, quốc gia",
+        "compounds": [
+          {
+            "word": "国",
+            "reading": "くに",
+            "meaning": "đất nước"
+          },
+          {
+            "word": "外国",
+            "reading": "がいこく",
+            "meaning": "nước ngoài"
+          },
+          {
+            "word": "国語",
+            "reading": "こくご",
+            "meaning": "quốc ngữ"
+          }
+        ]
       },
       {
-        "word": "東京",
-        "reading": "とうきょう",
-        "meaning": "Tokyo"
+        "word": "男",
+        "hanviet": "NAM",
+        "kun": "おとこ",
+        "on": "だん",
+        "reading": "おとこ / だん",
+        "meaning": "Đàn ông, con trai",
+        "compounds": [
+          {
+            "word": "男",
+            "reading": "おとこ",
+            "meaning": "nam"
+          },
+          {
+            "word": "男の人",
+            "reading": "おとこのひと",
+            "meaning": "người đàn ông"
+          },
+          {
+            "word": "男女",
+            "reading": "だんじょ",
+            "meaning": "nam nữ"
+          }
+        ]
       },
       {
-        "word": "女の人",
-        "reading": "おんなのひと",
-        "meaning": "người phụ nữ"
+        "word": "女",
+        "hanviet": "NỮ",
+        "kun": "おんな",
+        "on": "じょ",
+        "reading": "おんな / じょ",
+        "meaning": "Phụ nữ, con gái",
+        "compounds": [
+          {
+            "word": "女",
+            "reading": "おんな",
+            "meaning": "nữ"
+          },
+          {
+            "word": "女の人",
+            "reading": "おんなのひと",
+            "meaning": "người phụ nữ"
+          },
+          {
+            "word": "男女",
+            "reading": "だんじょ",
+            "meaning": "nam nữ"
+          }
+        ]
       },
       {
-        "word": "男の人",
-        "reading": "おとこのひと",
-        "meaning": "người đàn ông"
+        "word": "区",
+        "hanviet": "KHU",
+        "kun": "—",
+        "on": "く",
+        "reading": "く",
+        "meaning": "Vùng, quận",
+        "compounds": [
+          {
+            "word": "〜区",
+            "reading": "〜く",
+            "meaning": "quận ~"
+          }
+        ]
       },
       {
-        "word": "男女",
-        "reading": "だんじょ",
-        "meaning": "nam nữ"
+        "word": "市",
+        "hanviet": "THỊ",
+        "kun": "いち",
+        "on": "し",
+        "reading": "し",
+        "meaning": "Chợ, thành phố",
+        "compounds": [
+          {
+            "word": "〜市",
+            "reading": "〜し",
+            "meaning": "thành phố ~"
+          }
+        ]
       }
     ],
     "reading": "わたしの町はベトナムの北です。にぎやかで、きれいなところです。町の近くに山と川があります。駅まで十分くらいです。ハノイからホーチミンまで飛行機で二時間くらいです。チョコレートやメロンもおいしいです。",
@@ -2078,14 +2893,59 @@ const LESSONS = [
         "q": "あなたの国に何がありますか。",
         "a": "きれいな山や川があります。"
       }
-    ]
+    ],
+    "sessions": "Sessions 1–5 (Tiết 1–13): ST1 (Tiết 1–3), Kanji Bài 4 (Tiết 4), ST2 (Tiết 5–8), ST3 (Tiết 9–12), Ôn tập Bài 4 (Tiết 13).",
+    "cqs": [
+      "CQ1.1–1.3: Giới thiệu tên, vị trí thành phố và thời gian di chuyển từ thành phố lớn đến quê hương.",
+      "CQ2.1–2.3: Hỏi đáp đặc điểm thành phố, dùng そして / が nối câu, nhớ 9 Kanji Bài 4.",
+      "CQ3.1–3.3: Nói về địa danh nổi tiếng (～に～があります), thời tiết theo mùa & món ăn đặc sản."
+    ],
+    "speakingCurated": {
+      "readingNos": [
+        4,
+        5,
+        8,
+        11,
+        12,
+        13,
+        14,
+        34
+      ],
+      "talkingNos": [
+        1,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        28
+      ],
+      "pictureNos": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        40,
+        41,
+        42,
+        43
+      ]
+    }
   },
   {
     "id": 5,
     "title": "Bài 5 - 休みの日",
-    "vnTitle": "Ngày nghỉ, quá khứ, thích/ghét, muốn, muốn làm",
-    "days": "Ngày 17-20",
-    "objective": "Nói được việc đã làm vào ngày nghỉ, cảm nhận sau hoạt động, điều mình thích/muốn.",
+    "vnTitle": "Ngày nghỉ (ST1: 週末 • ST2: 休みの後で • ST3: 今度の休みに)",
+    "days": "Sessions 5–10 (Tiết 14–27)",
+    "isFoundation": false,
+    "objective": "Kể về hoạt động đã làm trong quá khứ, nêu cảm tưởng về ngày nghỉ (quá khứ tính từ), giải thích lý do, nói về sở thích/mong muốn và dự định đi đâu để làm gì.",
     "katakana": [
       {
         "word": "アニメ",
@@ -2106,567 +2966,748 @@ const LESSONS = [
     ],
     "vocab": [
       {
-        "jp": "先週",
-        "vi": "tuần trước",
-        "reading": "せんしゅう"
+        "jp": "近く",
+        "reading": "ちかく",
+        "vi": "gần",
+        "topic": "話読聞書"
       },
       {
-        "jp": "先月",
-        "vi": "tháng trước",
-        "reading": "せんげつ"
+        "jp": "１日",
+        "reading": "いちにち",
+        "vi": "một ngày",
+        "topic": "話読聞書"
       },
       {
-        "jp": "先日",
-        "vi": "hôm trước",
-        "reading": "せんじつ"
-      },
-      {
-        "jp": "昨日",
-        "vi": "hôm qua",
-        "reading": "きのう"
-      },
-      {
-        "jp": "去年",
-        "vi": "năm ngoái",
-        "reading": "きょねん"
-      },
-      {
-        "jp": "映画館",
-        "vi": "rạp chiếu phim",
-        "reading": "えいがかん"
-      },
-      {
-        "jp": "デパート",
-        "vi": "trung tâm thương mại",
-        "reading": "デパート"
-      },
-      {
-        "jp": "レストラン",
-        "vi": "nhà hàng",
-        "reading": "レストラン"
-      },
-      {
-        "jp": "公園",
-        "vi": "công viên",
-        "reading": "こうえん"
-      },
-      {
-        "jp": "図書館",
-        "vi": "thư viện",
-        "reading": "としょかん"
-      },
-      {
-        "jp": "水族館",
-        "vi": "thủy cung",
-        "reading": "すいぞくかん"
-      },
-      {
-        "jp": "動物園",
-        "vi": "vườn thú",
-        "reading": "どうぶつえん"
-      },
-      {
-        "jp": "美術館",
-        "vi": "bảo tàng mỹ thuật",
-        "reading": "びじゅつかん"
-      },
-      {
-        "jp": "遊園地",
-        "vi": "công viên giải trí",
-        "reading": "ゆうえんち"
-      },
-      {
-        "jp": "旅行",
-        "vi": "du lịch",
-        "reading": "りょこう"
-      },
-      {
-        "jp": "見学",
-        "vi": "tham quan",
-        "reading": "けんがく"
-      },
-      {
-        "jp": "食事",
-        "vi": "bữa ăn",
-        "reading": "しょくじ"
-      },
-      {
-        "jp": "散歩",
-        "vi": "đi dạo",
-        "reading": "さんぽ"
-      },
-      {
-        "jp": "休み",
-        "vi": "kỳ nghỉ",
-        "reading": "やすみ"
-      },
-      {
-        "jp": "おみやげ",
-        "vi": "quà lưu niệm",
-        "reading": "おみやげ"
-      },
-      {
-        "jp": "写真",
-        "vi": "ảnh",
-        "reading": "しゃしん"
-      },
-      {
-        "jp": "天気",
-        "vi": "thời tiết",
-        "reading": "てんき"
-      },
-      {
-        "jp": "アニメ",
-        "vi": "anime",
-        "reading": "アニメ"
-      },
-      {
-        "jp": "パソコン",
-        "vi": "máy vi tính",
-        "reading": "パソコン"
-      },
-      {
-        "jp": "インターネット",
-        "vi": "internet",
-        "reading": "インターネット"
-      },
-      {
-        "jp": "テスト",
-        "vi": "bài kiểm tra",
-        "reading": "テスト"
-      },
-      {
-        "jp": "パーティー",
-        "vi": "bữa tiệc",
-        "reading": "パーティー"
-      },
-      {
-        "jp": "ゲーム",
-        "vi": "trò chơi",
-        "reading": "ゲーム"
-      },
-      {
-        "jp": "音楽",
-        "vi": "âm nhạc",
-        "reading": "おんがく"
-      },
-      {
-        "jp": "映画",
-        "vi": "phim",
-        "reading": "えいが"
-      },
-      {
-        "jp": "好き（な）",
-        "vi": "thích",
-        "reading": "すき"
-      },
-      {
-        "jp": "嫌い（な）",
-        "vi": "ghét",
-        "reading": "きらい"
-      },
-      {
-        "jp": "上手（な）",
-        "vi": "giỏi",
-        "reading": "じょうず"
-      },
-      {
-        "jp": "下手（な）",
-        "vi": "kém",
-        "reading": "へた"
-      },
-      {
-        "jp": "得意（な）",
-        "vi": "sở trường",
-        "reading": "とくい"
-      },
-      {
-        "jp": "苦手（な）",
-        "vi": "không giỏi",
-        "reading": "にがて"
-      },
-      {
-        "jp": "楽しい",
-        "vi": "vui vẻ",
-        "reading": "たのしい"
-      },
-      {
-        "jp": "おもしろい",
-        "vi": "thú vị",
-        "reading": "おもしろい"
-      },
-      {
-        "jp": "つまらない",
-        "vi": "nhàm chán",
-        "reading": "つまらない"
-      },
-      {
-        "jp": "忙しい",
-        "vi": "bận",
-        "reading": "いそがしい"
-      },
-      {
-        "jp": "疲れました",
-        "vi": "mệt rồi",
-        "reading": "つかれました"
-      },
-      {
-        "jp": "晴れ",
-        "vi": "trời nắng",
-        "reading": "はれ"
-      },
-      {
-        "jp": "曇り",
-        "vi": "trời âm u",
-        "reading": "くもり"
-      },
-      {
-        "jp": "雨",
-        "vi": "mưa",
-        "reading": "あめ"
-      },
-      {
-        "jp": "雪",
-        "vi": "tuyết",
-        "reading": "ゆき"
-      },
-      {
-        "jp": "行きました",
-        "vi": "đã đi",
-        "reading": "いきました"
-      },
-      {
-        "jp": "見ました",
-        "vi": "đã xem",
-        "reading": "みました"
-      },
-      {
-        "jp": "食べました",
-        "vi": "đã ăn",
-        "reading": "たべました"
-      },
-      {
-        "jp": "飲みました",
-        "vi": "đã uống",
-        "reading": "のみました"
-      },
-      {
-        "jp": "しました",
-        "vi": "đã làm",
-        "reading": "しました"
-      },
-      {
-        "jp": "買いました",
-        "vi": "đã mua",
-        "reading": "かいました"
-      },
-      {
-        "jp": "撮りました",
-        "vi": "đã chụp",
-        "reading": "とりました"
-      },
-      {
-        "jp": "会いました",
-        "vi": "đã gặp",
-        "reading": "あいました"
-      },
-      {
-        "jp": "もらいました",
-        "vi": "đã nhận",
-        "reading": "もらいました"
-      },
-      {
-        "jp": "あげました",
-        "vi": "đã tặng",
-        "reading": "あげました"
-      },
-      {
-        "jp": "どこかへ",
-        "vi": "có đi đâu",
-        "reading": "どこかへ"
-      },
-      {
-        "jp": "どこへも",
-        "vi": "không đi đâu cả",
-        "reading": "どこへも"
-      },
-      {
-        "jp": "何も",
-        "vi": "không ~ gì cả",
-        "reading": "なにも"
-      },
-      {
-        "jp": "誰も",
-        "vi": "không ai",
-        "reading": "だれも"
-      },
-      {
-        "jp": "それから",
-        "vi": "sau đó",
-        "reading": "それから"
-      },
-      {
-        "jp": "でも",
-        "vi": "nhưng",
-        "reading": "でも"
-      },
-      {
-        "jp": "だから",
-        "vi": "vì vậy",
-        "reading": "だから"
-      },
-      {
-        "jp": "だって",
-        "vi": "vì mà / bởi vì",
-        "reading": "だって"
-      },
-      {
-        "jp": "ほしい",
-        "vi": "muốn có",
-        "reading": "ほしい"
-      },
-      {
-        "jp": "〜たい",
-        "vi": "muốn làm",
-        "reading": "たい"
+        "jp": "また",
+        "reading": "また",
+        "vi": "lại",
+        "topic": "話読聞書"
       },
       {
         "jp": "今日",
-        "vi": "Hôm nay",
-        "reading": "きょう"
+        "reading": "きょう",
+        "vi": "hôm nay",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "明日",
-        "vi": "Ngày mai",
-        "reading": "あした"
+        "reading": "あした",
+        "vi": "ngày mai",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "あさって",
-        "vi": "Ngày kia",
-        "reading": "あさって"
+        "reading": "あさって",
+        "vi": "ngày kia",
+        "topic": "ST1: 週末"
+      },
+      {
+        "jp": "昨日",
+        "reading": "きのう",
+        "vi": "hôm qua",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "おととい",
-        "vi": "Hôm kia",
-        "reading": "おととい"
+        "reading": "おととい",
+        "vi": "hôm kia",
+        "topic": "ST1: 週末"
+      },
+      {
+        "jp": "先週",
+        "reading": "せんしゅう",
+        "vi": "tuần trước",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "週末",
-        "vi": "Cuối tuần",
-        "reading": "しゅうまつ"
+        "reading": "しゅうまつ",
+        "vi": "cuối tuần",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "家",
-        "vi": "Nhà",
-        "reading": "いえ"
+        "reading": "いえ / うち",
+        "vi": "nhà",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "部屋",
-        "vi": "Phòng",
-        "reading": "へや"
+        "reading": "へや",
+        "vi": "phòng",
+        "topic": "ST1: 週末"
+      },
+      {
+        "jp": "デパート",
+        "reading": "デパート",
+        "vi": "bách hóa, trung tâm thương mại",
+        "topic": "ST1: 週末"
+      },
+      {
+        "jp": "美術館",
+        "reading": "びじゅつかん",
+        "vi": "bảo tàng mỹ thuật",
+        "topic": "ST1: 週末"
+      },
+      {
+        "jp": "ゲーム",
+        "reading": "ゲーム",
+        "vi": "trò chơi",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "家族",
-        "vi": "Gia đình",
-        "reading": "かぞく"
+        "reading": "かぞく",
+        "vi": "gia đình",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "恋人",
-        "vi": "Người yêu",
-        "reading": "こいびと"
+        "reading": "こいびと",
+        "vi": "người yêu",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "友達",
-        "vi": "Bạn bè",
-        "reading": "ともだち"
+        "reading": "ともだち",
+        "vi": "bạn",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "ルームメイト",
-        "vi": "Bạn cùng phòng",
-        "reading": "ルームメイト"
+        "reading": "ルームメイト",
+        "vi": "bạn cùng phòng",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "どこか（へ）",
-        "vi": "(Đi) đâu đó",
-        "reading": "どこか（へ）"
+        "reading": "どこか",
+        "vi": "(đi) đâu đó",
+        "topic": "ST1: 週末"
       },
       {
-        "jp": "会います",
-        "vi": "Gặp gỡ",
-        "reading": "あいます"
+        "jp": "会います［会う］",
+        "reading": "あいます",
+        "vi": "gặp",
+        "topic": "ST1: 週末"
       },
       {
-        "jp": "作ります",
-        "vi": "Làm, nấu, chế tạo",
-        "reading": "つくります"
+        "jp": "作ります［作る］",
+        "reading": "つくります",
+        "vi": "làm, chế biến",
+        "topic": "ST1: 週末"
       },
       {
-        "jp": "買い物をします",
-        "vi": "Mua sắm",
-        "reading": "かいものをします"
+        "jp": "買い物・します",
+        "reading": "かいものします",
+        "vi": "mua hàng, mua sắm",
+        "topic": "ST1: 週末"
       },
       {
-        "jp": "食事をします",
-        "vi": "Dùng bữa, ăn uống",
-        "reading": "しょくじをします"
+        "jp": "食事・します",
+        "reading": "しょくじします",
+        "vi": "ăn uống, dùng bữa",
+        "topic": "ST1: 週末"
       },
       {
-        "jp": "洗濯をします",
-        "vi": "Giặt giũ",
-        "reading": "せんたくをします"
+        "jp": "洗濯・します",
+        "reading": "せんたくします",
+        "vi": "giặt giũ",
+        "topic": "ST1: 週末"
       },
       {
-        "jp": "掃除をします",
-        "vi": "Dọn dẹp",
-        "reading": "そうじをします"
+        "jp": "掃除・します",
+        "reading": "そうじします",
+        "vi": "dọn vệ sinh",
+        "topic": "ST1: 週末"
       },
       {
-        "jp": "一人で",
-        "vi": "Một mình",
-        "reading": "ひとりで"
+        "jp": "それから",
+        "reading": "それから",
+        "vi": "sau đó",
+        "topic": "ST1: 週末"
+      },
+      {
+        "jp": "１人で",
+        "reading": "ひとりで",
+        "vi": "một mình",
+        "topic": "ST1: 週末"
       },
       {
         "jp": "今朝",
-        "vi": "Sáng nay",
-        "reading": "けさ"
+        "reading": "けさ",
+        "vi": "sáng nay",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "先月",
+        "reading": "せんげつ",
+        "vi": "tháng trước",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "去年",
+        "reading": "きょねん",
+        "vi": "năm ngoái",
+        "topic": "ST2: 休みの後で"
       },
       {
         "jp": "風邪",
-        "vi": "Cảm cúm",
-        "reading": "かぜ"
+        "reading": "かぜ",
+        "vi": "bệnh cúm, cảm",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "天気",
+        "reading": "てんき",
+        "vi": "thời tiết",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "晩ご飯",
+        "reading": "ばんごはん",
+        "vi": "cơm tối",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "服",
+        "reading": "ふく",
+        "vi": "quần áo",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "登ります［登る］",
+        "reading": "のぼります",
+        "vi": "leo (núi)",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "入ります［入る］",
+        "reading": "はいります",
+        "vi": "vào (suối nước nóng...)",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "忙しい",
+        "reading": "いそがしい",
+        "vi": "bận",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "おもしろい",
+        "reading": "おもしろい",
+        "vi": "thú vị",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "気持ちがいい",
+        "reading": "きもちがいい",
+        "vi": "dễ chịu",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "高い",
+        "reading": "たかい",
+        "vi": "đắt",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "安い",
+        "reading": "やすい",
+        "vi": "rẻ",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "楽しい",
+        "reading": "たのしい",
+        "vi": "vui",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "難しい",
+        "reading": "むずかしい",
+        "vi": "khó",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "簡単（な）",
+        "reading": "かんたん",
+        "vi": "đơn giản",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "大変（な）",
+        "reading": "たいへん",
+        "vi": "vất vả",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "暇（な）",
+        "reading": "ひま",
+        "vi": "nhàn rỗi",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "どうして",
+        "reading": "どうして",
+        "vi": "tại sao",
+        "topic": "ST2: 休みの後で"
+      },
+      {
+        "jp": "今度",
+        "reading": "こんど",
+        "vi": "lần tới",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "今晩",
+        "reading": "こんばん",
+        "vi": "tối nay",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "今年",
+        "reading": "ことし",
+        "vi": "năm nay",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "来年",
+        "reading": "らいねん",
+        "vi": "sang năm",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "アニメ",
+        "reading": "アニメ",
+        "vi": "phim hoạt hình",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "絵",
+        "reading": "え",
+        "vi": "bức tranh",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "景色",
+        "reading": "けしき",
+        "vi": "phong cảnh",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "自転車",
+        "reading": "じてんしゃ",
+        "vi": "xe đạp",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "写真",
+        "reading": "しゃしん",
+        "vi": "bức ảnh",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "撮ります［撮る］",
+        "reading": "とります",
+        "vi": "chụp (ảnh)",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "借ります［借りる］",
+        "reading": "かります",
+        "vi": "mượn",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "ほしい",
+        "reading": "ほしい",
+        "vi": "muốn (có vật)",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "好き（な）",
+        "reading": "すき",
+        "vi": "thích",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "嫌い（な）",
+        "reading": "きらい",
+        "vi": "ghét",
+        "topic": "ST3: 今度の休みに"
+      },
+      {
+        "jp": "寮",
+        "reading": "りょう",
+        "vi": "ký túc xá",
+        "topic": "もう一度聞こう"
+      },
+      {
+        "jp": "いろいろ（な）",
+        "reading": "いろいろ",
+        "vi": "nhiều",
+        "topic": "もう一度聞こう"
+      },
+      {
+        "jp": "それはよかったですね",
+        "reading": "それはよかったですね",
+        "vi": "thế thì tốt nhỉ",
+        "topic": "もう一度聞こう"
       }
     ],
     "grammar": [
       {
         "pattern": "Vました / Vませんでした",
-        "use": "Quá khứ động từ",
-        "example": "昨日、勉強しました。",
-        "vocabLink": "Nói việc đã làm."
+        "use": "Diễn tả hành động đã làm hoặc đã không làm trong quá khứ.",
+        "example": "昨日、友達に 会いました。／うちで 料理を 作りませんでした。"
       },
       {
-        "pattern": "イAかったです / ナAでした",
-        "use": "Quá khứ tính từ",
-        "example": "旅行は楽しかったです。",
-        "vocabLink": "Câu speaking rất hay dùng."
+        "pattern": "どこか（へ）行きましたか ・ 何か（を）〜ましたか",
+        "use": "Hỏi bất định: có đi đâu / làm gì không. Phủ định toàn phần dùng どこへも〜ません / 何も〜ません.",
+        "example": "A: 昨日、どこかへ 行きましたか。 B: いいえ、どこへも 行きませんでした。"
+      },
+      {
+        "pattern": "[Người] と Vました ・ 1人で ・ それから",
+        "use": "Trợ từ と chỉ người cùng làm; 1人で là một mình; それから là 'sau đó'.",
+        "example": "友達と 映画を 見ました。それから、レストランで 食事しました。"
+      },
+      {
+        "pattern": "イAかったです / イAくなかったです",
+        "use": "Quá khứ tính từ đuôi い. Chú ý đặc biệt: いい ➔ よかったです / よくなかったです.",
+        "example": "先週の 旅行は とても 楽しかったです。／天気は あまり よくなかったです。"
+      },
+      {
+        "pattern": "ナA・N でした / じゃありませんでした ・ どうでしたか",
+        "use": "Quá khứ tính từ đuôi な & danh từ; hỏi cảm nhận quá khứ dùng どうでしたか.",
+        "example": "A: テストは どうでしたか。 B: 簡単でした。／暇じゃありませんでした。"
+      },
+      {
+        "pattern": "どうして 〜ですか — 〜から（です）",
+        "use": "Hỏi và trả lời nguyên nhân, lý do.",
+        "example": "A: どうして 学校へ 行きませんでしたか。 B: 風邪でしたから。"
       },
       {
         "pattern": "N が 好きです / 嫌いです",
-        "use": "Nói thích/ghét",
-        "example": "日本のアニメが好きです。",
-        "vocabLink": "Gắn với アニメ, 音楽."
+        "use": "Diễn đạt sở thích hay không thích, luôn dùng trợ từ が.",
+        "example": "私は 日本料理が 好きです。／肉が あまり 好きではありません。"
       },
       {
-        "pattern": "N が ほしいです",
-        "use": "Muốn có",
-        "example": "パソコンがほしいです。",
-        "vocabLink": "Speaking cá nhân."
+        "pattern": "N が ほしいです / ほしくないです",
+        "use": "Mong muốn có vật gì (chỉ dùng cho ngôi 1 & hỏi ngôi 2), trợ từ が.",
+        "example": "A: 今、何が ほしいですか。 B: 新しい パソコンが ほしいです。"
       },
       {
-        "pattern": "Vたいです",
-        "use": "Muốn làm gì",
-        "example": "北海道へ行きたいです。",
-        "vocabLink": "Gắn với động từ."
+        "pattern": "V（bỏ ます）たいです / たくないです",
+        "use": "Diễn đạt mong muốn làm gì ở hiện tại/tương lai.",
+        "example": "春休みに 北海道へ 行きたいです。／勉強したくないです。"
       },
       {
-        "pattern": "N へ Vます-に行きます",
-        "use": "Đi đâu để làm gì",
-        "example": "渋谷へ買い物に行きます。",
-        "vocabLink": "Rất quan trọng."
-      },
-      {
-        "pattern": "どこかへ / どこへも",
-        "use": "Có đi đâu không / không đi đâu cả",
-        "example": "どこへも行きませんでした。",
-        "vocabLink": "Hay gặp trong hỏi đáp."
-      },
-      {
-        "pattern": "どうして ... から",
-        "use": "Hỏi/nói lý do",
-        "example": "忙しかったですから、何も食べませんでした。",
-        "vocabLink": "Giúp câu có lý do."
-      },
-      {
-        "pattern": "それから / N と Vます",
-        "use": "Nối mạch kể chuyện",
-        "example": "映画を見ました。それから、食事をしました。",
-        "vocabLink": "Giúp kể chuyện mượt."
+        "pattern": "[Địa điểm] へ [V bỏ ます / Danh động từ] に 行きます / 来ます / 帰ります",
+        "use": "Đi đến đâu để làm gì. Danh động từ (食事, 買い物, 勉強...) bỏ します ghép trực tiếp với に.",
+        "example": "新宿へ 映画を 見に 行きます。／デパートへ 買い物に 行きます。"
       }
     ],
     "kanji": [
       {
-        "word": "先生",
-        "reading": "せんせい",
-        "meaning": "giáo viên"
+        "word": "先",
+        "hanviet": "TIÊN",
+        "kun": "さき",
+        "on": "せん",
+        "reading": "せん / さき",
+        "meaning": "Trước",
+        "compounds": [
+          {
+            "word": "先生",
+            "reading": "せんせい",
+            "meaning": "giáo viên"
+          },
+          {
+            "word": "先月",
+            "reading": "せんげつ",
+            "meaning": "tháng trước"
+          },
+          {
+            "word": "先週",
+            "reading": "せんしゅう",
+            "meaning": "tuần trước"
+          },
+          {
+            "word": "先日",
+            "reading": "せんじつ",
+            "meaning": "hôm trước"
+          }
+        ]
       },
       {
-        "word": "買い物",
-        "reading": "かいもの",
-        "meaning": "mua sắm"
+        "word": "週",
+        "hanviet": "CHU",
+        "kun": "—",
+        "on": "しゅう",
+        "reading": "しゅう",
+        "meaning": "Tuần",
+        "compounds": [
+          {
+            "word": "先週",
+            "reading": "せんしゅう",
+            "meaning": "tuần trước"
+          },
+          {
+            "word": "一週間",
+            "reading": "いっしゅうかん",
+            "meaning": "1 tuần"
+          }
+        ]
       },
       {
-        "word": "見学",
-        "reading": "けんがく",
-        "meaning": "tham quan học tập"
+        "word": "毎",
+        "hanviet": "MỖI",
+        "kun": "—",
+        "on": "まい",
+        "reading": "まい",
+        "meaning": "Các, mỗi",
+        "compounds": [
+          {
+            "word": "毎日",
+            "reading": "まいにち",
+            "meaning": "mỗi ngày"
+          },
+          {
+            "word": "毎週",
+            "reading": "まいしゅう",
+            "meaning": "mỗi tuần"
+          },
+          {
+            "word": "毎月",
+            "reading": "まいつき / まいげつ",
+            "meaning": "mỗi tháng"
+          },
+          {
+            "word": "毎年",
+            "reading": "まいとし / まいねん",
+            "meaning": "mỗi năm"
+          }
+        ]
       },
       {
-        "word": "午後",
-        "reading": "ごご",
-        "meaning": "buổi chiều"
+        "word": "午",
+        "hanviet": "NGỌ",
+        "kun": "—",
+        "on": "ご",
+        "reading": "ご",
+        "meaning": "Buổi trưa",
+        "compounds": [
+          {
+            "word": "午前",
+            "reading": "ごぜん",
+            "meaning": "buổi sáng (AM)"
+          },
+          {
+            "word": "午後",
+            "reading": "ごご",
+            "meaning": "buổi chiều (PM)"
+          }
+        ]
       },
       {
-        "word": "午前",
-        "reading": "ごぜん",
-        "meaning": "buổi sáng"
+        "word": "後",
+        "hanviet": "HẬU",
+        "kun": "うし・ろ / あと",
+        "on": "ご",
+        "reading": "ご / うしろ / あと",
+        "meaning": "Sau, phía sau",
+        "compounds": [
+          {
+            "word": "午後",
+            "reading": "ごご",
+            "meaning": "buổi chiều (PM)"
+          },
+          {
+            "word": "後ろ",
+            "reading": "うしろ",
+            "meaning": "phía sau"
+          },
+          {
+            "word": "前後",
+            "reading": "ぜんご",
+            "meaning": "trước sau"
+          }
+        ]
       },
       {
-        "word": "先週",
-        "reading": "せんしゅう",
-        "meaning": "tuần trước"
+        "word": "見",
+        "hanviet": "KIẾN",
+        "kun": "み・ます / み・えます",
+        "on": "けん",
+        "reading": "み・ます / けん",
+        "meaning": "Nhìn, xem, ngắm",
+        "compounds": [
+          {
+            "word": "見ます",
+            "reading": "みます",
+            "meaning": "xem, nhìn"
+          },
+          {
+            "word": "見学",
+            "reading": "けんがく",
+            "meaning": "tham quan học tập"
+          },
+          {
+            "word": "見物",
+            "reading": "けんぶつ",
+            "meaning": "ngắm cảnh"
+          }
+        ]
       },
       {
-        "word": "食事",
-        "reading": "しょくじ",
-        "meaning": "bữa ăn"
+        "word": "食",
+        "hanviet": "THỰC",
+        "kun": "た・べます",
+        "on": "しょく",
+        "reading": "た・べます / しょく",
+        "meaning": "Ăn",
+        "compounds": [
+          {
+            "word": "食べます",
+            "reading": "たべます",
+            "meaning": "ăn"
+          },
+          {
+            "word": "食事",
+            "reading": "しょくじ",
+            "meaning": "bữa ăn"
+          },
+          {
+            "word": "食べ物",
+            "reading": "たべもの",
+            "meaning": "đồ ăn"
+          }
+        ]
       },
       {
-        "word": "先月",
-        "reading": "せんげつ",
-        "meaning": "tháng trước"
+        "word": "飲",
+        "hanviet": "ẨM",
+        "kun": "の・みます",
+        "on": "いん",
+        "reading": "の・みます / いん",
+        "meaning": "Uống",
+        "compounds": [
+          {
+            "word": "飲みます",
+            "reading": "のみます",
+            "meaning": "uống"
+          },
+          {
+            "word": "飲食",
+            "reading": "いんしょく",
+            "meaning": "ẩm thực"
+          },
+          {
+            "word": "飲み物",
+            "reading": "のみもの",
+            "meaning": "đồ uống"
+          },
+          {
+            "word": "飲み水",
+            "reading": "のみみず",
+            "meaning": "nước uống"
+          }
+        ]
       },
       {
-        "word": "先日",
-        "reading": "せんじつ",
-        "meaning": "hôm trước"
+        "word": "買",
+        "hanviet": "MÃI",
+        "kun": "か・います",
+        "on": "ばい",
+        "reading": "か・います / ばい",
+        "meaning": "Mua sắm",
+        "compounds": [
+          {
+            "word": "買います",
+            "reading": "かいます",
+            "meaning": "mua"
+          },
+          {
+            "word": "買い物",
+            "reading": "かいもの",
+            "meaning": "mua sắm"
+          }
+        ]
       },
       {
-        "word": "飲み物",
-        "reading": "のみもの",
-        "meaning": "đồ uống"
+        "word": "物",
+        "hanviet": "VẬT",
+        "kun": "もの",
+        "on": "ぶつ / もつ",
+        "reading": "もの / ぶつ",
+        "meaning": "Đồ vật, động vật",
+        "compounds": [
+          {
+            "word": "買い物",
+            "reading": "かいもの",
+            "meaning": "mua sắm"
+          },
+          {
+            "word": "食べ物",
+            "reading": "たべもの",
+            "meaning": "đồ ăn"
+          },
+          {
+            "word": "飲み物",
+            "reading": "のみもの",
+            "meaning": "đồ uống"
+          },
+          {
+            "word": "人物",
+            "reading": "じんぶつ",
+            "meaning": "nhân vật"
+          },
+          {
+            "word": "物語",
+            "reading": "ものがたり",
+            "meaning": "câu chuyện"
+          }
+        ]
       },
       {
-        "word": "毎日",
-        "reading": "まいにち",
-        "meaning": "mỗi ngày"
+        "word": "行",
+        "hanviet": "HÀNH",
+        "kun": "い・きます",
+        "on": "こう",
+        "reading": "い・きます / こう",
+        "meaning": "Đi",
+        "compounds": [
+          {
+            "word": "行きます",
+            "reading": "いきます",
+            "meaning": "đi"
+          }
+        ]
       },
       {
-        "word": "毎週",
-        "reading": "まいしゅう",
-        "meaning": "mỗi tuần"
-      },
-      {
-        "word": "毎月",
-        "reading": "まいつき / まいげつ",
-        "meaning": "mỗi tháng"
-      },
-      {
-        "word": "毎年",
-        "reading": "まいとし / まいねん",
-        "meaning": "mỗi năm"
-      },
-      {
-        "word": "休日",
-        "reading": "きゅうじつ",
-        "meaning": "ngày nghỉ"
+        "word": "休",
+        "hanviet": "HƯU",
+        "kun": "やす・み / やす・みます",
+        "on": "きゅう",
+        "reading": "やす・みます / きゅう",
+        "meaning": "Nghỉ ngơi",
+        "compounds": [
+          {
+            "word": "休みます",
+            "reading": "やすみます",
+            "meaning": "nghỉ ngơi"
+          },
+          {
+            "word": "休日",
+            "reading": "きゅうじつ",
+            "meaning": "ngày nghỉ"
+          },
+          {
+            "word": "休みの日",
+            "reading": "やすみのひ",
+            "meaning": "ngày nghỉ"
+          }
+        ]
       }
     ],
     "reading": "先週の土曜日、友だちと公園へ行きました。天気がよかったですから、写真をたくさん撮りました。それから、レストランで食事をしました。食べ物はおいしかったです。夜はアニメを見ました。とても楽しかったです。",
@@ -2683,14 +3724,77 @@ const LESSONS = [
         "q": "何がほしいですか。",
         "a": "新しいパソコンがほしいです。"
       }
-    ]
+    ],
+    "sessions": "Sessions 5–10 (Tiết 14–27): ST1 (Tiết 14–17), ST2 (Tiết 18–21), ST3 (Tiết 22–25), Ôn tập & Kanji Bài 5 (Tiết 26–27). Small Test 1 (Bài 4–5) ở Tiết 31.",
+    "cqs": [
+      "CQ6.1–6.4: Phân biệt どこか/何か với どこへ/何を, kể các hoạt động cuối tuần đã làm trong quá khứ.",
+      "CQ7.1–7.4: Chia quá khứ tính từ い/な/N, hỏi thăm trải nghiệm どうでしたか, giải thích lý do どうして～から.",
+      "CQ8.1–8.4: Diễn tả thích/ghét, muốn có Nがほしい, muốn làm Vたい và đi đâu để làm gì Vに行く."
+    ],
+    "speakingCurated": {
+      "readingNos": [
+        3,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        29,
+        32,
+        33
+      ],
+      "talkingNos": [
+        2,
+        6,
+        9,
+        12,
+        23,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        31,
+        32,
+        33,
+        35,
+        36
+      ],
+      "pictureNos": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33
+      ]
+    }
   },
   {
     "id": 6,
     "title": "Bài 6 - 一緒に！",
-    "vnTitle": "Rủ rê, so sánh, chọn lựa, hẹn gặp",
-    "days": "Ngày 21-24",
-    "objective": "Rủ được bạn, so sánh được 2 lựa chọn, hẹn thời gian/địa điểm.",
+    "vnTitle": "Cùng nhau nhé! (ST1: 一緒に行きませんか • ST2: どちらがいいですか • ST3: 約束)",
+    "days": "Sessions 10–14 (Tiết 29–42)",
+    "isFoundation": false,
+    "objective": "Mời rủ bạn tham gia hoạt động, nhận lời hoặc từ chối lịch sự, sử dụng trợ số từ, so sánh hơn/so sánh nhất để thảo luận và thống nhất địa điểm, lịch hẹn.",
     "katakana": [
       {
         "word": "カラオケ",
@@ -2711,381 +3815,789 @@ const LESSONS = [
     ],
     "vocab": [
       {
-        "jp": "約束",
-        "vi": "lời hẹn",
-        "reading": "やくそく"
+        "jp": "ソース",
+        "reading": "ソース",
+        "vi": "nước sốt",
+        "topic": "話読聞書"
       },
       {
-        "jp": "試合",
-        "vi": "trận đấu",
-        "reading": "しあい"
+        "jp": "ピザ",
+        "reading": "ピザ",
+        "vi": "bánh pizza",
+        "topic": "話読聞書"
       },
       {
-        "jp": "コンサート",
-        "vi": "buổi biểu diễn",
-        "reading": "コンサート"
-      },
-      {
-        "jp": "パーティー",
-        "vi": "bữa tiệc",
-        "reading": "パーティー"
-      },
-      {
-        "jp": "デート",
-        "vi": "hẹn hò",
-        "reading": "デート"
-      },
-      {
-        "jp": "映画",
-        "vi": "phim",
-        "reading": "えいが"
-      },
-      {
-        "jp": "野球",
-        "vi": "bóng chày",
-        "reading": "やきゅう"
-      },
-      {
-        "jp": "サッカー",
-        "vi": "bóng đá",
-        "reading": "サッカー"
-      },
-      {
-        "jp": "テニス",
-        "vi": "quần vợt",
-        "reading": "テニス"
-      },
-      {
-        "jp": "ゴルフ",
-        "vi": "golf",
-        "reading": "ゴルフ"
-      },
-      {
-        "jp": "スポーツ",
-        "vi": "thể thao",
-        "reading": "スポーツ"
-      },
-      {
-        "jp": "音楽",
-        "vi": "âm nhạc",
-        "reading": "おんがく"
-      },
-      {
-        "jp": "ジャズ",
-        "vi": "jazz",
-        "reading": "ジャズ"
-      },
-      {
-        "jp": "クラシック",
-        "vi": "nhạc cổ điển",
-        "reading": "クラシック"
-      },
-      {
-        "jp": "カラオケ",
-        "vi": "karaoke",
-        "reading": "カラオケ"
-      },
-      {
-        "jp": "チケット",
-        "vi": "vé",
-        "reading": "チケット"
-      },
-      {
-        "jp": "映画館",
-        "vi": "rạp phim",
-        "reading": "えいがかん"
-      },
-      {
-        "jp": "レストラン",
-        "vi": "nhà hàng",
-        "reading": "レストラン"
-      },
-      {
-        "jp": "居酒屋",
-        "vi": "quán nhậu",
-        "reading": "いざかや"
-      },
-      {
-        "jp": "喫茶店",
-        "vi": "quán cà phê",
-        "reading": "きっさてん"
-      },
-      {
-        "jp": "春",
-        "vi": "mùa xuân",
-        "reading": "はる"
-      },
-      {
-        "jp": "夏",
-        "vi": "mùa hè",
-        "reading": "なつ"
-      },
-      {
-        "jp": "秋",
-        "vi": "mùa thu",
-        "reading": "あき"
-      },
-      {
-        "jp": "冬",
-        "vi": "mùa đông",
-        "reading": "ふゆ"
+        "jp": "皆さん",
+        "reading": "みなさん",
+        "vi": "các bạn, quý vị",
+        "topic": "話読聞書"
       },
       {
         "jp": "今週",
+        "reading": "こんしゅう",
         "vi": "tuần này",
-        "reading": "こんしゅう"
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
         "jp": "来週",
+        "reading": "らいしゅう",
         "vi": "tuần sau",
-        "reading": "らいしゅう"
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
         "jp": "今月",
+        "reading": "こんげつ",
         "vi": "tháng này",
-        "reading": "こんげつ"
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
         "jp": "来月",
+        "reading": "らいげつ",
         "vi": "tháng sau",
-        "reading": "らいげつ"
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "今晩",
-        "vi": "tối nay",
-        "reading": "こんばん"
+        "jp": "カラオケ",
+        "reading": "カラオケ",
+        "vi": "karaoke",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "明日",
-        "vi": "ngày mai",
-        "reading": "あした"
+        "jp": "コンサート",
+        "reading": "コンサート",
+        "vi": "buổi hòa nhạc",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "明後日",
-        "vi": "ngày kia",
-        "reading": "あさって"
+        "jp": "試合",
+        "reading": "しあい",
+        "vi": "trận đấu",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "大丈夫",
-        "vi": "ổn thôi",
-        "reading": "だいじょうぶ"
+        "jp": "セール",
+        "reading": "セール",
+        "vi": "bán hạ giá",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "いちばん",
-        "vi": "nhất",
-        "reading": "いちばん"
+        "jp": "チケット",
+        "reading": "チケット",
+        "vi": "vé",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "〜より",
-        "vi": "hơn ~",
-        "reading": "より"
+        "jp": "地図",
+        "reading": "ちず",
+        "vi": "bản đồ",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "どちら",
-        "vi": "cái nào",
-        "reading": "どちら"
+        "jp": "ドライブ",
+        "reading": "ドライブ",
+        "vi": "lái ô tô đi chơi",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "のほうが",
-        "vi": "hơn là",
-        "reading": "のほうが"
+        "jp": "水着",
+        "reading": "みずぎ",
+        "vi": "quần áo tắm",
+        "topic": "ST1: 一緒に行きませんか"
+      },
+      {
+        "jp": "野球",
+        "reading": "やきゅう",
+        "vi": "bóng chày",
+        "topic": "ST1: 一緒に行きませんか"
+      },
+      {
+        "jp": "約束",
+        "reading": "やくそく",
+        "vi": "hẹn, lời hẹn",
+        "topic": "ST1: 一緒に行きませんか"
+      },
+      {
+        "jp": "用事",
+        "reading": "ようじ",
+        "vi": "công chuyện, việc bận",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
         "jp": "〜枚",
-        "vi": "~ tờ / ~ vé",
-        "reading": "まい"
+        "reading": "まい",
+        "vi": "~ tờ / cái (đếm vật mỏng)",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "もう",
-        "vi": "đã rồi",
-        "reading": "もう"
+        "jp": "あります［ある］",
+        "reading": "あります",
+        "vi": "có (sự kiện, vé, việc)",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "まだ",
-        "vi": "vẫn chưa",
-        "reading": "まだ"
-      },
-      {
-        "jp": "どうですか",
-        "vi": "thế nào",
-        "reading": "どうですか"
-      },
-      {
-        "jp": "〜ね",
-        "vi": "nhỉ / phải không",
-        "reading": "ね"
-      },
-      {
-        "jp": "〜よ",
-        "vi": "đấy / nhé",
-        "reading": "よ"
-      },
-      {
-        "jp": "〜ましょうか",
-        "vi": "hãy cùng ~ nhé",
-        "reading": "ましょうか"
-      },
-      {
-        "jp": "〜ませんか",
-        "vi": "~ thì sao",
-        "reading": "ませんか"
+        "jp": "残念（な）",
+        "reading": "ざんねん",
+        "vi": "tiếc, đáng tiếc",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
         "jp": "一緒に",
+        "reading": "いっしょに",
         "vi": "cùng nhau",
-        "reading": "いっしょに"
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "楽しみ",
-        "vi": "trông chờ",
-        "reading": "たのしみ"
+        "jp": "いいですね",
+        "reading": "いいですね",
+        "vi": "thích nhỉ, được đấy",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "〜のほうが",
-        "vi": "Phía ~, bên ~ hơn (so sánh)",
-        "reading": "のほうが"
+        "jp": "ああ",
+        "reading": "ああ",
+        "vi": "ôi",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "北海道",
-        "vi": "Hokkaido",
-        "reading": "ほっかいどう"
+        "jp": "すみません",
+        "reading": "すみません",
+        "vi": "xin lỗi",
+        "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "楽しみですね",
-        "vi": "Mong chờ, háo hức quá nhỉ",
-        "reading": "たのしみですね"
+        "jp": "また今度",
+        "reading": "またこんど",
+        "vi": "hẹn lần tới",
+        "topic": "ST1: 一緒に行きませんか"
+      },
+      {
+        "jp": "わあ",
+        "reading": "わあ",
+        "vi": "ôi, chà",
+        "topic": "ST1: 一緒に行きませんか"
+      },
+      {
+        "jp": "食べ物",
+        "reading": "たべもの",
+        "vi": "đồ ăn",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "飲み物",
+        "reading": "のみもの",
+        "vi": "đồ uống",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "焼き肉",
+        "reading": "やきにく",
+        "vi": "thịt nướng",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "ラーメン",
+        "reading": "ラーメン",
+        "vi": "mì ramen",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "食べ放題",
+        "reading": "たべほうだい",
+        "vi": "ăn buffet thỏa thích",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "コース",
+        "reading": "コース",
+        "vi": "set / bộ món ăn",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "居酒屋",
+        "reading": "いざかや",
+        "vi": "quán nhậu Nhật",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "映画館",
+        "reading": "えいがかん",
+        "vi": "rạp chiếu phim",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "地下鉄",
+        "reading": "ちかてつ",
+        "vi": "tàu điện ngầm",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "歌手",
+        "reading": "かしゅ",
+        "vi": "ca sĩ",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "季節",
+        "reading": "きせつ",
+        "vi": "mùa",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "コメディー",
+        "reading": "コメディー",
+        "vi": "hài kịch, phim hài",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "ジャズ",
+        "reading": "ジャズ",
+        "vi": "nhạc jazz",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "ツアー",
+        "reading": "ツアー",
+        "vi": "tour du lịch",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "どちら",
+        "reading": "どちら",
+        "vi": "cái nào, bên nào",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "どちらも",
+        "reading": "どちらも",
+        "vi": "cái nào cũng được / cả hai",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "近い",
+        "reading": "ちかい",
+        "vi": "gần",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "遠い",
+        "reading": "とおい",
+        "vi": "xa",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "早い",
+        "reading": "はやい",
+        "vi": "sớm, nhanh",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "広い",
+        "reading": "ひろい",
+        "vi": "rộng",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "いちばん",
+        "reading": "いちばん",
+        "vi": "nhất, số một",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "全部",
+        "reading": "ぜんぶ",
+        "vi": "toàn bộ",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "そうですねえ",
+        "reading": "そうですねえ",
+        "vi": "à, vâng...",
+        "topic": "ST2: どちらがいいですか"
+      },
+      {
+        "jp": "お好み焼き",
+        "reading": "おこのみやき",
+        "vi": "bánh xèo Nhật",
+        "topic": "ST3: 約束"
+      },
+      {
+        "jp": "すき焼き",
+        "reading": "すきやき",
+        "vi": "lẩu thịt bò Nhật sukiyaki",
+        "topic": "ST3: 約束"
+      },
+      {
+        "jp": "遊びます［遊ぶ］",
+        "reading": "あそびます",
+        "vi": "chơi",
+        "topic": "ST3: 約束"
+      },
+      {
+        "jp": "ぜひ",
+        "reading": "ぜひ",
+        "vi": "nhất định",
+        "topic": "ST3: 約束"
+      },
+      {
+        "jp": "まだ",
+        "reading": "まだ",
+        "vi": "chưa",
+        "topic": "ST3: 約束"
+      },
+      {
+        "jp": "もう",
+        "reading": "もう",
+        "vi": "rồi",
+        "topic": "ST3: 約束"
+      },
+      {
+        "jp": "そうしましょう",
+        "reading": "そうしましょう",
+        "vi": "chúng ta làm thế nhé",
+        "topic": "ST3: 約束"
+      },
+      {
+        "jp": "わかりました",
+        "reading": "わかりました",
+        "vi": "hiểu rồi",
+        "topic": "ST3: 約束"
+      },
+      {
+        "jp": "（お）店",
+        "reading": "おみせ",
+        "vi": "cửa hàng",
+        "topic": "もう一度聞こう"
+      },
+      {
+        "jp": "楽しみです",
+        "reading": "たのしみです",
+        "vi": "tôi rất mong đợi điều đó",
+        "topic": "もう一度聞こう"
+      },
+      {
+        "jp": "よかった",
+        "reading": "よかった",
+        "vi": "tốt quá",
+        "topic": "もう一度聞こう"
       }
     ],
     "grammar": [
       {
-        "pattern": "Vませんか / Vましょう",
-        "use": "Rủ rê / cùng làm",
-        "example": "今晩、ご飯を食べに行きませんか。",
-        "vocabLink": "Cực kỳ quan trọng."
+        "pattern": "Vませんか ・ Vましょう ・ 〜はちょっと…",
+        "use": "Rủ rê lịch sự (Vませんか), đồng ý cùng làm (いいですね。Vましょう), từ chối khéo (すみません、〜はちょっと…).",
+        "example": "A: 一緒に 映画を 見に行きませんか。 B: いいですね。行きましょう。／すみません、今晩は ちょっと…。"
       },
       {
-        "pattern": "N があります / Nで Nがあります",
-        "use": "Có lịch hẹn / sự kiện",
-        "example": "明日、約束があります。",
-        "vocabLink": "Gắn với 約束, 試合, コンサート."
+        "pattern": "[Địa điểm] で [Sự kiện] が あります",
+        "use": "Sự kiện/lễ hội/trận đấu diễn ra ở đâu dùng trợ từ で (khác với vật tồn tại dùng に).",
+        "example": "明日、横浜で 野球の 試合が あります。"
       },
       {
-        "pattern": "N が（〜枚）あります",
-        "use": "Có số lượng vật",
-        "example": "映画のチケットが二枚あります。",
-        "vocabLink": "Hay đi với lời rủ."
+        "pattern": "N が [Số lượng + Trợ số từ: 〜枚/本/冊/つ] あります",
+        "use": "Nêu số lượng đồ vật hiện có với trợ số từ (助数詞) tương ứng.",
+        "example": "コンサートの チケットが 2枚 あります。／辞書が 2冊 あります。"
       },
       {
-        "pattern": "Nで Nがいちばん Aです",
-        "use": "Cái gì nhất trong một nhóm",
-        "example": "スポーツで野球がいちばんおもしろいです。",
-        "vocabLink": "Hay ra sở thích."
+        "pattern": "[Phạm vi] で [N/Ai/Ở đâu/Khi nào] が いちばん A です",
+        "use": "So sánh nhất trong một phạm vi (何/誰/どこ/いつ).",
+        "example": "スポーツで サッカーが いちばん 好きです。／1年で 8月が いちばん 暑いです。"
       },
       {
-        "pattern": "N1 は N2 より Aです",
-        "use": "So sánh hơn",
-        "example": "七月は八月より雨が多いです。",
-        "vocabLink": "Gắn với thời tiết / mùa."
+        "pattern": "N1 と N2 と どちらが A ですか — N のほうが A です / どちらも A です",
+        "use": "So sánh chọn lựa giữa 2 đối tượng.",
+        "example": "A: バスと 地下鉄と どちらが 速いですか。 B: 地下鉄のほうが 速いです。"
       },
       {
-        "pattern": "N1 と N2 と どちらが Aですか / N のほうが Aです",
-        "use": "So sánh 2 lựa chọn",
-        "example": "夏と冬とどちらが好きですか。",
-        "vocabLink": "Speaking trọng điểm."
+        "pattern": "N1 は N2 より（ちょっと／ずっと）A です",
+        "use": "So sánh hơn: N1 hơn N2. Thêm ちょっと (một chút) hoặc ずっと (hơn hẳn).",
+        "example": "東京は 大阪より ずっと 人が多いです。"
       },
       {
-        "pattern": "もう Vましたか。― はい、Vました / いいえ、まだです",
-        "use": "Hỏi đã làm chưa",
-        "example": "もう行きましたか。",
-        "vocabLink": "Phản xạ hội thoại."
+        "pattern": "もう Vましたか — はい、もう Vました / いいえ、まだです",
+        "use": "Hỏi đã từng làm hay hoàn thành việc gì chưa.",
+        "example": "A: もう お好み焼きを 食べましたか。 B: いいえ、まだです。"
       },
       {
-        "pattern": "N はどうですか / 〜ね / 〜よ",
-        "use": "Gợi ý, xác nhận, nhấn thông tin",
-        "example": "おすしはどうですか。",
-        "vocabLink": "Câu tự nhiên hơn."
+        "pattern": "〜はどうですか ・ 〜ね (Xác nhận) vs 〜よ (Báo mới)",
+        "use": "〜はどうですか để gợi ý phương án; 〜ね xác nhận lại lịch hẹn; 〜よ cung cấp thông tin mới.",
+        "example": "ラーメンは どうですか。／5時に 新宿駅ですね。／ベトナムは とても きれいですよ。"
       }
     ],
     "kanji": [
       {
-        "word": "今週",
-        "reading": "こんしゅう",
-        "meaning": "tuần này"
+        "word": "今",
+        "hanviet": "KIM",
+        "kun": "いま",
+        "on": "こん",
+        "reading": "いま / こん",
+        "meaning": "Bây giờ, hiện tại",
+        "compounds": [
+          {
+            "word": "今",
+            "reading": "いま",
+            "meaning": "bây giờ"
+          },
+          {
+            "word": "今日",
+            "reading": "きょう",
+            "meaning": "hôm nay"
+          },
+          {
+            "word": "今年",
+            "reading": "ことし",
+            "meaning": "năm nay"
+          },
+          {
+            "word": "今月",
+            "reading": "こんげつ",
+            "meaning": "tháng này"
+          },
+          {
+            "word": "今週",
+            "reading": "こんしゅう",
+            "meaning": "tuần này"
+          }
+        ]
       },
       {
-        "word": "来年",
-        "reading": "らいねん",
-        "meaning": "năm sau"
+        "word": "来",
+        "hanviet": "LAI",
+        "kun": "き・ます",
+        "on": "らい",
+        "reading": "き・ます / らい",
+        "meaning": "Đến, tương lai",
+        "compounds": [
+          {
+            "word": "来ます",
+            "reading": "きます",
+            "meaning": "đến"
+          },
+          {
+            "word": "来週",
+            "reading": "らいしゅう",
+            "meaning": "tuần tới"
+          },
+          {
+            "word": "来月",
+            "reading": "らいげつ",
+            "meaning": "tháng tới"
+          },
+          {
+            "word": "来年",
+            "reading": "らいねん",
+            "meaning": "năm tới"
+          },
+          {
+            "word": "来日",
+            "reading": "らいにち",
+            "meaning": "đến Nhật Bản"
+          }
+        ]
       },
       {
-        "word": "来月",
-        "reading": "らいげつ",
-        "meaning": "tháng sau"
+        "word": "帰",
+        "hanviet": "QUY",
+        "kun": "かえ・ります",
+        "on": "き",
+        "reading": "かえ・ります / き",
+        "meaning": "Trở về",
+        "compounds": [
+          {
+            "word": "帰ります",
+            "reading": "かえります",
+            "meaning": "trở về"
+          },
+          {
+            "word": "帰国",
+            "reading": "きこく",
+            "meaning": "về nước"
+          },
+          {
+            "word": "日帰り",
+            "reading": "ひがえり",
+            "meaning": "đi về trong ngày"
+          }
+        ]
       },
       {
-        "word": "来週",
-        "reading": "らいしゅう",
-        "meaning": "tuần sau"
+        "word": "会",
+        "hanviet": "HỘI",
+        "kun": "あ・います",
+        "on": "かい",
+        "reading": "あ・います / かい",
+        "meaning": "Gặp gỡ, hội họp",
+        "compounds": [
+          {
+            "word": "会います",
+            "reading": "あいます",
+            "meaning": "gặp"
+          },
+          {
+            "word": "会社",
+            "reading": "かいしゃ",
+            "meaning": "công ty"
+          },
+          {
+            "word": "会話",
+            "reading": "かいわ",
+            "meaning": "hội thoại"
+          },
+          {
+            "word": "会見",
+            "reading": "かいけん",
+            "meaning": "hội kiến"
+          },
+          {
+            "word": "国会",
+            "reading": "こっかい",
+            "meaning": "quốc hội"
+          }
+        ]
       },
       {
-        "word": "読書",
-        "reading": "どくしょ",
-        "meaning": "đọc sách"
+        "word": "社",
+        "hanviet": "XÃ",
+        "kun": "やしろ",
+        "on": "しゃ",
+        "reading": "しゃ",
+        "meaning": "Công ty, xã hội",
+        "compounds": [
+          {
+            "word": "会社",
+            "reading": "かいしゃ",
+            "meaning": "công ty"
+          },
+          {
+            "word": "社会",
+            "reading": "しゃかい",
+            "meaning": "xã hội"
+          }
+        ]
       },
       {
-        "word": "辞書",
-        "reading": "じしょ",
-        "meaning": "từ điển"
+        "word": "聞",
+        "hanviet": "VĂN",
+        "kun": "き・きます",
+        "on": "ぶん",
+        "reading": "き・きます / ぶん",
+        "meaning": "Nghe, hỏi",
+        "compounds": [
+          {
+            "word": "聞きます",
+            "reading": "ききます",
+            "meaning": "nghe / hỏi"
+          },
+          {
+            "word": "新聞",
+            "reading": "しんぶん",
+            "meaning": "báo chí"
+          }
+        ]
       },
       {
-        "word": "電話",
-        "reading": "でんわ",
-        "meaning": "điện thoại"
+        "word": "読",
+        "hanviet": "ĐỘC",
+        "kun": "よ・みます",
+        "on": "どく",
+        "reading": "よ・みます / どく",
+        "meaning": "Đọc",
+        "compounds": [
+          {
+            "word": "読みます",
+            "reading": "よみます",
+            "meaning": "đọc"
+          },
+          {
+            "word": "読書",
+            "reading": "どくしょ",
+            "meaning": "đọc sách"
+          },
+          {
+            "word": "読み物",
+            "reading": "よみもの",
+            "meaning": "sách báo đọc"
+          }
+        ]
       },
       {
-        "word": "今年",
-        "reading": "ことし",
-        "meaning": "năm nay"
+        "word": "書",
+        "hanviet": "THƯ",
+        "kun": "か・きます",
+        "on": "しょ",
+        "reading": "か・きます / しょ",
+        "meaning": "Viết",
+        "compounds": [
+          {
+            "word": "書きます",
+            "reading": "かきます",
+            "meaning": "viết"
+          },
+          {
+            "word": "辞書",
+            "reading": "じしょ",
+            "meaning": "từ điển"
+          },
+          {
+            "word": "読書",
+            "reading": "どくしょ",
+            "meaning": "đọc sách"
+          },
+          {
+            "word": "書き物",
+            "reading": "かきもの",
+            "meaning": "đồ viết"
+          }
+        ]
       },
       {
-        "word": "今日",
-        "reading": "きょう",
-        "meaning": "hôm nay"
+        "word": "話",
+        "hanviet": "THOẠI",
+        "kun": "はなし / はな・します",
+        "on": "わ",
+        "reading": "はなし / わ",
+        "meaning": "Nói chuyện, câu chuyện",
+        "compounds": [
+          {
+            "word": "話します",
+            "reading": "はなします",
+            "meaning": "nói chuyện"
+          },
+          {
+            "word": "話",
+            "reading": "はなし",
+            "meaning": "câu chuyện"
+          },
+          {
+            "word": "会話",
+            "reading": "かいわ",
+            "meaning": "hội thoại"
+          },
+          {
+            "word": "電話",
+            "reading": "でんわ",
+            "meaning": "điện thoại"
+          }
+        ]
       },
       {
-        "word": "言語",
-        "reading": "げんご",
-        "meaning": "ngôn ngữ"
+        "word": "寺",
+        "hanviet": "TỰ",
+        "kun": "てら",
+        "on": "じ",
+        "reading": "てら / じ",
+        "meaning": "Chùa (bộ thủ / chữ)",
+        "compounds": [
+          {
+            "word": "お寺",
+            "reading": "おてら",
+            "meaning": "chùa"
+          }
+        ]
       },
       {
-        "word": "言葉",
-        "reading": "ことば",
-        "meaning": "từ/ngôn ngữ"
+        "word": "言",
+        "hanviet": "NGÔN",
+        "kun": "い・います",
+        "on": "げん / ごん",
+        "reading": "い・います / げん",
+        "meaning": "Nói (bộ thủ / chữ)",
+        "compounds": [
+          {
+            "word": "言います",
+            "reading": "いいます",
+            "meaning": "nói"
+          },
+          {
+            "word": "言葉",
+            "reading": "ことば",
+            "meaning": "từ vựng"
+          },
+          {
+            "word": "言語",
+            "reading": "げんご",
+            "meaning": "ngôn ngữ"
+          }
+        ]
       },
       {
-        "word": "今月",
-        "reading": "こんげつ",
-        "meaning": "tháng này"
+        "word": "貝",
+        "hanviet": "BỐI",
+        "kun": "かい",
+        "on": "—",
+        "reading": "かい",
+        "meaning": "Con sò, vỏ ốc (bộ thủ / chữ)",
+        "compounds": [
+          {
+            "word": "貝",
+            "reading": "かい",
+            "meaning": "sò, ốc"
+          }
+        ]
       },
       {
-        "word": "帰国",
-        "reading": "きこく",
-        "meaning": "về nước"
+        "word": "田",
+        "hanviet": "ĐIỀN",
+        "kun": "た",
+        "on": "でん",
+        "reading": "た / でん",
+        "meaning": "Ruộng (bộ thủ / chữ)",
+        "compounds": [
+          {
+            "word": "水田",
+            "reading": "すいでん",
+            "meaning": "ruộng lúa nước"
+          },
+          {
+            "word": "田中さん",
+            "reading": "たなかさん",
+            "meaning": "anh Tanaka"
+          },
+          {
+            "word": "田んぼ",
+            "reading": "たんぼ",
+            "meaning": "cánh đồng"
+          }
+        ]
       },
       {
-        "word": "会社",
-        "reading": "かいしゃ",
-        "meaning": "công ty"
+        "word": "力",
+        "hanviet": "LỰC",
+        "kun": "ちから",
+        "on": "りょく / りき",
+        "reading": "ちから / りょく",
+        "meaning": "Sức lực (bộ thủ / chữ)",
+        "compounds": [
+          {
+            "word": "力",
+            "reading": "ちから",
+            "meaning": "sức lực"
+          },
+          {
+            "word": "水力",
+            "reading": "すいりょく",
+            "meaning": "thủy lực"
+          },
+          {
+            "word": "火力",
+            "reading": "かりょく",
+            "meaning": "hỏa lực"
+          }
+        ]
       },
       {
-        "word": "新聞",
-        "reading": "しんぶん",
-        "meaning": "báo"
-      },
-      {
-        "word": "会話",
-        "reading": "かいわ",
-        "meaning": "hội thoại"
+        "word": "門",
+        "hanviet": "MÔN",
+        "kun": "—",
+        "on": "もん",
+        "reading": "もん",
+        "meaning": "Cánh cổng (bộ thủ / chữ)",
+        "compounds": [
+          {
+            "word": "大学の門",
+            "reading": "だいがくのもん",
+            "meaning": "cổng trường đại học"
+          }
+        ]
       }
     ],
     "reading": "来週、友だちとコンサートへ行きます。チケットが二枚あります。今月は忙しいですが、土曜日の夜は大丈夫です。映画館もいいですが、わたしはジャズのコンサートのほうが好きです。五時に駅で会いましょう。楽しみですね。",
@@ -3102,14 +4614,57 @@ const LESSONS = [
         "q": "もうその映画を見ましたか。",
         "a": "はい、見ました。/ いいえ、まだです。"
       }
-    ]
+    ],
+    "sessions": "Sessions 10–14 (Tiết 29–42): ST1 (Tiết 29–33, có Small Test 1 ở Tiết 31), ST2 (Tiết 34–37), ST3 (Tiết 38–40), Kanji & Ôn tập Bài 6 (Tiết 41–42).",
+    "cqs": [
+      "CQ11.1–11.5: Phân biệt Vませんか vs Vましょう, từ chối bằng すみません、ちょっと… và nêu lý do, nói sự kiện tại [Địa điểm]で.",
+      "CQ12.1–12.4 & 13.1–13.3: Dùng trợ số từ (〜枚), so sánh nhất (〜で〜がいちばん), so sánh chọn 2 (どちらが), so sánh hơn (〜より).",
+      "CQ13.4–14.3: Hỏi đáp もう〜ましたか/まだです, gợi ý Nはどうですか, phân biệt ね vs よ và 15 Kanji Bài 6."
+    ],
+    "speakingCurated": {
+      "readingNos": [
+        23
+      ],
+      "talkingNos": [
+        3,
+        4,
+        7,
+        10,
+        34,
+        37,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        50,
+        51,
+        52,
+        53,
+        54
+      ],
+      "pictureNos": [
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ]
+    }
   },
   {
     "id": 7,
     "title": "Bài 7 - 友達の家で",
-    "vnTitle": "Chỉ đường, vị trí, nhờ vả, chuẩn bị tiệc, đang làm gì",
-    "days": "Ngày 25-28",
-    "objective": "Nói được vị trí đồ vật/người, xin chỉ đường, nhờ người khác làm gì, tự đề nghị giúp.",
+    "vnTitle": "Ở nhà bạn bè (ST1: 道がわかりません • ST2: パーティーの準備 • ST3: みんなで楽しいパーティー)",
+    "days": "Sessions 15–19 (Tiết 43–56)",
+    "isFoundation": false,
+    "objective": "Hỏi và chỉ vị trí người/vật khi lạc đường, chia động từ thể て, nhờ vả lịch sự (Vてください), hỏi cách làm (V方), mô tả hành động đang diễn ra (Vています) và đề nghị giúp đỡ (Vましょうか).",
     "katakana": [
       {
         "word": "アパート",
@@ -3131,455 +4686,685 @@ const LESSONS = [
     "vocab": [
       {
         "jp": "アパート",
-        "vi": "căn hộ",
-        "reading": "アパート"
+        "reading": "アパート",
+        "vi": "nhà chung cư",
+        "topic": "話読聞書"
       },
       {
-        "jp": "家",
-        "vi": "nhà",
-        "reading": "いえ / うち"
+        "jp": "改札",
+        "reading": "かいさつ",
+        "vi": "cổng soát vé",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "部屋",
-        "vi": "phòng",
-        "reading": "へや"
-      },
-      {
-        "jp": "台所",
-        "vi": "bếp",
-        "reading": "だいどころ"
-      },
-      {
-        "jp": "リビング",
-        "vi": "phòng khách",
-        "reading": "リビング"
-      },
-      {
-        "jp": "ポスト",
-        "vi": "hộp thư",
-        "reading": "ポスト"
+        "jp": "木",
+        "reading": "き",
+        "vi": "cây",
+        "topic": "ST1: 道がわかりません"
       },
       {
         "jp": "交番",
+        "reading": "こうばん",
         "vi": "đồn cảnh sát",
-        "reading": "こうばん"
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "コンビニ",
-        "vi": "cửa hàng tiện lợi",
-        "reading": "コンビニ"
+        "jp": "自動販売機",
+        "reading": "じどうはんばいき",
+        "vi": "máy bán hàng tự động",
+        "topic": "ST1: 道がわかりません"
       },
       {
         "jp": "バス停",
-        "vi": "trạm xe buýt",
-        "reading": "バスてい"
+        "reading": "バスてい",
+        "vi": "điểm đỗ xe buýt",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "本屋",
-        "vi": "hiệu sách",
-        "reading": "ほんや"
+        "jp": "ポスト",
+        "reading": "ポスト",
+        "vi": "hòm thư bưu điện",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "銀行",
-        "vi": "ngân hàng",
-        "reading": "ぎんこう"
+        "jp": "花",
+        "reading": "はな",
+        "vi": "hoa",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "病院",
-        "vi": "bệnh viện",
-        "reading": "びょういん"
+        "jp": "犬",
+        "reading": "いぬ",
+        "vi": "chó",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "学校",
-        "vi": "trường học",
-        "reading": "がっこう"
-      },
-      {
-        "jp": "駅",
-        "vi": "nhà ga",
-        "reading": "えき"
-      },
-      {
-        "jp": "スーパー",
-        "vi": "siêu thị",
-        "reading": "スーパー"
-      },
-      {
-        "jp": "前",
-        "vi": "phía trước",
-        "reading": "まえ"
-      },
-      {
-        "jp": "後ろ",
-        "vi": "phía sau",
-        "reading": "うしろ"
-      },
-      {
-        "jp": "右",
-        "vi": "bên phải",
-        "reading": "みぎ"
-      },
-      {
-        "jp": "左",
-        "vi": "bên trái",
-        "reading": "ひだり"
-      },
-      {
-        "jp": "横",
-        "vi": "bên cạnh",
-        "reading": "よこ"
-      },
-      {
-        "jp": "中",
-        "vi": "bên trong",
-        "reading": "なか"
-      },
-      {
-        "jp": "外",
-        "vi": "bên ngoài",
-        "reading": "そと"
+        "jp": "間",
+        "reading": "あいだ",
+        "vi": "giữa (2 vật/địa điểm)",
+        "topic": "ST1: 道がわかりません"
       },
       {
         "jp": "上",
-        "vi": "phía trên",
-        "reading": "うえ"
+        "reading": "うえ",
+        "vi": "trên",
+        "topic": "ST1: 道がわかりません"
       },
       {
         "jp": "下",
-        "vi": "phía dưới",
-        "reading": "した"
+        "reading": "した",
+        "vi": "dưới",
+        "topic": "ST1: 道がわかりません"
       },
       {
         "jp": "近く",
+        "reading": "ちかく",
         "vi": "gần",
-        "reading": "ちかく"
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "スプーン",
-        "vi": "thìa",
-        "reading": "スプーン"
+        "jp": "隣",
+        "reading": "となり",
+        "vi": "bên cạnh (cùng loại)",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "フォーク",
-        "vi": "dĩa",
-        "reading": "フォーク"
+        "jp": "中",
+        "reading": "なか",
+        "vi": "trong",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "ナイフ",
-        "vi": "dao",
-        "reading": "ナイフ"
+        "jp": "外",
+        "reading": "そと",
+        "vi": "ngoài",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "皿",
-        "vi": "đĩa",
-        "reading": "さら"
+        "jp": "前",
+        "reading": "まえ",
+        "vi": "trước",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "コップ",
-        "vi": "cốc",
-        "reading": "コップ"
+        "jp": "後ろ",
+        "reading": "うしろ",
+        "vi": "sau",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "ギター",
-        "vi": "guitar",
-        "reading": "ギター"
+        "jp": "横",
+        "reading": "よこ",
+        "vi": "bên cạnh",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "ピアノ",
-        "vi": "piano",
-        "reading": "ピアノ"
+        "jp": "迎えに行きます",
+        "reading": "むかえにいきます",
+        "vi": "đi đón",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "テレビ",
-        "vi": "TV",
-        "reading": "テレビ"
+        "jp": "います［いる］",
+        "reading": "います",
+        "vi": "ở, có (người & động vật)",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "ラジオ",
-        "vi": "đài",
-        "reading": "ラジオ"
+        "jp": "もしもし",
+        "reading": "もしもし",
+        "vi": "alô",
+        "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "カメラ",
-        "vi": "máy ảnh",
-        "reading": "カメラ"
+        "jp": "いす",
+        "reading": "いす",
+        "vi": "ghế",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "牛肉",
-        "vi": "thịt bò",
-        "reading": "ぎゅうにく"
+        "jp": "テーブル",
+        "reading": "テーブル",
+        "vi": "bàn",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "豚肉",
-        "vi": "thịt heo",
-        "reading": "ぶたにく"
+        "jp": "電子レンジ",
+        "reading": "でんしレンジ",
+        "vi": "lò vi sóng",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "鶏肉",
-        "vi": "thịt gà",
-        "reading": "とりにく"
-      },
-      {
-        "jp": "野菜",
-        "vi": "rau",
-        "reading": "やさい"
-      },
-      {
-        "jp": "塩",
-        "vi": "muối",
-        "reading": "しお"
+        "jp": "冷蔵庫",
+        "reading": "れいぞうこ",
+        "vi": "tủ lạnh",
+        "topic": "ST2: パーティーの準備"
       },
       {
         "jp": "砂糖",
+        "reading": "さとう",
         "vi": "đường",
-        "reading": "さとう"
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "醤油",
+        "jp": "塩",
+        "reading": "しお",
+        "vi": "muối",
+        "topic": "ST2: パーティーの準備"
+      },
+      {
+        "jp": "しょうゆ",
+        "reading": "しょうゆ",
         "vi": "nước tương",
-        "reading": "しょうゆ"
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "料理",
-        "vi": "nấu ăn",
-        "reading": "りょうり"
+        "jp": "コップ",
+        "reading": "コップ",
+        "vi": "cốc",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "ピザ",
-        "vi": "pizza",
-        "reading": "ピザ"
+        "jp": "（お）皿",
+        "reading": "おさら",
+        "vi": "đĩa",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "サラダ",
-        "vi": "salad",
-        "reading": "サラダ"
+        "jp": "スプーン",
+        "reading": "スプーン",
+        "vi": "thìa",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "います",
-        "vi": "có (người/động vật)",
-        "reading": "います"
+        "jp": "ナイフ",
+        "reading": "ナイフ",
+        "vi": "dao",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "あります",
-        "vi": "có (đồ vật)",
-        "reading": "あります"
+        "jp": "フォーク",
+        "reading": "フォーク",
+        "vi": "nĩa",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "〜てください",
-        "vi": "xin hãy ~",
-        "reading": "てください"
+        "jp": "はし",
+        "reading": "はし",
+        "vi": "đũa",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "〜ています",
-        "vi": "đang ~",
-        "reading": "ています"
+        "jp": "漢字",
+        "reading": "かんじ",
+        "vi": "chữ Hán",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "〜ましょうか",
-        "vi": "để tôi ~ nhé",
-        "reading": "ましょうか"
+        "jp": "どれ",
+        "reading": "どれ",
+        "vi": "cái nào",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "取ります",
-        "vi": "lấy",
-        "reading": "とります"
+        "jp": "どの",
+        "reading": "どの",
+        "vi": "nào (+ danh từ)",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "開けます",
-        "vi": "mở",
-        "reading": "あけます"
+        "jp": "洗います［洗う］",
+        "reading": "あらいます",
+        "vi": "rửa",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "閉めます",
-        "vi": "đóng",
-        "reading": "しめます"
+        "jp": "置きます［置く］",
+        "reading": "おきます",
+        "vi": "đặt, để",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "切ります",
+        "jp": "書きます［書く］",
+        "reading": "かきます",
+        "vi": "viết",
+        "topic": "ST2: パーティーの準備"
+      },
+      {
+        "jp": "貸します［貸す］",
+        "reading": "かします",
+        "vi": "cho mượn",
+        "topic": "ST2: パーティーの準備"
+      },
+      {
+        "jp": "聞きます［聞く］",
+        "reading": "ききます",
+        "vi": "hỏi / nghe",
+        "topic": "ST2: パーティーの準備"
+      },
+      {
+        "jp": "切ります［切る］",
+        "reading": "きります",
         "vi": "cắt",
-        "reading": "きります"
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "混ぜます",
-        "vi": "trộn",
-        "reading": "まぜます"
+        "jp": "使います［使う］",
+        "reading": "つかいます",
+        "vi": "dùng, sử dụng",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "まだ",
-        "vi": "vẫn còn",
-        "reading": "まだ"
+        "jp": "手伝います［手伝う］",
+        "reading": "てつだいます",
+        "vi": "giúp đỡ",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "もう",
-        "vi": "đã / không còn",
-        "reading": "もう"
+        "jp": "取ります［取る］",
+        "reading": "とります",
+        "vi": "lấy",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "まっすぐ",
-        "vi": "thẳng",
-        "reading": "まっすぐ"
+        "jp": "持って行きます",
+        "reading": "もっていきます",
+        "vi": "mang đi",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "右に曲がります",
-        "vi": "rẽ phải",
-        "reading": "みぎにまがります"
+        "jp": "わかります［わかる］",
+        "reading": "わかります",
+        "vi": "hiểu, biết",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "左に曲がります",
-        "vi": "rẽ trái",
-        "reading": "ひだりにまがります"
+        "jp": "出します［出す］",
+        "reading": "だします",
+        "vi": "lấy ra",
+        "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "作り方",
-        "vi": "Cách làm, công thức",
-        "reading": "つくりかた"
+        "jp": "入れます［入れる］",
+        "reading": "いれます",
+        "vi": "cho vào",
+        "topic": "ST2: パーティーの準備"
+      },
+      {
+        "jp": "教えます［教える］",
+        "reading": "おしえます",
+        "vi": "dạy, chỉ",
+        "topic": "ST2: パーティーの準備"
+      },
+      {
+        "jp": "たくさん",
+        "reading": "たくさん",
+        "vi": "nhiều",
+        "topic": "ST2: パーティーの準備"
+      },
+      {
+        "jp": "すみませんが",
+        "reading": "すみませんが",
+        "vi": "xin lỗi nhưng mà...",
+        "topic": "ST2: パーティーの準備"
+      },
+      {
+        "jp": "ああ、これですね",
+        "reading": "ああ、これですね",
+        "vi": "à, cái này phải không",
+        "topic": "ST2: パーティーの準備"
+      },
+      {
+        "jp": "いいですよ",
+        "reading": "いいですよ",
+        "vi": "được chứ",
+        "topic": "ST2: パーティーの準備"
+      },
+      {
+        "jp": "歌",
+        "reading": "うた",
+        "vi": "bài hát",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "ギター",
+        "reading": "ギター",
+        "vi": "đàn ghi-ta",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "台所",
+        "reading": "だいどころ",
+        "vi": "bếp",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "たばこ",
+        "reading": "たばこ",
+        "vi": "thuốc lá",
+        "topic": "ST3: みんなで楽しいパーティー"
       },
       {
         "jp": "電話",
-        "vi": "Điện thoại",
-        "reading": "でんわ"
+        "reading": "でんわ",
+        "vi": "điện thoại",
+        "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "手伝います",
-        "vi": "Giúp đỡ",
-        "reading": "てつだいます"
+        "jp": "ピザ",
+        "reading": "ピザ",
+        "vi": "bánh pizza",
+        "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "お皿",
-        "vi": "Cái đĩa đựng thức ăn",
-        "reading": "おさら"
+        "jp": "窓",
+        "reading": "まど",
+        "vi": "cửa sổ",
+        "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "料金",
-        "vi": "Tiền phí, cước phí",
-        "reading": "りょうきん"
+        "jp": "歌います［歌う］",
+        "reading": "うたいます",
+        "vi": "hát",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "吸います［吸う］",
+        "reading": "すいます",
+        "vi": "hút (thuốc)",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "話します［話す］",
+        "reading": "はなします",
+        "vi": "nói chuyện",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "弾きます［弾く］",
+        "reading": "ひきます",
+        "vi": "chơi (nhạc cụ dây)",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "持ちます［持つ］",
+        "reading": "もちます",
+        "vi": "cầm, mang",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "開けます［開ける］",
+        "reading": "あけます",
+        "vi": "mở",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "閉めます［閉める］",
+        "reading": "しめます",
+        "vi": "đóng",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "かけます［かける］",
+        "reading": "かけます",
+        "vi": "gọi (điện thoại)",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "持って来ます",
+        "reading": "もってきます",
+        "vi": "mang đến",
+        "topic": "ST3: みんなで楽しいパーティー"
+      },
+      {
+        "jp": "お願いします",
+        "reading": "おねがいします",
+        "vi": "nhờ anh/chị",
+        "topic": "もう一度聞こう"
       }
     ],
     "grammar": [
       {
-        "pattern": "N は 場所 に います / あります",
-        "use": "Nói người/vật ở đâu",
-        "example": "わたしは本屋にいます。",
-        "vocabLink": "Cực quan trọng cho vị trí."
+        "pattern": "N は [Địa điểm] に あります / います",
+        "use": "Nói vị trí của 1 vật (あります) hoặc người/động vật (います). Kết hợp [Danh từ] の [Vị trí: 上/下/前/後ろ/中/外/隣/横/間/近く].",
+        "example": "本は 机の 上に あります。／私は 本屋の 中に います。"
       },
       {
-        "pattern": "場所 に N が います / あります",
-        "use": "Nói ở đâu có ai/có gì",
-        "example": "銀行の前に本屋があります。",
-        "vocabLink": "Chỉ đường."
+        "pattern": "[Địa điểm] に N が あります / います",
+        "use": "Trình bày ở một vị trí có vật gì / ai đó.",
+        "example": "公園の 前に バス停が あります。／教室に 学生が います。"
       },
       {
-        "pattern": "Vてください",
-        "use": "Nhờ / hướng dẫn",
-        "example": "かばんを取ってください。",
-        "vocabLink": "Bài 7 phải phản xạ được."
+        "pattern": "Phân loại 3 nhóm động từ & Cách chia thể て（て形）",
+        "use": "Nhóm 1: い/ち/り➔って, み/に/び➔んで, き➔いて (行きます➔行って!), ぎ➔いで, し➔して. Nhóm 2: bỏ ます+て. Nhóm 3: します➔して, 来ます➔きて.",
+        "example": "買います➔買って ／ 読みます➔読んで ／ 書きます➔書いて ／ 食べます➔食べて"
       },
       {
-        "pattern": "Vています",
-        "use": "Đang làm gì",
-        "example": "電話をかけています。",
-        "vocabLink": "Tả tranh speaking."
+        "pattern": "Vてください ・ [Công cụ] で V",
+        "use": "Nhờ vả, yêu cầu lịch sự. Trợ từ で chỉ công cụ/phương tiện làm hành động.",
+        "example": "塩を 取って ください。／ナイフで パンを 切って ください。"
       },
       {
-        "pattern": "Vましょうか",
-        "use": "Đề nghị giúp",
-        "example": "手伝いましょうか。",
-        "vocabLink": "Điểm cộng tự nhiên."
+        "pattern": "（N の）V（bỏ ます）方（かた） ・ 〜が わかります",
+        "use": "Cách làm việc gì đó; động từ わかります (hiểu/biết) luôn đi với trợ từ が.",
+        "example": "この 漢字の 読み方を 教えてください。／私は 英語が わかります。"
       },
       {
-        "pattern": "（Nの）V方を教えてください",
-        "use": "Xin hướng dẫn cách làm",
-        "example": "料理の作り方を教えてください。",
-        "vocabLink": "Gắn với nấu ăn / làm việc."
+        "pattern": "どの N vs どれ",
+        "use": "どの đứng trước danh từ; どれ đứng độc lập làm đại từ nghi vấn.",
+        "example": "どの 皿ですか。／どれですか。— それです。"
       },
       {
-        "pattern": "まだ / もう",
-        "use": "Còn chưa / đã rồi",
-        "example": "サラダはまだありますか。― いいえ、もうありません。",
-        "vocabLink": "Rất hay gặp."
+        "pattern": "Vています (Hành động đang diễn ra)",
+        "use": "Diễn tả hành động đang tiếp diễn ở hiện tại.",
+        "example": "アンナさんは お皿を 洗っています。／今、電話を かけています。"
       },
       {
-        "pattern": "誰が / どのN / どれ / NでV",
-        "use": "Hỏi ai làm; chọn đồ; công cụ",
-        "example": "誰が作りましたか。塩はどれですか。",
-        "vocabLink": "Phủ rộng câu hỏi."
+        "pattern": "Vましょうか (Đề nghị giúp đỡ)",
+        "use": "Chủ động đề nghị làm gì cho đối phương ('Để tôi ~ nhé?').",
+        "example": "A: 手伝いましょうか。 B: はい、ありがとうございます。"
+      },
+      {
+        "pattern": "誰が / 何が ・ まだ（〜ています） vs もう（〜ありません）",
+        "use": "Hỏi chủ thể dùng が; まだ là 'vẫn còn / vẫn chưa', もう là 'không còn nữa / đã rồi'.",
+        "example": "誰が 撮りましたか。／ビールは まだ ありますか。— いいえ、もう ありません。"
       }
     ],
     "kanji": [
       {
-        "word": "牛肉",
-        "reading": "ぎゅうにく",
-        "meaning": "thịt bò"
+        "word": "肉",
+        "hanviet": "NHỤC",
+        "kun": "—",
+        "on": "にく",
+        "reading": "にく",
+        "meaning": "Thịt",
+        "compounds": [
+          {
+            "word": "肉",
+            "reading": "にく",
+            "meaning": "thịt"
+          },
+          {
+            "word": "牛肉",
+            "reading": "ぎゅうにく",
+            "meaning": "thịt bò"
+          },
+          {
+            "word": "豚肉",
+            "reading": "ぶたにく",
+            "meaning": "thịt heo"
+          },
+          {
+            "word": "鶏肉",
+            "reading": "とりにく",
+            "meaning": "thịt gà"
+          }
+        ]
       },
       {
-        "word": "一時半",
-        "reading": "いちじはん",
-        "meaning": "1 giờ rưỡi"
+        "word": "料",
+        "hanviet": "LIỆU",
+        "kun": "—",
+        "on": "りょう",
+        "reading": "りょう",
+        "meaning": "Tài liệu, chi phí, nguyên liệu",
+        "compounds": [
+          {
+            "word": "料金",
+            "reading": "りょうきん",
+            "meaning": "tiền phí"
+          },
+          {
+            "word": "料理",
+            "reading": "りょうり",
+            "meaning": "món ăn / nấu ăn"
+          }
+        ]
       },
       {
-        "word": "大学",
-        "reading": "だいがく",
-        "meaning": "đại học"
+        "word": "理",
+        "hanviet": "LÝ",
+        "kun": "—",
+        "on": "り",
+        "reading": "り",
+        "meaning": "Lý luận, nguyên lý, lý do",
+        "compounds": [
+          {
+            "word": "料理",
+            "reading": "りょうり",
+            "meaning": "món ăn / nấu ăn"
+          }
+        ]
       },
       {
-        "word": "小学生",
-        "reading": "しょうがくせい",
-        "meaning": "học sinh tiểu học"
+        "word": "野",
+        "hanviet": "DÃ",
+        "kun": "の",
+        "on": "や",
+        "reading": "の / や",
+        "meaning": "Đồng bằng, hoang dã",
+        "compounds": [
+          {
+            "word": "野菜",
+            "reading": "やさい",
+            "meaning": "rau"
+          },
+          {
+            "word": "野",
+            "reading": "の",
+            "meaning": "cánh đồng"
+          },
+          {
+            "word": "長野",
+            "reading": "ながの",
+            "meaning": "Nagano"
+          }
+        ]
       },
       {
-        "word": "大学生",
-        "reading": "だいがくせい",
-        "meaning": "sinh viên đại học"
+        "word": "半",
+        "hanviet": "BÁN",
+        "kun": "なか・ば",
+        "on": "はん",
+        "reading": "はん / なかば",
+        "meaning": "Nửa, một nửa",
+        "compounds": [
+          {
+            "word": "一時半",
+            "reading": "いちじはん",
+            "meaning": "1 giờ rưỡi"
+          },
+          {
+            "word": "七時半",
+            "reading": "しちじはん",
+            "meaning": "7 giờ rưỡi"
+          },
+          {
+            "word": "半分",
+            "reading": "はんぶん",
+            "meaning": "một nửa"
+          },
+          {
+            "word": "半年",
+            "reading": "はんとし",
+            "meaning": "nửa năm"
+          },
+          {
+            "word": "半日",
+            "reading": "はんにち",
+            "meaning": "nửa ngày"
+          }
+        ]
       },
       {
-        "word": "小学校",
-        "reading": "しょうがっこう",
-        "meaning": "trường tiểu học"
+        "word": "大",
+        "hanviet": "ĐẠI",
+        "kun": "おお・きい",
+        "on": "だい / たい",
+        "reading": "おお・きい / だい / たい",
+        "meaning": "To lớn",
+        "compounds": [
+          {
+            "word": "大きい",
+            "reading": "おおきい",
+            "meaning": "to, lớn"
+          },
+          {
+            "word": "大学",
+            "reading": "だいがく",
+            "meaning": "đại học"
+          },
+          {
+            "word": "大学生",
+            "reading": "だいがくせい",
+            "meaning": "sinh viên đại học"
+          },
+          {
+            "word": "大人",
+            "reading": "おとな",
+            "meaning": "người lớn"
+          },
+          {
+            "word": "大会",
+            "reading": "たいかい",
+            "meaning": "đại hội"
+          },
+          {
+            "word": "大半",
+            "reading": "たいはん",
+            "meaning": "phần lớn"
+          }
+        ]
       },
       {
-        "word": "大会",
-        "reading": "たいかい",
-        "meaning": "đại hội/giải đấu"
-      },
-      {
-        "word": "大人",
-        "reading": "おとな",
-        "meaning": "người lớn"
-      },
-      {
-        "word": "鶏肉",
-        "reading": "とりにく",
-        "meaning": "thịt gà"
-      },
-      {
-        "word": "野菜",
-        "reading": "やさい",
-        "meaning": "rau"
-      },
-      {
-        "word": "半年",
-        "reading": "はんとし / はんねん",
-        "meaning": "nửa năm"
-      },
-      {
-        "word": "豚肉",
-        "reading": "ぶたにく",
-        "meaning": "thịt heo"
-      },
-      {
-        "word": "半分",
-        "reading": "はんぶん",
-        "meaning": "một nửa"
-      },
-      {
-        "word": "料金",
-        "reading": "りょうきん",
-        "meaning": "phí"
-      },
-      {
-        "word": "料理",
-        "reading": "りょうり",
-        "meaning": "món ăn/nấu ăn"
+        "word": "小",
+        "hanviet": "TIỂU",
+        "kun": "ちい・さい",
+        "on": "しょう",
+        "reading": "ちい・さい / しょう",
+        "meaning": "Nhỏ bé",
+        "compounds": [
+          {
+            "word": "小さい",
+            "reading": "ちいさい",
+            "meaning": "nhỏ bé"
+          },
+          {
+            "word": "小学校",
+            "reading": "しょうがっこう",
+            "meaning": "trường tiểu học"
+          },
+          {
+            "word": "小学生",
+            "reading": "しょうがくせい",
+            "meaning": "học sinh tiểu học"
+          },
+          {
+            "word": "小人",
+            "reading": "こびと",
+            "meaning": "người nhỏ con"
+          }
+        ]
       }
     ],
     "reading": "きょう、友だちのアパートへ行きました。でも、道がわかりませんでした。駅で電話をかけて、『いま、交番の前にいます』と言いました。友だちは『そこからまっすぐ来てください。ポストの横にわたしがいます』と言いました。家でピザを食べて、ギターを聞きました。",
@@ -3596,7 +5381,54 @@ const LESSONS = [
         "q": "手伝いましょうか。",
         "a": "はい、お願いします。/ ありがとうございます。"
       }
-    ]
+    ],
+    "sessions": "Sessions 15–19 (Tiết 43–56): ST1 (Tiết 43–46), ST2 (Tiết 47–50), ST3 (Tiết 51–53), Kanji & Ôn tập Bài 7 (Tiết 54–56). Small Test 2 ở Tiết 58, Ôn tập FE ở Tiết 59–60.",
+    "cqs": [
+      "CQ15.1–16.5: Phân biệt ～は～にあります/います vs ～に～があります/います, phân biệt となり vs よこ.",
+      "CQ17.1–17.5: Chia thể て 3 nhóm, nhờ vả Vてください, công cụ で, cách làm V方, phân biệt どの vs どれ.",
+      "CQ18.1–19.3: Đang làm Vています, đề nghị Vましょうか, nhấn mạnh chủ thể 誰が, まだ/もう và 7 Kanji Bài 7."
+    ],
+    "speakingCurated": {
+      "readingNos": [
+        1,
+        25,
+        28
+      ],
+      "talkingNos": [
+        5,
+        8,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "pictureNos": [
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62
+      ]
+    }
   }
 ];
 
@@ -5382,307 +7214,320 @@ const GRAMMAR_BANK = {
     };
 
 const ROADMAP = [
-      { day: 1, title: "Khởi động + Bài 1 phần 1", tasks: ["Ôn hiragana/katakana 20 phút.", "Bài 1: từ vựng nhóm tên, quốc tịch, nghề nghiệp.", "Làm quiz từ vựng bài 1.", "Đọc to 10 câu tự giới thiệu."] },
-      { day: 2, title: "Bài 1 phần 2", tasks: ["Ngữ pháp bài 1: は/です/ですか/の.", "Ghép 20 câu tên + quốc tịch + nghề nghiệp.", "Làm grammar quiz bài 1.", "Shadowing passage 5 phút."] },
-      { day: 3, title: "Bài 1 phần 3", tasks: ["Kanji bài 1.", "Làm kanji quiz.", "Nói 1 phút tự giới thiệu."] },
-      { day: 4, title: "Củng cố bài 1", tasks: ["Làm lại quiz bài 1.", "Thu âm speaking bài 1.", "Ôn vocab yếu."] },
-
-      { day: 5, title: "Bài 2 phần 1", tasks: ["Từ vựng chỉ chỗ và đồ vật.", "Quiz từ vựng bài 2.", "Luyện hỏi vị trí."] },
-      { day: 6, title: "Bài 2 phần 2", tasks: ["Ngữ pháp bài 2.", "Tạo 15 câu hỏi giá và vị trí.", "Grammar quiz bài 2."] },
-      { day: 7, title: "Bài 2 phần 3", tasks: ["Kanji bài 2.", "Kanji quiz bài 2.", "Roleplay gọi món."] },
-      { day: 8, title: "Củng cố bài 2", tasks: ["Đọc passage bài 2.", "Ôn bài 1-2."] },
-
-      { day: 9, title: "Bài 3 phần 1", tasks: ["Từ vựng giờ giấc, địa điểm.", "Quiz từ vựng bài 3.", "Luyện đọc giờ."] },
-      { day: 10, title: "Bài 3 phần 2", tasks: ["Ngữ pháp bài 3.", "Viết lịch 1 ngày của bạn.", "Grammar quiz bài 3."] },
-      { day: 11, title: "Bài 3 phần 3", tasks: ["Kanji bài 3.", "Kanji quiz.", "Nói daily routine 45 giây."] },
-      { day: 12, title: "Củng cố bài 3", tasks: ["Đọc passage bài 3.", "Q&A bài 3.", "Ôn bài 1-3."] },
-
-      { day: 13, title: "Bài 4 phần 1", tasks: ["Từ vựng quốc gia/thành phố/phương tiện.", "Quiz từ vựng bài 4.", "Luyện khoảng cách."] },
-      { day: 14, title: "Bài 4 phần 2", tasks: ["Ngữ pháp bài 4.", "Grammar quiz bài 4.", "Tả quê hương 6 câu."] },
-      { day: 15, title: "Bài 4 phần 3", tasks: ["Kanji bài 4.", "Kanji quiz.", "Thu âm 1 phút giới thiệu thành phố."] },
-      { day: 16, title: "Củng cố bài 4", tasks: ["Đọc passage bài 4.", "Speaking set bài 4.", "Ôn bài 1-4."] },
-
-      { day: 17, title: "Bài 5 phần 1", tasks: ["Từ vựng ngày nghỉ, cảm xúc.", "Quiz từ vựng bài 5.", "Luyện kể cuối tuần."] },
-      { day: 18, title: "Bài 5 phần 2", tasks: ["Ngữ pháp bài 5.", "Grammar quiz bài 5.", "Viết 10 câu về hôm qua."] },
-      { day: 19, title: "Bài 5 phần 3", tasks: ["Kanji bài 5.", "Kanji quiz.", "Nói 45 giây về cuối tuần trước."] },
-      { day: 20, title: "Củng cố bài 5", tasks: ["Đọc passage bài 5.", "Q&A bài 5.", "Ôn bài 1-5."] },
-
-      { day: 21, title: "Bài 6 phần 1", tasks: ["Từ vựng rủ rê, sự kiện, so sánh.", "Quiz từ vựng bài 6.", "Luyện câu mời + nhận lời + từ chối."] },
-      { day: 22, title: "Bài 6 phần 2", tasks: ["Ngữ pháp bài 6.", "Grammar quiz bài 6.", "Tự hỏi đáp 2 lựa chọn."] },
-      { day: 23, title: "Bài 6 phần 3", tasks: ["Kanji bài 6.", "Kanji quiz.", "Nói 1 phút về mùa bạn thích."] },
-      { day: 24, title: "Củng cố bài 6", tasks: ["Đọc passage bài 6.", "Roleplay hẹn bạn đi chơi.", "Ôn bài 1-6."] },
-
-      { day: 25, title: "Bài 7 phần 1", tasks: ["Từ vựng vị trí, đồ dùng.", "Quiz từ vựng bài 7.", "Luyện chỉ đường 10 câu."] },
-      { day: 26, title: "Bài 7 phần 2", tasks: ["Ngữ pháp bài 7.", "Grammar quiz bài 7.", "Mô tả tranh đang làm gì."] },
-      { day: 27, title: "Bài 7 phần 3", tasks: ["Kanji bài 7.", "Kanji quiz.", "Roleplay chuẩn bị party."] },
-      { day: 28, title: "Củng cố bài 7", tasks: ["Đọc passage bài 7.", "Q&A bài 7.", "Ôn full 7 bài."] },
-
-      { day: 29, title: "Mock day 1", tasks: ["Làm mock test.", "Qua speaking hub 10 phút.", "Ghi lại lỗi sai vocab/grammar/kanji."] },
-      { day: 30, title: "Mock day 2 + chốt thi", tasks: ["Làm mock test lần 2.", "Thu âm speaking trọng điểm.", "Ôn nhanh toàn bộ kanji lỗi."] }
-    ];
-
-const ROADMAP_SPRINT = [
   {
     "day": 1,
-    "phase": "Chặng 1: Tốc chiến Midterm (Bài 4 & 5)",
-    "date": "30/11",
-    "title": "Ngày 1: Khởi động JPD123 & Quét Từ vựng Bài 4",
-    "tag": "Midterm",
+    "session": "Session 1 (Tiết 1–3)",
+    "title": "Bài 4 ST1: Giới thiệu & Vị trí, Phương tiện",
     "tasks": [
-      "Lên lớp buổi đầu tiên môn JPD123.",
-      "Học 54 từ vựng Bài 4 (phương hướng 北・南・東・西, phương tiện di chuyển, nhà ga).",
-      "Làm Quiz Từ vựng Bài 4 (đạt 80%+).",
-      "Đọc to bài đọc mẫu Bài 4 (10 phút)."
+      "Giới thiệu môn JPD123 (Syllabus 14470).",
+      "Bài 4 ST1: 話してみよう (P67), 聞いてみよう (P67), チャレンジ1–3 (P68–69).",
+      "Ngữ pháp: ［国］の［方角・位置］ và ［場所］から［場所］までどのくらいですか ～時間［交通手段］で.",
+      "Thực hành やってみよう (P71) + CQ1.1–1.3."
     ]
   },
   {
     "day": 2,
-    "phase": "Chặng 1: Tốc chiến Midterm (Bài 4 & 5)",
-    "date": "01/12",
-    "title": "Ngày 2: Ngữ pháp Tính từ & Tồn tại Bài 4",
-    "tag": "Midterm",
+    "session": "Session 2 (Tiết 4–6)",
+    "title": "Kanji Bài 4 & Bài 4 ST2: Tính từ mô tả nơi chốn",
     "tasks": [
-      "Nắm vững chia tính từ い/な (khẳng định, phủ định, bổ nghĩa danh từ).",
-      "Cấu trúc N(nơi) に N(vật) があります và N(xe) で.",
-      "Làm Quiz Ngữ pháp Bài 4.",
-      "Tập nói 5 câu miêu tả thành phố của bạn (sát đề thi nói)."
+      "Tiết 4: Học 9 chữ Hán Bài 4 (東, 京, 名, 前, 国, 男, 女, 区, 市) + CQ2.3.",
+      "Tiết 5–6: ST2 チャレンジ1–4 (P72), 言ってみよう1–4 (P74–75).",
+      "Ngữ pháp: ～はAです / イAくないです / ナAじゃありません / A＋N / どんなN."
     ]
   },
   {
     "day": 3,
-    "phase": "Chặng 1: Tốc chiến Midterm (Bài 4 & 5)",
-    "date": "02/12",
-    "title": "Ngày 3: 9 Hán tự Bài 4 & Hỏi khoảng cách/thời gian",
-    "tag": "Midterm",
+    "session": "Session 3 (Tiết 7–9)",
+    "title": "Bài 4 ST2 (tiếp) & ST3: Thời tiết, Món ăn",
     "tasks": [
-      "Thuộc 9 chữ Hán Bài 4: 東, 京, 名, 前, 国, 男, 女, 区, 市 (kèm từ ghép 東京, 外国, 名前...).",
-      "Làm Quiz Kanji Bài 4.",
-      "Luyện mẫu câu hỏi: ~から~まで どのくらいですか.",
-      "Làm trọn bộ 80 câu luyện tập Bài 4 trong Hub luyện tập."
+      "Tiết 7–8: ST2 チャレンジ5–7 (P73), ［場所］に～があります, そして & ～が、～, やってみよう (P75).",
+      "Tiết 9: ST3 チャレンジ1–3 (P76), ～ね (đồng cảm), ～は [Mùa/Tháng], Aです, とても / あまり～ない."
     ]
   },
   {
     "day": 4,
-    "phase": "Chặng 1: Tốc chiến Midterm (Bài 4 & 5)",
-    "date": "03/12",
-    "title": "Ngày 4: Từ vựng & Động từ quá khứ Bài 5",
-    "tag": "Midterm",
+    "session": "Session 4 (Tiết 10–12)",
+    "title": "Bài 4 ST3 (tiếp) & Đọc hiểu Bài 4",
     "tasks": [
-      "Học từ vựng Bài 5: Mốc thời gian (hôm nay, hôm qua, tuần trước) và nơi chốn ngày nghỉ.",
-      "Quy tắc chia động từ quá khứ: Vました / Vませんでした.",
-      "Làm Quiz Từ vựng Bài 5.",
-      "Kể lại 3 việc bạn đã làm vào ngày nghỉ bằng tiếng Nhật."
+      "Tiết 10: ST3 チャレンジ4–5 (P77), mẫu câu ～はどうですか.",
+      "Tiết 11: やってみよう (P79) & もう一度聞こう.",
+      "Tiết 12: Kiểm tra BTVN + Đọc hiểu Bài 4 (P80) + CQ3.1–3.3."
     ]
   },
   {
     "day": 5,
-    "phase": "Chặng 1: Tốc chiến Midterm (Bài 4 & 5)",
-    "date": "04/12",
-    "title": "Ngày 5: Quá khứ Tính từ, Mong muốn & Mục đích",
-    "tag": "Midterm",
+    "session": "Session 5 (Tiết 13–15)",
+    "title": "Ôn tập Bài 4 & Khởi động Bài 5 ST1",
     "tasks": [
-      "Quá khứ tính từ: い -> かったです, な/N -> でした.",
-      "Mẫu câu mong muốn: Nがほしい, Vたいです.",
-      "Mục đích di chuyển: N(địa điểm) へ V(bỏ ます) に行きます.",
-      "Hỏi và trả lời lý do: どうして ~ですか -> ~ですから."
+      "Tiết 13: Tổng ôn tập từ vựng, ngữ pháp, Kanji Bài 4.",
+      "Tiết 14–15: Bài 5 ST1 話してみよう (P83), チャレンジ1–3 (P84–85), Vました/Vませんでした, どこかへ行きましたか, ［人］と."
     ]
   },
   {
     "day": 6,
-    "phase": "Chặng 1: Tốc chiến Midterm (Bài 4 & 5)",
-    "date": "05/12",
-    "title": "Ngày 6: 12 Hán tự Bài 5 & Củng cố lý thuyết",
-    "tag": "Midterm",
+    "session": "Session 6 (Tiết 16–18)",
+    "title": "Bài 5 ST1 (tiếp) & ST2: Quá khứ Tính từ",
     "tasks": [
-      "Thuộc 12 chữ Hán Bài 5: 先, 週, 毎, 午, 後, 見, 食, 飲, 買, 物, 行, 休.",
-      "Làm Quiz Kanji Bài 5.",
-      "Đọc bài Cẩm nang ôn thi Midterm Bài 4-5 trong Hub luyện tập.",
-      "Hoàn thành 80 câu luyện tập Bài 5."
+      "Tiết 16–17: ST1 チャレンジ4 (P85), それから, やってみよう (P87).",
+      "Tiết 18: ST2 チャレンジ1.1 (P88), Quá khứ tính từ イAかったです / くなかったです, ナA・Nでした / じゃありませんでした."
     ]
   },
   {
     "day": 7,
-    "phase": "Chặng 1: Tốc chiến Midterm (Bài 4 & 5)",
-    "date": "06/12",
-    "title": "Ngày 7: Luyện Đề Midterm 1, 2, 3 (15 câu/đề)",
-    "tag": "Midterm",
+    "session": "Session 7 (Tiết 19–21)",
+    "title": "Bài 5 ST2 (tiếp): Cảm tưởng & Lý do",
     "tasks": [
-      "Vào Hub luyện tập -> Làm Đề 1, Đề 2, Đề 3 Midterm.",
-      "Đọc kỹ phần giải thích chi tiết tiếng Việt cho những câu làm sai.",
-      "Vào Speaking Hub -> Luyện đọc 3 bài đọc đầu tiên."
+      "Tiết 19: チャレンジ1.2–1.3 (P89), mẫu câu どうでしたか.",
+      "Tiết 20: チャレンジ2 (P89), mẫu câu hỏi đáp lý do どうして ～から.",
+      "Tiết 21: Luyện hội thoại & Nghe hiểu やってみよう (P93)."
     ]
   },
   {
     "day": 8,
-    "phase": "Chặng 1: Tốc chiến Midterm (Bài 4 & 5)",
-    "date": "07/12",
-    "title": "Ngày 8: Luyện Đề Midterm 4, 5, 6 & Luyện nói Talking",
-    "tag": "Midterm",
+    "session": "Session 8 (Tiết 22–24)",
+    "title": "Bài 5 ST3: Sở thích, Mong muốn & Mục đích",
     "tasks": [
-      "Làm Đề 4, Đề 5, Đề 6 Midterm trong Hub luyện tập.",
-      "Vào Speaking Hub -> Luyện 10 câu hỏi Talking không tranh.",
-      "Tự trả lời trước rồi bấm xem đáp án mẫu 8.5+."
+      "Tiết 22: ST3 チャレンジ1 (P94), Nがほしいです.",
+      "Tiết 23: チャレンジ2–3 (P95), Nが好きです / 嫌いです, Vたいです.",
+      "Tiết 24: チャレンジ4 (P95), ～へ～に行きます (CQ8.1–8.4)."
     ]
   },
   {
     "day": 9,
-    "phase": "Chặng 1: Tốc chiến Midterm (Bài 4 & 5)",
-    "date": "08/12",
-    "title": "Ngày 9: Luyện Đề Midterm 7, 8, 9, 10 & Tổng duyệt",
-    "tag": "Midterm",
+    "session": "Session 9 (Tiết 25–27)",
+    "title": "Tổng kết Bài 5 & 12 Kanji Bài 5",
     "tasks": [
-      "Làm nốt Đề 7, 8, 9, 10 Midterm (hoàn thành trọn vẹn 150 câu không lặp).",
-      "Rà soát lại danh sách bẫy lỗi sai thường gặp.",
-      "Nghỉ ngơi sớm chuẩn bị tinh thần thi tốt."
+      "Tiết 25: Hội thoại ứng dụng & やってみよう (P97).",
+      "Tiết 26: Ôn tập Bài 5 + もう一度聞こう A68.",
+      "Tiết 27: Đọc hiểu (P98) + Học 12 Kanji Bài 5 (先, 週, 毎, 午, 後, 見, 食, 飲, 買, 物, 行, 休)."
     ]
   },
   {
     "day": 10,
-    "phase": "Chặng 1: Tốc chiến Midterm (Bài 4 & 5)",
-    "date": "09/12",
-    "title": "Ngày 10: NGÀY THI MIDTERM — TỰ TIN 9+",
-    "tag": "Midterm",
+    "session": "Session 10 (Tiết 28–30)",
+    "title": "Ôn tập Small Test 1 & Khởi động Bài 6 ST1",
     "tasks": [
-      "Bình tĩnh làm bài thi Midterm trên lớp.",
-      "Đọc kỹ trợ từ (が, を, に, で, と) và đuôi câu quá khứ (かったです, でした).",
-      "Chúc mừng bạn đã hoàn thành xuất sắc 50% chặng đường!"
+      "Tiết 28: Ôn tập tổng hợp cho Small Test 1 (từ vựng, Kanji, ngữ pháp Bài 4 & 5).",
+      "Tiết 29–30: Bài 6 ST1 話してみよう (P101), チャレンジ1–2 (P103), Vませんか / Vましょう / ～はちょっと…, ～があります."
     ]
   },
   {
     "day": 11,
-    "phase": "Chặng 2: Bứt phá Bài 6 & 7",
-    "date": "10/12",
-    "title": "Ngày 11: Bài 6 phần 1 — Mẫu câu Rủ rê & Hẹn gặp",
-    "tag": "Bài 6",
+    "session": "Session 11 (Tiết 31–33)",
+    "title": "SMALL TEST 1 (Bài 4–5) & Bài 6 ST1 (tiếp)",
     "tasks": [
-      "Học từ vựng Katakana giải trí Bài 6: カラオケ, コンサート, チケット, ジャズ.",
-      "Mẫu câu rủ rê lịch sự: Vませんか / Vましょう.",
-      "Cấu trúc đã/chưa: もう Vましたか / まだです.",
-      "Làm Quiz Bài 6."
+      "Tiết 31: Thi Small Test 1 — Trắc nghiệm Bài 4 & 5 (30–35 câu, 35 phút, 20% điểm).",
+      "Tiết 32–33: Bài 6 ST1 ［場所］で～があります, ～が（～枚）あります, やってみよう (P105)."
     ]
   },
   {
     "day": 12,
-    "phase": "Chặng 2: Bứt phá Bài 6 & 7",
-    "date": "11/12",
-    "title": "Ngày 12: Bài 6 phần 2 — So sánh Hơn & So sánh Nhất",
-    "tag": "Bài 6",
+    "session": "Session 12 (Tiết 34–36)",
+    "title": "Bài 6 ST2: So sánh nhất, lựa chọn & so sánh hơn",
     "tasks": [
-      "So sánh lựa chọn: Aと Bと どちらが ~ですか -> Aのほうが ~です.",
-      "So sánh nhất: [Phạm vi] で ~が いちばん Aです.",
-      "Luyện nói 5 câu so sánh sở thích, các mùa trong năm.",
-      "Làm 80 câu luyện tập Bài 6."
+      "Tiết 34: ～で～がいちばんAです (P106).",
+      "Tiết 35: ～と～とどちらがAですか / ～のほうがAです (P107).",
+      "Tiết 36: ～は～よりAです (P107) + CQ12.2–13.3."
     ]
   },
   {
     "day": 13,
-    "phase": "Chặng 2: Bứt phá Bài 6 & 7",
-    "date": "12/12",
-    "title": "Ngày 13: Củng cố Bài 6 & Luyện Speaking Bài 6",
-    "tag": "Bài 6",
+    "session": "Session 13 (Tiết 37–39)",
+    "title": "Bài 6 ST2 (tiếp) & ST3: Kinh nghiệm & Hẹn gặp",
     "tasks": [
-      "Đọc bài đọc mẫu Bài 6 trong Speaking Hub.",
-      "Luyện 10 bộ tranh thi nói về chủ đề rủ rê và so sánh.",
-      "Ôn lại từ vựng yếu của Bài 6."
+      "Tiết 37: Hội thoại & やってみよう (P109).",
+      "Tiết 38: ST3 もうVましたか / まだです / ～よ (P110).",
+      "Tiết 39: ～はどうですか / ～ね (xác nhận) (P111)."
     ]
   },
   {
     "day": 14,
-    "phase": "Chặng 2: Bứt phá Bài 6 & 7",
-    "date": "13/12",
-    "title": "Ngày 14: Bài 7 phần 1 — Thể て & Nhờ vả lịch sự",
-    "tag": "Bài 7",
+    "session": "Session 14 (Tiết 40–42)",
+    "title": "Đọc hiểu, 15 Kanji & Ôn tập Bài 6",
     "tasks": [
-      "Quy tắc chia động từ sang thể て theo 3 nhóm động từ.",
-      "Mẫu câu nhờ vả: Vてください.",
-      "Mẫu câu đề nghị giúp: Vましょうか.",
-      "Làm Quiz Ngữ pháp Bài 7."
+      "Tiết 40: やってみよう (P113) + Đọc hiểu Bài 6 (P114).",
+      "Tiết 41: Học 15 chữ Hán Bài 6 (今, 来, 帰, 会, 社, 聞, 読, 書, 話, 寺, 言, 貝, 田, 力, 門).",
+      "Tiết 42: Ôn tập tổng hợp Bài 6."
     ]
   },
   {
     "day": 15,
-    "phase": "Chặng 2: Bứt phá Bài 6 & 7",
-    "date": "14/12",
-    "title": "Ngày 15: Bài 7 phần 2 — Đang diễn ra & 15 Hán tự Bài 7",
-    "tag": "Bài 7",
+    "session": "Session 15 (Tiết 43–45)",
+    "title": "Bài 7 ST1: Vị trí của vật và người",
     "tasks": [
-      "Hành động đang diễn ra: Vています.",
-      "Vị trí đồ vật và người: います / あります.",
-      "Thuộc 15 chữ Hán Bài 7 (牛肉, 鶏肉, 野菜, 料理, 料金...).",
-      "Làm Quiz Kanji Bài 7."
+      "Tiết 43: ～は～にあります (P117–118).",
+      "Tiết 44: ～は～にいます (P119).",
+      "Tiết 45: ～が（～枚）あります & Từ chỉ vị trí 上/下/前/後ろ/中/外/隣/横/間/近く (CQ15.1–16.5)."
     ]
   },
   {
     "day": 16,
-    "phase": "Chặng 2: Bứt phá Bài 6 & 7",
-    "date": "15/12",
-    "title": "Ngày 16: Củng cố Bài 7 & Tranh thi nói chỉ đường/ở nhà",
-    "tag": "Bài 7",
+    "session": "Session 16 (Tiết 46–48)",
+    "title": "Bài 7 ST1 (tiếp) & ST2: Thể て & Vてください",
     "tasks": [
-      "Hoàn thành 80 câu luyện tập Bài 7 trong Hub luyện tập.",
-      "Vào Speaking Hub -> Luyện tranh thi nói Bài 7 (chỉ đường, vị trí, trong phòng).",
-      "Tổng kết toàn bộ ngữ pháp 7 bài học."
+      "Tiết 46: やってみよう (P121).",
+      "Tiết 47: Phân loại 3 nhóm động từ & cách chia thể て (P122).",
+      "Tiết 48: Vてください & ［道具］で (P122, 124)."
     ]
   },
   {
     "day": 17,
-    "phase": "Chặng 3: Về đích Final Exam & Speaking",
-    "date": "16/12",
-    "title": "Ngày 17: Mock Test FE Đề 1 & Đọc to 10 bài Reading",
-    "tag": "Final Exam",
+    "session": "Session 17 (Tiết 49–51)",
+    "title": "Bài 7 ST2 (tiếp) & ST3: V方, どの/どれ, Vています",
     "tasks": [
-      "Vào mục Mock Test -> Bấm 'Bắt đầu mock' làm đề trắc nghiệm tổng hợp 25 câu có bấm giờ 20 phút.",
-      "Vào Speaking Hub -> Luyện đọc to 10 bài đọc (nghe audio mẫu + bấm nút phát âm nhại lại).",
-      "Đánh dấu hoàn thành trên web."
+      "Tiết 49–50: （Nの）V方, どの vs どれ, やってみよう (P127).",
+      "Tiết 51: ST3 Vています (đang diễn ra) (P128, 130)."
     ]
   },
   {
     "day": 18,
-    "phase": "Chặng 3: Về đích Final Exam & Speaking",
-    "date": "17/12",
-    "title": "Ngày 18: Mock Test FE Đề 2 & Phản xạ 20 câu Talking",
-    "tag": "Final Exam",
+    "session": "Session 18 (Tiết 52–54)",
+    "title": "Bài 7 ST3 (tiếp) & 7 Kanji Bài 7",
     "tasks": [
-      "Làm Mock Test FE Đề 2 (mục tiêu đạt 23/25 câu trở lên).",
-      "Luyện phản xạ 20 câu hỏi không tranh trong Speaking Hub.",
-      "Học thuộc các cụm nối câu lấy điểm 8.5+: そして, それから, ですから."
+      "Tiết 52–53: Vましょうか, 誰が, まだあります/もうありません, やってみよう (P133).",
+      "Tiết 54: Học 7 chữ Hán Bài 7 (肉, 料, 理, 野, 半, 大, 小) (CQ19.1–19.2)."
     ]
   },
   {
     "day": 19,
-    "phase": "Chặng 3: Về đích Final Exam & Speaking",
-    "date": "18/12",
-    "title": "Ngày 19: Kết thúc môn học & Tổng duyệt Speaking 62 tranh",
-    "tag": "Final Exam",
+    "session": "Session 19 (Tiết 55–57)",
+    "title": "Tổng kết Bài 7 & Ôn tập Small Test 2",
     "tasks": [
-      "Buổi học cuối cùng trên lớp, tổng kết môn học.",
-      "Vào Speaking Hub -> Cuộn lướt qua 62 bộ tranh thi nói, nhìn tranh tự phản xạ câu trả lời.",
-      "Đọc lại file 'CAM_NANG_TRON_BO_JPD123.md'."
+      "Tiết 55–56: Đọc hiểu (P134) + Ôn tập Bài 7.",
+      "Tiết 57: Ôn tập tổng hợp cho Small Test 2 (từ vựng, chữ Hán, ngữ pháp Bài 6 & 7)."
     ]
   },
   {
     "day": 20,
-    "phase": "Chặng 3: Về đích Final Exam & Speaking",
-    "date": "19/12",
-    "title": "Ngày 20: THI THỰC HÀNH NÓI (SPEAKING FE)",
-    "tag": "Final Exam",
+    "session": "Session 20 (Tiết 58–60)",
+    "title": "SMALL TEST 2 (Bài 6–7) & Tổng ôn Final Exam",
     "tasks": [
-      "Tự tin bước vào phòng thi Speaking.",
-      "Chào hỏi rõ ràng: 失礼します (Thất lễ), よろしくお願いします.",
-      "Đọc bài đọc to, rõ, ngắt nghỉ đúng dấu chấm phẩy.",
-      "Trả lời câu hỏi mở rộng thêm 1 câu lý do để đạt điểm 8.5+ - 9.0!"
+      "Tiết 58: Thi Small Test 2 — Trắc nghiệm Bài 6 & 7 (30–35 câu, 35 phút, 20% điểm).",
+      "Tiết 59–60: Ôn tập tổng hợp Final Exam (Bài 4–7): Trắc nghiệm 30 câu/30p + Speaking Reading & Q&A."
+    ]
+  }
+];
+
+const ROADMAP_SPRINT = [
+  {
+    "day": 1,
+    "phase": "Chặng 1: Ôn nền tảng & Small Test 1 (Bài 4 & 5)",
+    "date": "Ngày 1",
+    "title": "Quét nhanh nền tảng JPD113 (Mục chấm 🟢 Bài 1–3) & Học đếm",
+    "tag": "Nền tảng",
+    "tasks": [
+      "Mở Bài 1, 2, 3: Chỉ học các mục chấm 🟢 Xanh lá (trợ từ は/が/を/に/で/へ, động từ gốc).",
+      "Vào tab Học đếm: Nắm vững giờ/phút bẫy (4時 よじ, 7時 しちじ, 9時 くじ) & ngày trong tháng.",
+      "Làm Quiz luyện đếm đạt 80%+."
     ]
   },
   {
-    "day": 21,
-    "phase": "Chặng 3: Về đích Final Exam & Speaking",
-    "date": "20/12",
-    "title": "Ngày 21: THI TRẮC NGHIỆM FINAL EXAM — CÁN ĐÍCH 8+",
+    "day": 2,
+    "phase": "Chặng 1: Ôn nền tảng & Small Test 1 (Bài 4 & 5)",
+    "date": "Ngày 2",
+    "title": "Bài 4 ST1–ST3: Vị trí, Phương tiện, Tính từ & Thời tiết",
+    "tag": "Small Test 1",
+    "tasks": [
+      "Học trọn bộ từ vựng Bài 4 theo từng ST1–ST3.",
+      "Nắm ngữ pháp: Nの[Phương hướng], ～から～までどのくらい, Tính từ い/な, NにNがあります, そして/が.",
+      "Thuộc 9 chữ Hán Bài 4: 東, 京, 名, 前, 国, 男, 女, 区, 市."
+    ]
+  },
+  {
+    "day": 3,
+    "phase": "Chặng 1: Ôn nền tảng & Small Test 1 (Bài 4 & 5)",
+    "date": "Ngày 3",
+    "title": "Bài 5 ST1–ST3: Quá khứ, Mong muốn & Mục đích",
+    "tag": "Small Test 1",
+    "tasks": [
+      "Học từ vựng Bài 5 (mốc thời gian, hoạt động cuối tuần).",
+      "Nắm ngữ pháp: Vました/ませんでした, Quá khứ tính từ い/な, どうして～から, 好き/ほしい/Vたい, へ～に行きます.",
+      "Thuộc 12 chữ Hán Bài 5: 先, 週, 毎, 午, 後, 見, 食, 飲, 買, 物, 行, 休."
+    ]
+  },
+  {
+    "day": 4,
+    "phase": "Chặng 1: Ôn nền tảng & Small Test 1 (Bài 4 & 5)",
+    "date": "Ngày 4",
+    "title": "Chốt Small Test 1 (Bài 4–5) — Mục tiêu 8.5+",
+    "tag": "Small Test 1",
+    "tasks": [
+      "Vào Hub luyện tập -> Làm Đề Small Test 1 (Đề 1–5, 30 câu/35 phút).",
+      "Đọc kỹ giải thích những câu sai ở trợ từ に/で và chia quá khứ tính từ.",
+      "Làm tiếp Đề 6–10 để phủ kín 100% bẫy Bài 4–5."
+    ]
+  },
+  {
+    "day": 5,
+    "phase": "Chặng 2: Bứt phá Small Test 2 (Bài 6 & 7)",
+    "date": "Ngày 5",
+    "title": "Bài 6 ST1–ST3: Rủ rê, Trợ số từ & So sánh",
+    "tag": "Small Test 2",
+    "tasks": [
+      "Học từ vựng Bài 6 & vào tab Học đếm ôn kỹ trợ số từ (～つ, ～枚, ～本, ～冊).",
+      "Nắm ngữ pháp: Vませんか/Vましょう/ちょっと…, [Địa điểm]で～があります, いちばん, どちらが/のほうが, ～より, もう/まだ.",
+      "Thuộc 15 chữ Hán Bài 6: 今, 来, 帰, 会, 社, 聞, 読, 書, 話, 寺, 言, 貝, 田, 力, 門."
+    ]
+  },
+  {
+    "day": 6,
+    "phase": "Chặng 2: Bứt phá Small Test 2 (Bài 6 & 7)",
+    "date": "Ngày 6",
+    "title": "Bài 7 ST1–ST3: Vị trí, Thể て, Vてください & Vています",
+    "tag": "Small Test 2",
+    "tasks": [
+      "Nắm chắc あります vs います và 10 từ chỉ vị trí (上, 下, 前, 後ろ, 中, 外, 隣, 横, 間, 近く).",
+      "Thuộc quy tắc chia thể て 3 nhóm (chú ý 行きます➔行って).",
+      "Nắm Vてください, V方, どの/どれ, Vています, Vましょうか, まだ/もう.",
+      "Thuộc 7 chữ Hán Bài 7: 肉, 料, 理, 野, 半, 大, 小 (đủ 43 Kanji JPD123)."
+    ]
+  },
+  {
+    "day": 7,
+    "phase": "Chặng 2: Bứt phá Small Test 2 (Bài 6 & 7)",
+    "date": "Ngày 7",
+    "title": "Chốt Small Test 2 (Bài 6–7) — Mục tiêu 8.5+",
+    "tag": "Small Test 2",
+    "tasks": [
+      "Vào Hub luyện tập -> Làm Đề Small Test 2 (Đề 1–10, 30 câu/35 phút).",
+      "Rà soát lỗi sai chia thể て, trợ từ に/で và trợ số từ.",
+      "Ôn lại trọn bộ 43 chữ Hán Bài 4–7."
+    ]
+  },
+  {
+    "day": 8,
+    "phase": "Chặng 3: Về đích Speaking FE & Final Exam",
+    "date": "Ngày 8",
+    "title": "Speaking Hub: Đề Demo A-0/B-0 & Reading 45/100 điểm",
+    "tag": "Speaking FE",
+    "tasks": [
+      "Xem kỹ Hướng dẫn thi nói FPT (Reading 45đ + Q&A 45đ + Tác phong 10đ).",
+      "Luyện đọc Đề Demo A-0 và 15 bài Reading trong Speaking Hub (chú ý 20s chuẩn bị, ngắt nghỉ đúng dấu câu).",
+      "Nhại audio người thật để chuẩn phát âm trường âm/âm ngắt."
+    ]
+  },
+  {
+    "day": 9,
+    "phase": "Chặng 3: Về đích Speaking FE & Final Exam",
+    "date": "Ngày 9",
+    "title": "Speaking Hub: 34 Câu hỏi trường FPT & 62 Bộ tranh Q&A",
+    "tag": "Speaking FE",
+    "tasks": [
+      "Trả lời trôi chảy 34 câu hỏi tham khảo Bài 4–7 trong tab Đề Demo & Câu hỏi FPT.",
+      "Luyện phản xạ 62 bộ tranh (chú ý mỗi câu không suy nghĩ quá 10s, tối đa 3 lần hỏi).",
+      "Áp dụng công thức 8.5+: Trả lời chính + そして/ですから + câu mở rộng."
+    ]
+  },
+  {
+    "day": 10,
+    "phase": "Chặng 3: Về đích Speaking FE & Final Exam",
+    "date": "Ngày 10",
+    "title": "Mock Test Final Exam (30 câu / 30 phút) & Cán đích",
     "tag": "Final Exam",
     "tasks": [
-      "Làm bài thi trắc nghiệm Final Exam.",
-      "Cẩn thận phân biệt tính từ đuôi い vs な, trợ từ に vs で.",
-      "Hoàn thành mục tiêu 8+ toàn môn JPD123!"
+      "Làm Mock Test FE (30 câu trộn Từ vựng, Kanji, Ngữ pháp, Đọc hiểu Bài 4–7 trong 30 phút).",
+      "Đạt >= 80% (24/30 câu) liên tiếp 2 lần.",
+      "Tự tin bước vào phòng thi Speaking FE (30%) và Trắc nghiệm FE (15%)!"
     ]
   }
 ];

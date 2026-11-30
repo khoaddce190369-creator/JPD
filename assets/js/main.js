@@ -12,6 +12,7 @@ function renderView(view) {
   window.scrollTo({ top: 0, behavior: "instant" });
   if (view === "home") renderHome();
   else if (view === "roadmap") renderRoadmap();
+  else if (view === "counting") renderCounting();
   else if (view === "speaking") renderSpeaking();
   else if (view === "exam") renderExamHome();
   else if (view === "practice") renderPracticeHub();
@@ -70,15 +71,25 @@ function updateSidebarLessonNav() {
 
 function initNav() {
   const lessonNav = document.getElementById("lessonNav");
-  lessonNav.innerHTML = LESSONS.map(l => {
+  const coreLessons = LESSONS.filter(l => !l.isFoundation);
+  const foundLessons = LESSONS.filter(l => l.isFoundation);
+
+  const renderBtn = (l) => {
     const isDone = isLessonDone(l.id);
     return `
       <button class="nav-btn ${isDone ? 'nav-lesson-done' : ''}" data-view="lesson-${l.id}">
-        <span class="nav-btn-text">Bài ${l.id} — ${l.title}</span>
+        <span class="nav-btn-text">${l.title}</span>
         ${isDone ? '<span class="nav-check-badge">✓</span>' : ''}
       </button>
     `;
-  }).join("");
+  };
+
+  lessonNav.innerHTML = `
+    <div class="section-title">Chính khóa JPD123 (Bài 4–7)</div>
+    ${coreLessons.map(renderBtn).join("")}
+    <div class="section-title">Nền tảng JPD113 (Bài 1–3)</div>
+    ${foundLessons.map(renderBtn).join("")}
+  `;
 
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.addEventListener("click", () => {

@@ -43,9 +43,11 @@ function initVocabSelection(lesson) {
     row.prepend(td);
   });
 
-  // Select-all toggle
+  // Select-all toggle (respects priority filter visibility)
   document.getElementById("selectAllVocab").addEventListener("change", function () {
     table.querySelectorAll(".vocab-check").forEach(cb => {
+      const row = cb.closest("tr");
+      if (row && row.style.display === "none") return;
       cb.checked = this.checked;
     });
     updateSelectionBar();

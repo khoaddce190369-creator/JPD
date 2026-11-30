@@ -2542,3 +2542,337 @@ table tbody tr:has(.vocab-check:checked) td:first-child {
   box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
 }
 
+
+/* ============================================================
+   JPD123 FPT Syllabus, Priority Dots (1-3), Kanji Rich & Counting Tab
+   ============================================================ */
+
+/* Priority Dots (Green -> Yellow -> Red) */
+.priority-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.priority-dot.dot-green {
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+}
+.priority-dot.dot-yellow {
+  background: #eab308;
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.22);
+}
+.priority-dot.dot-red {
+  background: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+
+.priority-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text);
+}
+.priority-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.priority-banner {
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.04), rgba(234, 179, 8, 0.04));
+  border: 1px solid var(--line);
+}
+
+.prio-row-red td,
+.prio-card-red {
+  opacity: 0.78;
+}
+.prio-card-green {
+  border-left: 3px solid #16a34a !important;
+}
+.prio-card-yellow {
+  border-left: 3px solid #eab308 !important;
+}
+.prio-card-red {
+  border-left: 3px solid #dc2626 !important;
+}
+
+/* Badges & Topic Pills */
+.topic-pill {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+.badge-core {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  margin-left: 4px;
+}
+.badge-foundation {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #fef3c7;
+  color: #b45309;
+  margin-left: 4px;
+}
+.badge-warn {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+/* Syllabus Assessment Grid */
+.assessment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.assessment-item {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+.assessment-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.assessment-weight {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.assessment-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0284c7;
+  margin: 4px 0;
+}
+.assessment-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Guide box in Practice Hub */
+.guide-box-dark {
+  margin: 14px 0 18px;
+  padding: 16px 18px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.guide-box-dark strong {
+  color: #f8fafc;
+}
+
+/* Highlighted Test Sessions in Roadmap */
+.plan-day.plan-highlight {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+}
+
+/* Rich Kanji Cards (43 Kanji FPT) */
+.k-grid.k-grid-rich {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.kanji-hv {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #eef2ff;
+  color: #4338ca;
+}
+.kanji-onkun {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0 4px;
+}
+.kanji-compounds {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.kanji-comp-chip {
+  font-size: 12px;
+  color: var(--text);
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: var(--t-fast);
+}
+.kanji-comp-chip:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: var(--accent);
+}
+
+/* Counting Tab (Học đếm) */
+.num-converter-card {
+  margin-bottom: 18px;
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+  border: 1px solid #bae6fd;
+}
+.num-converter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.num-conv-input {
+  width: 170px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-hover);
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  background: #fff;
+}
+.num-conv-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-input);
+}
+.num-conv-output {
+  flex: 1;
+  min-width: 200px;
+  padding: 6px 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.num-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.counting-group {
+  margin-top: 18px;
+}
+.counting-group:first-of-type {
+  margin-top: 8px;
+}
+.counting-group-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--header-from);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.counting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+}
+.counting-card {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  transition: var(--t-fast);
+}
+.counting-card:hover {
+  border-color: #93c5fd;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.counting-card.is-trap {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+.counting-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.counting-num {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.counting-card.is-trap .counting-num {
+  background: #fef3c7;
+  color: #b45309;
+}
+.counting-jp {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+.counting-reading {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.counting-note {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: #b45309;
+  font-weight: 500;
+}
+.trap-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #b45309;
+  font-weight: 600;
+}
+.trap-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  display: inline-block;
+}

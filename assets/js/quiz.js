@@ -185,40 +185,41 @@ function makeSmallTest(lessonId) {
   ];
 }
 
-/* ---- Generators: Final Exam (25 câu thi thử toàn diện) ---- */
+/* ---- Generators: Final Exam (30 câu Bài 4–7: Từ vựng, Kanji, Ngữ pháp, Đọc hiểu) ---- */
 function makeExamSet() {
   const vocabQ = [], grammarQ = [], kanjiQ = [];
+  const coreIds = [4, 5, 6, 7];
 
-  LESSONS.forEach(lesson => {
-    const lid = lesson.id;
-    // Vocab context
+  coreIds.forEach(lid => {
     const vList = (typeof VOCAB_CONTEXT_BANK !== "undefined" && VOCAB_CONTEXT_BANK[lid])
       ? VOCAB_CONTEXT_BANK[lid]
       : [];
-    if (vList.length) vocabQ.push(...sample(vList, 2));
+    if (vList.length) vocabQ.push(...sample(vList, 3));
 
-    // Grammar
     const gList = (typeof GRAMMAR_EXTENDED_BANK !== "undefined" && GRAMMAR_EXTENDED_BANK[lid])
       ? GRAMMAR_EXTENDED_BANK[lid]
       : ((typeof GRAMMAR_BANK !== "undefined" && GRAMMAR_BANK[lid]) ? GRAMMAR_BANK[lid] : []);
     if (gList.length) {
-      sample(gList, 2).forEach(([q, choices, answer, explain]) => {
+      sample(gList, 3).forEach(([q, choices, answer, explain]) => {
         grammarQ.push({ q, choices, answer, explain });
       });
     }
 
-    // Kanji
     const kList = (typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[lid])
       ? KANJI_EXAM_BANK[lid]
       : [];
-    if (kList.length) kanjiQ.push(...sample(kList, 1));
+    if (kList.length) kanjiQ.push(...sample(kList, 2));
   });
 
-  return shuffle([
-    ...sample(vocabQ, 10),
-    ...sample(grammarQ, 8),
-    ...sample(kanjiQ, 7)
-  ]);
+  const readingPool = (typeof READING_EXAM_BANK !== "undefined") ? READING_EXAM_BANK : [];
+  const readingQ = sample(readingPool, Math.min(3, readingPool.length)).map(q => ({ ...q, group: "Đọc hiểu" }));
+
+  return [
+    ...sample(vocabQ, 10).map(q => ({ ...q, group: "Từ vựng" })),
+    ...sample(kanjiQ, 7).map(q => ({ ...q, group: "Chữ Hán" })),
+    ...sample(grammarQ, 10).map(q => ({ ...q, group: "Ngữ pháp" })),
+    ...readingQ
+  ];
 }
 
 /* ---- MCQ Builder ---- */
@@ -380,13 +381,63 @@ function practiceCloneQuestions(list) {
   return list.map(q => ({ ...q, choices: [...q.choices] }));
 }
 
-function makeMidtermSet(setNo) {
-  const vocabStart = ((setNo - 1) * 4) % MIDTERM_POOLS.vocab.length;
-  const kanjiStart = ((setNo - 1) * 4) % MIDTERM_POOLS.kanji.length;
-  const grammarStart = ((setNo - 1) * 7) % MIDTERM_POOLS.grammar.length;
-  return [
-    ...practiceCloneQuestions(practiceRotateTake(MIDTERM_POOLS.vocab, vocabStart, 4)).map(q => ({ ...q, group: "Từ vựng" })),
-    ...practiceCloneQuestions(practiceRotateTake(MIDTERM_POOLS.kanji, kanjiStart, 4)).map(q => ({ ...q, group: "Kanji" })),
-    ...practiceCloneQuestions(practiceRotateTake(MIDTERM_POOLS.grammar, grammarStart, 7)).map(q => ({ ...q, group: "Ngữ pháp" }))
+/* Small Test 1 (Bài 4 & 5): 30 câu (10 Từ vựng + 8 Chữ Hán + 12 Ngữ pháp) */
+function makeSmallTest1Set(setNo = 1) {
+  const vPool = [
+    ...(typeof MIDTERM_POOLS !== "undefined" ? MIDTERM_POOLS.vocab : []),
+    ...((typeof VOCAB_CONTEXT_BANK !== "undefined" && VOCAB_CONTEXT_BANK[4]) || []),
+    ...((typeof VOCAB_CONTEXT_BANK !== "undefined" && VOCAB_CONTEXT_BANK[5]) || [])
   ];
+  const kPool = [
+    ...((typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[4]) || []),
+    ...((typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[5]) || [])
+  ];
+  const gPoolRaw = [
+    ...((typeof GRAMMAR_EXTENDED_BANK !== "undefined" && GRAMMAR_EXTENDED_BANK[4]) || []),
+    ...((typeof GRAMMAR_EXTENDED_BANK !== "undefined" && GRAMMAR_EXTENDED_BANK[5]) || [])
+  ].map(([q, choices, answer, explain]) => ({ q, choices, answer, explain }));
+  const gPool = [
+    ...(typeof MIDTERM_POOLS !== "undefined" ? MIDTERM_POOLS.grammar : []),
+    ...gPoolRaw
+  ];
+
+  const vStart = ((setNo - 1) * 10) % Math.max(1, vPool.length);
+  const kStart = ((setNo - 1) * 8) % Math.max(1, kPool.length);
+  const gStart = ((setNo - 1) * 12) % Math.max(1, gPool.length);
+
+  return [
+    ...practiceCloneQuestions(practiceRotateTake(vPool, vStart, 10)).map(q => ({ ...q, group: "Từ vựng" })),
+    ...practiceCloneQuestions(practiceRotateTake(kPool, kStart, 8)).map(q => ({ ...q, group: "Chữ Hán" })),
+    ...practiceCloneQuestions(practiceRotateTake(gPool, gStart, 12)).map(q => ({ ...q, group: "Ngữ pháp" }))
+  ];
+}
+
+/* Small Test 2 (Bài 6 & 7): 30 câu (10 Từ vựng + 8 Chữ Hán + 12 Ngữ pháp) */
+function makeSmallTest2Set(setNo = 1) {
+  const vPool = [
+    ...((typeof VOCAB_CONTEXT_BANK !== "undefined" && VOCAB_CONTEXT_BANK[6]) || []),
+    ...((typeof VOCAB_CONTEXT_BANK !== "undefined" && VOCAB_CONTEXT_BANK[7]) || [])
+  ];
+  const kPool = [
+    ...((typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[6]) || []),
+    ...((typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[7]) || [])
+  ];
+  const gPool = [
+    ...((typeof GRAMMAR_EXTENDED_BANK !== "undefined" && GRAMMAR_EXTENDED_BANK[6]) || []),
+    ...((typeof GRAMMAR_EXTENDED_BANK !== "undefined" && GRAMMAR_EXTENDED_BANK[7]) || [])
+  ].map(([q, choices, answer, explain]) => ({ q, choices, answer, explain }));
+
+  const vStart = ((setNo - 1) * 10) % Math.max(1, vPool.length);
+  const kStart = ((setNo - 1) * 8) % Math.max(1, kPool.length);
+  const gStart = ((setNo - 1) * 12) % Math.max(1, gPool.length);
+
+  return [
+    ...practiceCloneQuestions(practiceRotateTake(vPool, vStart, 10)).map(q => ({ ...q, group: "Từ vựng" })),
+    ...practiceCloneQuestions(practiceRotateTake(kPool, kStart, 8)).map(q => ({ ...q, group: "Chữ Hán" })),
+    ...practiceCloneQuestions(practiceRotateTake(gPool, gStart, 12)).map(q => ({ ...q, group: "Ngữ pháp" }))
+  ];
+}
+
+function makeMidtermSet(setNo) {
+  return makeSmallTest1Set(setNo);
 }
