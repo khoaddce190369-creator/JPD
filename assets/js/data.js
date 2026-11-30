@@ -341,12 +341,6 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "高校",
-        "vi": "trung học phổ thông",
-        "reading": "こうこう",
-        "priority": "green"
-      },
-      {
         "jp": "大学",
         "vi": "đại học",
         "reading": "だいがく",
@@ -368,12 +362,6 @@ const LESSONS = [
         "jp": "先生",
         "vi": "giáo viên",
         "reading": "せんせい",
-        "priority": "green"
-      },
-      {
-        "jp": "会社員",
-        "vi": "nhân viên công ty",
-        "reading": "かいしゃいん",
         "priority": "green"
       },
       {
@@ -527,45 +515,69 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "お国",
-        "vi": "Đất nước (lịch sự)",
-        "reading": "おくに",
-        "priority": "green"
-      },
-      {
         "jp": "アメリカ",
         "vi": "Mỹ",
         "reading": "アメリカ",
-        "priority": "yellow"
+        "priority": "green"
       },
       {
         "jp": "イタリア",
         "vi": "Ý",
         "reading": "イタリア",
+        "priority": "green"
+      },
+      {
+        "jp": "韓国",
+        "vi": "Hàn Quốc",
+        "reading": "かんこく",
+        "priority": "green"
+      },
+      {
+        "jp": "タイ",
+        "vi": "Thái Lan",
+        "reading": "タイ",
+        "priority": "green"
+      },
+      {
+        "jp": "中国",
+        "vi": "Trung Quốc",
+        "reading": "ちゅうごく",
+        "priority": "green"
+      },
+      {
+        "jp": "どちら",
+        "vi": "nào / ở đâu",
+        "reading": "どちら",
+        "priority": "green"
+      },
+      {
+        "jp": "水泳",
+        "vi": "bơi",
+        "reading": "すいえい",
+        "priority": "green"
+      },
+      {
+        "jp": "高校",
+        "vi": "trung học phổ thông",
+        "reading": "こうこう",
+        "priority": "yellow"
+      },
+      {
+        "jp": "会社員",
+        "vi": "nhân viên công ty",
+        "reading": "かいしゃいん",
+        "priority": "yellow"
+      },
+      {
+        "jp": "お国",
+        "vi": "Đất nước (lịch sự)",
+        "reading": "おくに",
         "priority": "yellow"
       },
       {
         "jp": "オーストラリア",
         "vi": "Úc",
         "reading": "オーストラリア",
-        "priority": "yellow"
-      },
-      {
-        "jp": "韓国",
-        "vi": "Hàn Quốc",
-        "reading": "かんこく",
-        "priority": "yellow"
-      },
-      {
-        "jp": "タイ",
-        "vi": "Thái Lan",
-        "reading": "タイ",
-        "priority": "yellow"
-      },
-      {
-        "jp": "中国",
-        "vi": "Trung Quốc",
-        "reading": "ちゅうごく",
         "priority": "yellow"
       },
       {
@@ -578,12 +590,6 @@ const LESSONS = [
         "jp": "日本語学校",
         "vi": "trường tiếng Nhật",
         "reading": "にほんごがっこう",
-        "priority": "yellow"
-      },
-      {
-        "jp": "どちら",
-        "vi": "nào / ở đâu",
-        "reading": "どちら",
         "priority": "yellow"
       },
       {
@@ -602,12 +608,6 @@ const LESSONS = [
         "jp": "ブラジル",
         "vi": "Brazil",
         "reading": "ブラジル",
-        "priority": "yellow"
-      },
-      {
-        "jp": "水泳",
-        "vi": "bơi",
-        "reading": "すいえい",
         "priority": "yellow"
       },
       {
@@ -699,14 +699,14 @@ const LESSONS = [
         "use": "Hỏi quốc gia, sinh nhật, sở thích",
         "example": "お国はどちらですか。誕生日はいつですか。趣味は何ですか。",
         "vocabLink": "Gắn với 国, 誕生日, 趣味.",
-        "priority": "yellow"
+        "priority": "green"
       },
       {
         "pattern": "N1 と N2",
         "use": "Liệt kê 2 danh từ",
         "example": "趣味は音楽と旅行です。",
         "vocabLink": "Gắn với sở thích.",
-        "priority": "yellow"
+        "priority": "green"
       }
     ],
     "kanji": [
@@ -928,12 +928,6 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "どうもありがとうございます",
-        "vi": "xin cảm ơn",
-        "reading": "どうもありがとうございます",
-        "priority": "green"
-      },
-      {
         "jp": "これ",
         "vi": "cái này",
         "reading": "これ",
@@ -1132,16 +1126,88 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "どこの",
-        "vi": "Của nước nào, ở đâu",
-        "reading": "どこの",
-        "priority": "green"
-      },
-      {
         "jp": "お金",
         "vi": "Tiền",
         "reading": "おかね",
         "priority": "green"
+      },
+      {
+        "jp": "地下",
+        "vi": "dưới lòng đất",
+        "reading": "ちか",
+        "priority": "green"
+      },
+      {
+        "jp": "消しゴム",
+        "vi": "tẩy",
+        "reading": "けしゴム",
+        "priority": "green"
+      },
+      {
+        "jp": "ペン",
+        "vi": "bút",
+        "reading": "ペン",
+        "priority": "green"
+      },
+      {
+        "jp": "ケーキ",
+        "vi": "bánh ngọt",
+        "reading": "ケーキ",
+        "priority": "green"
+      },
+      {
+        "jp": "イチゴ",
+        "vi": "dâu tây",
+        "reading": "イチゴ",
+        "priority": "green"
+      },
+      {
+        "jp": "リンゴ",
+        "vi": "táo",
+        "reading": "リンゴ",
+        "priority": "green"
+      },
+      {
+        "jp": "料理",
+        "vi": "món ăn",
+        "reading": "りょうり",
+        "priority": "green"
+      },
+      {
+        "jp": "カレー",
+        "vi": "cà ri",
+        "reading": "カレー",
+        "priority": "green"
+      },
+      {
+        "jp": "スープ",
+        "vi": "súp",
+        "reading": "スープ",
+        "priority": "green"
+      },
+      {
+        "jp": "インド",
+        "vi": "Ấn Độ",
+        "reading": "インド",
+        "priority": "green"
+      },
+      {
+        "jp": "フランス",
+        "vi": "Pháp",
+        "reading": "フランス",
+        "priority": "green"
+      },
+      {
+        "jp": "どうもありがとうございます",
+        "vi": "xin cảm ơn",
+        "reading": "どうもありがとうございます",
+        "priority": "yellow"
+      },
+      {
+        "jp": "どこの",
+        "vi": "Của nước nào, ở đâu",
+        "reading": "どこの",
+        "priority": "yellow"
       },
       {
         "jp": "エスカレーター",
@@ -1174,30 +1240,6 @@ const LESSONS = [
         "priority": "yellow"
       },
       {
-        "jp": "地下",
-        "vi": "dưới lòng đất",
-        "reading": "ちか",
-        "priority": "yellow"
-      },
-      {
-        "jp": "消しゴム",
-        "vi": "tẩy",
-        "reading": "けしゴム",
-        "priority": "yellow"
-      },
-      {
-        "jp": "ペン",
-        "vi": "bút",
-        "reading": "ペン",
-        "priority": "yellow"
-      },
-      {
-        "jp": "ケーキ",
-        "vi": "bánh ngọt",
-        "reading": "ケーキ",
-        "priority": "yellow"
-      },
-      {
         "jp": "店員",
         "vi": "người bán hàng",
         "reading": "てんいん",
@@ -1210,57 +1252,15 @@ const LESSONS = [
         "priority": "yellow"
       },
       {
-        "jp": "イチゴ",
-        "vi": "dâu tây",
-        "reading": "イチゴ",
-        "priority": "yellow"
-      },
-      {
-        "jp": "リンゴ",
-        "vi": "táo",
-        "reading": "リンゴ",
-        "priority": "yellow"
-      },
-      {
-        "jp": "料理",
-        "vi": "món ăn",
-        "reading": "りょうり",
-        "priority": "yellow"
-      },
-      {
-        "jp": "カレー",
-        "vi": "cà ri",
-        "reading": "カレー",
-        "priority": "yellow"
-      },
-      {
-        "jp": "スープ",
-        "vi": "súp",
-        "reading": "スープ",
-        "priority": "yellow"
-      },
-      {
         "jp": "ワイン",
         "vi": "rượu vang",
         "reading": "ワイン",
         "priority": "yellow"
       },
       {
-        "jp": "インド",
-        "vi": "Ấn Độ",
-        "reading": "インド",
-        "priority": "yellow"
-      },
-      {
         "jp": "ドイツ",
         "vi": "Đức",
         "reading": "ドイツ",
-        "priority": "yellow"
-      },
-      {
-        "jp": "フランス",
-        "vi": "Pháp",
-        "reading": "フランス",
         "priority": "yellow"
       },
       {
@@ -1291,6 +1291,18 @@ const LESSONS = [
         "jp": "少々お待ちください",
         "vi": "xin đợi một chút",
         "reading": "しょうしょうおまちください",
+        "priority": "yellow"
+      },
+      {
+        "jp": "とんかつ",
+        "vi": "thịt heo chiên xù",
+        "reading": "とんかつ",
+        "priority": "yellow"
+      },
+      {
+        "jp": "ショッピングビル",
+        "vi": "Tòa nhà mua sắm",
+        "reading": "ショッピングビル",
         "priority": "yellow"
       },
       {
@@ -1348,12 +1360,6 @@ const LESSONS = [
         "priority": "red"
       },
       {
-        "jp": "とんかつ",
-        "vi": "thịt heo chiên xù",
-        "reading": "とんかつ",
-        "priority": "red"
-      },
-      {
         "jp": "ハンバーグ",
         "vi": "thịt băm rán",
         "reading": "ハンバーグ",
@@ -1363,12 +1369,6 @@ const LESSONS = [
         "jp": "ライス",
         "vi": "cơm / rice",
         "reading": "ライス",
-        "priority": "red"
-      },
-      {
-        "jp": "ショッピングビル",
-        "vi": "Tòa nhà mua sắm",
-        "reading": "ショッピングビル",
         "priority": "red"
       },
       {
@@ -1615,12 +1615,6 @@ const LESSONS = [
         "jp": "郵便局",
         "vi": "bưu điện",
         "reading": "ゆうびんきょく",
-        "priority": "green"
-      },
-      {
-        "jp": "授業",
-        "vi": "giờ học",
-        "reading": "じゅぎょう",
         "priority": "green"
       },
       {
@@ -1906,6 +1900,18 @@ const LESSONS = [
         "priority": "green"
       },
       {
+        "jp": "１年",
+        "vi": "năm thứ nhất",
+        "reading": "いちねん",
+        "priority": "green"
+      },
+      {
+        "jp": "授業",
+        "vi": "giờ học",
+        "reading": "じゅぎょう",
+        "priority": "yellow"
+      },
+      {
         "jp": "体育館",
         "vi": "nhà thi đấu",
         "reading": "たいいくかん",
@@ -1942,16 +1948,10 @@ const LESSONS = [
         "priority": "yellow"
       },
       {
-        "jp": "１年",
-        "vi": "năm thứ nhất",
-        "reading": "いちねん",
-        "priority": "yellow"
-      },
-      {
         "jp": "バーベキュー",
         "vi": "tiệc thịt nướng",
         "reading": "バーベキュー",
-        "priority": "red"
+        "priority": "yellow"
       },
       {
         "jp": "ホームステイ",
@@ -2014,7 +2014,7 @@ const LESSONS = [
         "use": "Liệt kê mở",
         "example": "朝、パンやサラダなどを食べます。",
         "vocabLink": "Câu tự nhiên hơn.",
-        "priority": "yellow"
+        "priority": "green"
       }
     ],
     "kanji": [
@@ -2076,31 +2076,31 @@ const LESSONS = [
         "word": "月曜日",
         "reading": "げつようび",
         "meaning": "thứ hai",
-        "priority": "yellow"
+        "priority": "green"
       },
       {
         "word": "火曜日",
         "reading": "かようび",
         "meaning": "thứ ba",
-        "priority": "yellow"
+        "priority": "green"
       },
       {
         "word": "水曜日",
         "reading": "すいようび",
         "meaning": "thứ tư",
-        "priority": "yellow"
+        "priority": "green"
       },
       {
         "word": "木曜日",
         "reading": "もくようび",
         "meaning": "thứ năm",
-        "priority": "yellow"
+        "priority": "green"
       },
       {
         "word": "金曜日",
         "reading": "きんようび",
         "meaning": "thứ sáu",
-        "priority": "yellow"
+        "priority": "green"
       }
     ],
     "reading": "わたしは毎日六時に起きます。午前七時に朝ご飯を食べます。八時から授業があります。午後、図書館で日本語を勉強します。日曜日は公園へ行きます。友だちとスポーツをします。",
