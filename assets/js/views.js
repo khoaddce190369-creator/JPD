@@ -631,7 +631,7 @@ function renderLesson(id, preserveScroll = false) {
         <div class="quiz-control-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:20px; margin-bottom:10px; padding:10px 14px; background:rgba(56,189,248,0.05); border:1px solid rgba(56,189,248,0.2); border-radius:10px;">
           <div style="font-weight:600; font-size:0.92rem; color:var(--text-primary); display:flex; align-items:center; gap:6px;">
             <span>Luyện tập Từ vựng</span>
-            <span class="badge badge-info" style="font-size:0.75rem;">Đa dạng câu hỏi</span>
+            <span class="badge badge-info" style="font-size:0.75rem;">${isFound ? "Chỉ mục 🟢 Xanh lá" : "Bám sát file bài tập thầy"}</span>
           </div>
           <div class="btn-row" style="gap:6px;">
             <button class="btn btn-xs btn-primary quiz-vmode-btn" data-mode="all">Toàn diện (20 câu)</button>
@@ -669,7 +669,7 @@ function renderLesson(id, preserveScroll = false) {
         <div class="quiz-control-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:20px; margin-bottom:10px; padding:10px 14px; background:rgba(168,85,247,0.05); border:1px solid rgba(168,85,247,0.2); border-radius:10px;">
           <div style="font-weight:600; font-size:0.92rem; color:var(--text-primary); display:flex; align-items:center; gap:6px;">
             <span>Luyện tập Ngữ pháp</span>
-            <span class="badge badge-info" style="font-size:0.75rem;">${gTotal} câu ngân hàng</span>
+            <span class="badge badge-info" style="font-size:0.75rem;">${gTotal} câu ${isFound ? "• Chỉ mục 🟢" : "• Đề trường & bài tập thầy"}</span>
           </div>
           <div class="btn-row" style="gap:6px;">
             <button class="btn btn-xs btn-primary quiz-gmode-btn" data-limit="all">Toàn bộ (${gTotal} câu)</button>
@@ -761,7 +761,7 @@ function renderLesson(id, preserveScroll = false) {
         <div class="quiz-control-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:20px; margin-bottom:10px; padding:10px 14px; background:rgba(34,197,94,0.05); border:1px solid rgba(34,197,94,0.2); border-radius:10px;">
           <div style="font-weight:600; font-size:0.92rem; color:var(--text-primary); display:flex; align-items:center; gap:6px;">
             <span>Luyện tập Hán tự Kanji</span>
-            <span class="badge badge-info" style="font-size:0.75rem;">${kTotal} câu dạng đề thi</span>
+            <span class="badge badge-info" style="font-size:0.75rem;">${kTotal} câu ${isFound ? "• Chỉ mục 🟢" : "• Chuẩn Kanji FPT"}</span>
           </div>
           <div class="btn-row" style="gap:6px;">
             <button class="btn btn-xs btn-primary quiz-kmode-btn" data-limit="all">Đề thi đầy đủ (${kTotal} câu)</button>
@@ -799,22 +799,44 @@ function renderLesson(id, preserveScroll = false) {
 
         ${(() => {
           const cur = getLessonCuratedSpeaking(lesson);
-          const totalCur = cur.readings.length + cur.talkings.length + cur.pictures.length;
+          const fptQs = (typeof FPT_SPEAKING_GUIDE !== "undefined" && FPT_SPEAKING_GUIDE.referenceQuestions && FPT_SPEAKING_GUIDE.referenceQuestions[id]) || [];
+          const totalCur = fptQs.length + cur.readings.length + cur.talkings.length + cur.pictures.length;
           if (!totalCur) return "";
           return `
             <div class="lesson-speaking-curated" style="margin-top:20px; padding-top:16px; border-top:1px solid var(--line);">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
                 <div>
-                  <strong style="font-size:15px; color:var(--header-from);">Kho đề Speaking đúng năng lực Bài ${id}</strong>
-                  <div class="text-muted" style="font-size:12.5px;">Đã lọc bỏ bài có từ vựng/ngữ pháp vượt cấp — giúp bạn luyện Speaking song song ngay khi học xong Bài ${id}</div>
+                  <strong style="font-size:15px; color:var(--header-from);">Kho đề Speaking đúng năng lực Bài ${id} (File HD thi nói thầy + Kho đề)</strong>
+                  <div class="text-muted" style="font-size:12.5px;">Bám sát file HD thi nói FPT &amp; đã lọc bỏ bài vượt cấp — luyện Speaking song song ngay khi học Bài ${id}</div>
                 </div>
               </div>
               <div class="spk-tabs" style="margin-bottom:14px;">
-                <button type="button" class="spk-tab-btn lesson-spk-tab active" data-ltab="reading">Bài đọc Reading (${cur.readings.length})</button>
+                <button type="button" class="spk-tab-btn lesson-spk-tab active" data-ltab="fpt">Câu hỏi thi nói FPT (${fptQs.length})</button>
+                <button type="button" class="spk-tab-btn lesson-spk-tab" data-ltab="reading">Bài đọc Reading (${cur.readings.length})</button>
                 <button type="button" class="spk-tab-btn lesson-spk-tab" data-ltab="talking">Câu hỏi phản xạ (${cur.talkings.length})</button>
                 <button type="button" class="spk-tab-btn lesson-spk-tab" data-ltab="pictures">Tranh thi nói (${cur.pictures.length})</button>
               </div>
-              <div id="lessonSpkPanel-reading" class="lesson-spk-panel">
+              <div id="lessonSpkPanel-fpt" class="lesson-spk-panel">
+                ${fptQs.map((rq, idx) => `
+                  <div class="spk-qa-box">
+                    <div class="spk-qa-q">
+                      <span class="spk-badge" style="background:#dbeafe; color:#1d4ed8;">HD Bài ${id}.${idx + 1}</span>
+                      <span class="jp">${rq.q}</span>
+                      <button type="button" class="btn btn-sm btn-secondary play-tts-btn" style="padding:2px 8px; font-size:11px; margin-left:auto;" data-text="${rq.q.replace(/"/g, "&quot;")}">Nghe</button>
+                    </div>
+                    <details class="spk-details">
+                      <summary>Xem đáp án gợi ý 8.5+</summary>
+                      <div class="spk-details-content">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                          <strong class="jp" style="font-size:15px; color:#15803d;">${rq.sample}</strong>
+                          <button type="button" class="btn btn-sm btn-secondary play-tts-btn" style="padding:2px 8px; font-size:11px;" data-text="${rq.sample.replace(/"/g, "&quot;")}">Nghe mẫu</button>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                `).join("")}
+              </div>
+              <div id="lessonSpkPanel-reading" class="lesson-spk-panel" style="display:none;">
                 ${cur.readings.map(r => renderSpeakingReadingCardHtml(r, `l${id}`)).join("")}
               </div>
               <div id="lessonSpkPanel-talking" class="lesson-spk-panel" style="display:none;">
