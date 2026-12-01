@@ -13,7 +13,7 @@ const VOCAB_CONTEXT_BANK = {
         "学生",
         "先生",
         "名前",
-        "しごと"
+        "仕事"
       ],
       "answer": 0,
       "explain": "学生 (がくせい): Sinh viên, học sinh."
@@ -33,7 +33,7 @@ const VOCAB_CONTEXT_BANK = {
       "q": "A: お（　　）は どちらですか。　B: ベトナムです。",
       "choices": [
         "名前",
-        "しごと",
+        "仕事",
         "国",
         "しゅみ"
       ],
@@ -88,7 +88,7 @@ const VOCAB_CONTEXT_BANK = {
       "q": "わたしの（　　）は サッカーです。",
       "choices": [
         "名前",
-        "しごと",
+        "仕事",
         "しゅみ",
         "大学"
       ],
@@ -99,19 +99,19 @@ const VOCAB_CONTEXT_BANK = {
       "q": "わたしの しゅみは（　　）です。J-POPを 聞きます。",
       "choices": [
         "料理",
-        "おんがく",
+        "音楽",
         "旅行",
-        "すいえい"
+        "水泳"
       ],
       "answer": 1,
-      "explain": "おんがく (おんがく): Âm nhạc."
+      "explain": "音楽 (おんがく): Âm nhạc."
     },
     {
       "q": "ナムさんの しゅみは（　　）です。日本の 本を 読みます。",
       "choices": [
         "読書",
         "テニス",
-        "えいが",
+        "映画",
         "スポーツ"
       ],
       "answer": 0,
@@ -121,12 +121,12 @@ const VOCAB_CONTEXT_BANK = {
       "q": "A: お（　　）は 何ですか。　B: 先生です。",
       "choices": [
         "名前",
-        "しごと",
+        "仕事",
         "しゅみ",
         "国"
       ],
       "answer": 1,
-      "explain": "しごと (しごと): Công việc."
+      "explain": "仕事 (しごと): Công việc."
     },
     {
       "q": "スミスさんは アメリカ（　　）です。",
@@ -151,18 +151,18 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "〜月 (がつ): Tháng ~."
     },
     {
-      "q": "わたしの しゅみは（　　）です。かんこくへ 行きたいです。",
+      "q": "わたしの しゅみは（　　）です。韓国へ 行きたいです。",
       "choices": [
         "旅行",
         "料理",
         "読書",
-        "すいえい"
+        "水泳"
       ],
       "answer": 0,
       "explain": "旅行 (りょこう): Du lịch."
     },
     {
-      "q": "A: しゅみは（　　）ですか。　B: えいがです。",
+      "q": "A: しゅみは（　　）ですか。　B: 映画です。",
       "choices": [
         "いつ",
         "どちら",
@@ -177,7 +177,7 @@ const VOCAB_CONTEXT_BANK = {
       "choices": [
         "サッカー",
         "テニス",
-        "すいえい",
+        "水泳",
         "読書"
       ],
       "answer": 0,
@@ -189,7 +189,7 @@ const VOCAB_CONTEXT_BANK = {
         "サッカー",
         "テニス",
         "料理",
-        "えいが"
+        "映画"
       ],
       "answer": 1,
       "explain": "テニス: Quần vợt."
@@ -200,7 +200,7 @@ const VOCAB_CONTEXT_BANK = {
         "先生",
         "大学生",
         "日本人",
-        "かんこく人"
+        "韓国人"
       ],
       "answer": 1,
       "explain": "大学生 (だいがくせい): Sinh viên đại học."
@@ -485,7 +485,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "はたらきます (はたらきます): Làm việc (🟢)."
     },
     {
-      "q": "夜 としょかんで 日本語を（　　）。",
+      "q": "夜 図書館で 日本語を（　　）。",
       "choices": [
         "勉強します",
         "ねます",
@@ -518,7 +518,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "バス: Xe buýt (🟢)."
     },
     {
-      "q": "としょかんで 日本の 本を（　　）。",
+      "q": "図書館で 日本の 本を（　　）。",
       "choices": [
         "読みます",
         "飲みます",
@@ -529,7 +529,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "読みます (よみます): Đọc (🟢)."
     },
     {
-      "q": "（　　）を 食べます。それから しごとを します。",
+      "q": "（　　）を 食べます。それから 仕事を します。",
       "choices": [
         "ひるごはん",
         "ぎんこう",
@@ -567,7 +567,7 @@ const VOCAB_CONTEXT_BANK = {
         "ぎんこう",
         "びょういん",
         "ゆうびんきょく",
-        "としょかん"
+        "図書館"
       ],
       "answer": 0,
       "explain": "ぎんこう (ぎんこう): Ngân hàng (🟢)."
@@ -661,7 +661,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "バーベキュー: Tiệc nướng BBQ (🟢)."
     },
     {
-      "q": "毎日 部屋で おんがくを（　　）。",
+      "q": "毎日 部屋で 音楽を（　　）。",
       "choices": [
         "聞きます",
         "買います",
@@ -3467,7 +3467,7 @@ const GRAMMAR_EXTENDED_BANK = {
       "Mốc thời gian xác định có số đi với trợ từ に."
     ],
     [
-      "あした、友だちと としょかん（　　）行きます。",
+      "あした、友だちと 図書館（　　）行きます。",
       [
         "へ",
         "で",
@@ -3522,7 +3522,7 @@ const GRAMMAR_EXTENDED_BANK = {
       "Đi bộ là 歩いて (あるいて), KHÔNG dùng trợ từ で."
     ],
     [
-      "友だち（　　）一緒に えいがを 見ます。",
+      "友だち（　　）一緒に 映画を 見ます。",
       [
         "と",
         "に",
@@ -3555,7 +3555,7 @@ const GRAMMAR_EXTENDED_BANK = {
       "Chỉ bữa ăn dùng trợ từ に: あさごはんに (hoặc を cho tân ngữ)."
     ],
     [
-      "としょかん（　　）本を 読みます。",
+      "図書館（　　）本を 読みます。",
       [
         "で",
         "に",
