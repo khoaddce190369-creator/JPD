@@ -407,7 +407,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "誕生日",
+        "jp": "たんじょうび",
         "vi": "sinh nhật",
         "reading": "たんじょうび",
         "priority": "green"
@@ -437,7 +437,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "趣味",
+        "jp": "しゅみ",
         "vi": "sở thích",
         "reading": "しゅみ",
         "priority": "green"
@@ -569,13 +569,13 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "高校",
+        "jp": "こうこう",
         "vi": "trung học phổ thông",
         "reading": "こうこう",
         "priority": "yellow"
       },
       {
-        "jp": "会社員",
+        "jp": "かいしゃいん",
         "vi": "nhân viên công ty",
         "reading": "かいしゃいん",
         "priority": "yellow"
@@ -611,15 +611,9 @@ const LESSONS = [
         "priority": "yellow"
       },
       {
-        "jp": "同じですね",
+        "jp": "おなじですね",
         "vi": "giống nhau nhỉ",
         "reading": "おなじですね",
-        "priority": "yellow"
-      },
-      {
-        "jp": "初めまして",
-        "vi": "Rất vui được làm quen",
-        "reading": "はじめまして",
         "priority": "yellow"
       },
       {
@@ -629,13 +623,13 @@ const LESSONS = [
         "priority": "yellow"
       },
       {
-        "jp": "教師",
+        "jp": "きょうし",
         "vi": "giáo viên",
         "reading": "きょうし",
         "priority": "red"
       },
       {
-        "jp": "社員",
+        "jp": "しゃいん",
         "vi": "nhân viên công ty",
         "reading": "しゃいん",
         "priority": "red"
@@ -659,7 +653,7 @@ const LESSONS = [
         "priority": "red"
       },
       {
-        "jp": "年齢",
+        "jp": "ねんれい",
         "vi": "Tuổi",
         "reading": "ねんれい",
         "priority": "red"
@@ -868,7 +862,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "携帯電話",
+        "jp": "けいたいでんわ",
         "vi": "điện thoại cầm tay",
         "reading": "けいたいでんわ",
         "priority": "green"
@@ -1048,7 +1042,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "紅茶",
+        "jp": "こうちゃ",
         "vi": "trà đen",
         "reading": "こうちゃ",
         "priority": "green"
@@ -1066,7 +1060,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "財布",
+        "jp": "さいふ",
         "vi": "ví",
         "reading": "さいふ",
         "priority": "green"
@@ -1102,7 +1096,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "値段",
+        "jp": "ねだん",
         "vi": "Giá cả",
         "reading": "ねだん",
         "priority": "green"
@@ -1264,7 +1258,7 @@ const LESSONS = [
         "priority": "yellow"
       },
       {
-        "jp": "店員",
+        "jp": "てんいん",
         "vi": "người bán hàng",
         "reading": "てんいん",
         "priority": "yellow"
@@ -1282,7 +1276,7 @@ const LESSONS = [
         "priority": "yellow"
       },
       {
-        "jp": "注文をお願いします",
+        "jp": "ちゅうもんをおねがいします",
         "vi": "cho tôi gọi món",
         "reading": "ちゅうもんをおねがいします",
         "priority": "yellow"
@@ -1306,7 +1300,7 @@ const LESSONS = [
         "priority": "yellow"
       },
       {
-        "jp": "少々お待ちください",
+        "jp": "しょうしょうおまちください",
         "vi": "xin đợi một chút",
         "reading": "しょうしょうおまちください",
         "priority": "yellow"
@@ -1324,13 +1318,13 @@ const LESSONS = [
         "priority": "red"
       },
       {
-        "jp": "喫煙所",
+        "jp": "きつえんじょ",
         "vi": "chỗ hút thuốc",
         "reading": "きつえんじょ",
         "priority": "red"
       },
       {
-        "jp": "電子辞書",
+        "jp": "でんしじしょ",
         "vi": "từ điển điện tử",
         "reading": "でんしじしょ",
         "priority": "red"
@@ -1372,13 +1366,13 @@ const LESSONS = [
         "priority": "red"
       },
       {
-        "jp": "案内所",
+        "jp": "あんないじょ",
         "vi": "Quầy hướng dẫn",
         "reading": "あんないじょ",
         "priority": "red"
       },
       {
-        "jp": "売り場",
+        "jp": "うりば",
         "vi": "Quầy bán hàng",
         "reading": "うりば",
         "priority": "red"
@@ -1612,7 +1606,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "郵便局",
+        "jp": "ゆうびんきょく",
         "vi": "bưu điện",
         "reading": "ゆうびんきょく",
         "priority": "green"
@@ -1714,7 +1708,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "お弁当",
+        "jp": "おべんとう",
         "vi": "cơm hộp",
         "reading": "おべんとう",
         "priority": "green"
@@ -1930,13 +1924,13 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "授業",
+        "jp": "じゅぎょう",
         "vi": "giờ học",
         "reading": "じゅぎょう",
         "priority": "yellow"
       },
       {
-        "jp": "体育館",
+        "jp": "たいいくかん",
         "vi": "nhà thi đấu",
         "reading": "たいいくかん",
         "priority": "yellow"
@@ -1948,7 +1942,7 @@ const LESSONS = [
         "priority": "yellow"
       },
       {
-        "jp": "留学生",
+        "jp": "りゅうがくせい",
         "vi": "lưu học sinh",
         "reading": "りゅうがくせい",
         "priority": "yellow"
@@ -4335,6 +4329,12 @@ const LESSONS = [
         "reading": "げんご",
         "vi": "ngôn ngữ",
         "topic": "Từ ghép Kanji 6–7 • Đề thi"
+      },
+      {
+        "jp": "読書",
+        "reading": "どくしょ",
+        "vi": "đọc sách",
+        "topic": "Từ ghép Kanji 6 • Ôn Bài 1 & Đề thi"
       }
     ],
     "grammar": [
@@ -5349,6 +5349,36 @@ const LESSONS = [
         "reading": "りょうきん",
         "vi": "tiền phí, cước phí",
         "topic": "Từ ghép Kanji 7 • Đề thi"
+      },
+      {
+        "jp": "牛肉",
+        "reading": "ぎゅうにく",
+        "vi": "thịt bò",
+        "topic": "Từ ghép Kanji 7 • Ôn Bài 2 & Đề thi"
+      },
+      {
+        "jp": "豚肉",
+        "reading": "ぶたにく",
+        "vi": "thịt heo",
+        "topic": "Từ ghép Kanji 7 • Ôn Bài 2 & Speaking"
+      },
+      {
+        "jp": "鶏肉",
+        "reading": "とりにく",
+        "vi": "thịt gà",
+        "topic": "Từ ghép Kanji 7 • Ôn Bài 2 & Đề thi"
+      },
+      {
+        "jp": "野菜",
+        "reading": "やさい",
+        "vi": "rau củ",
+        "topic": "Từ ghép Kanji 7 • Ôn Bài 2 & Đề thi"
+      },
+      {
+        "jp": "料理",
+        "reading": "りょうり",
+        "vi": "món ăn / nấu ăn",
+        "topic": "Từ ghép Kanji 7 • Ôn Bài 1 & Speaking"
       }
     ],
     "grammar": [

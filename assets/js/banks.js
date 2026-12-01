@@ -35,7 +35,7 @@ const VOCAB_CONTEXT_BANK = {
         "名前",
         "仕事",
         "国",
-        "趣味"
+        "しゅみ"
       ],
       "answer": 2,
       "explain": "お国 (おくに): Đất nước (lịch sự)."
@@ -46,7 +46,7 @@ const VOCAB_CONTEXT_BANK = {
         "国",
         "名前",
         "大学",
-        "趣味"
+        "しゅみ"
       ],
       "answer": 1,
       "explain": "お名前 (おなまえ): Tên."
@@ -74,7 +74,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "〜歳 (さい): Đơn vị tuổi."
     },
     {
-      "q": "A: 誕生日は（　　）ですか。　B: 10月25日です。",
+      "q": "A: たんじょうびは（　　）ですか。　B: 10月25日です。",
       "choices": [
         "何",
         "いつ",
@@ -89,14 +89,14 @@ const VOCAB_CONTEXT_BANK = {
       "choices": [
         "名前",
         "仕事",
-        "趣味",
+        "しゅみ",
         "大学"
       ],
       "answer": 2,
-      "explain": "趣味 (しゅみ): Sở thích."
+      "explain": "しゅみ (しゅみ): Sở thích."
     },
     {
-      "q": "わたしの 趣味は（　　）です。J-POPを 聞きます。",
+      "q": "わたしの しゅみは（　　）です。J-POPを 聞きます。",
       "choices": [
         "料理",
         "音楽",
@@ -107,7 +107,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "音楽 (おんがく): Âm nhạc."
     },
     {
-      "q": "ナムさんの 趣味は（　　）です。日本の 本を 読みます。",
+      "q": "ナムさんの しゅみは（　　）です。日本の 本を 読みます。",
       "choices": [
         "読書",
         "テニス",
@@ -122,7 +122,7 @@ const VOCAB_CONTEXT_BANK = {
       "choices": [
         "名前",
         "仕事",
-        "趣味",
+        "しゅみ",
         "国"
       ],
       "answer": 1,
@@ -140,7 +140,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "〜人 (じん): Người nước ~."
     },
     {
-      "q": "リンさんの 誕生日は 5（　　）12日です。",
+      "q": "リンさんの たんじょうびは 5（　　）12日です。",
       "choices": [
         "月",
         "日",
@@ -151,7 +151,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "〜月 (がつ): Tháng ~."
     },
     {
-      "q": "わたしの 趣味は（　　）です。韓国へ 行きたいです。",
+      "q": "わたしの しゅみは（　　）です。韓国へ 行きたいです。",
       "choices": [
         "旅行",
         "料理",
@@ -162,7 +162,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "旅行 (りょこう): Du lịch."
     },
     {
-      "q": "A: 趣味は（　　）ですか。　B: 映画です。",
+      "q": "A: しゅみは（　　）ですか。　B: 映画です。",
       "choices": [
         "いつ",
         "どちら",
@@ -173,7 +173,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "何 (なん): Cái gì."
     },
     {
-      "q": "わたしの 趣味は（　　）です。ボールを 蹴ります。",
+      "q": "わたしの しゅみは（　　）です。ボールを 蹴ります。",
       "choices": [
         "サッカー",
         "テニス",
@@ -184,7 +184,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "サッカー: Bóng đá."
     },
     {
-      "q": "趣味は（　　）です。ラケットの スポーツです。",
+      "q": "しゅみは（　　）です。ラケットの スポーツです。",
       "choices": [
         "サッカー",
         "テニス",
@@ -267,7 +267,7 @@ const VOCAB_CONTEXT_BANK = {
       "choices": [
         "靴",
         "水",
-        "財布",
+        "さいふ",
         "ペン"
       ],
       "answer": 1,
@@ -279,7 +279,7 @@ const VOCAB_CONTEXT_BANK = {
         "喫茶店",
         "靴",
         "時計",
-        "財布"
+        "さいふ"
       ],
       "answer": 0,
       "explain": "喫茶店 (きっさてん): Quán cà phê (🟢)."
@@ -342,13 +342,13 @@ const VOCAB_CONTEXT_BANK = {
     {
       "q": "この かばんの（　　）は 3,000円です。",
       "choices": [
-        "値段",
+        "ねだん",
         "場所",
         "料理",
         "名前"
       ],
       "answer": 0,
-      "explain": "値段 (ねだん): Giá cả (🟢)."
+      "explain": "ねだん (ねだん): Giá cả (🟢)."
     },
     {
       "q": "あの（　　）で 魚と 豚肉を 買いました。",
@@ -362,7 +362,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "スーパー: Siêu thị (🟢)."
     },
     {
-      "q": "（　　）は 新しい 携帯電話です。",
+      "q": "（　　）は 新しい けいたいでんわです。",
       "choices": [
         "これ",
         "ここ",
@@ -377,7 +377,7 @@ const VOCAB_CONTEXT_BANK = {
       "choices": [
         "かばん",
         "ビール",
-        "紅茶",
+        "こうちゃ",
         "カレー"
       ],
       "answer": 0,
@@ -387,7 +387,7 @@ const VOCAB_CONTEXT_BANK = {
       "q": "日本語と（　　）が わかります。",
       "choices": [
         "英語",
-        "財布",
+        "さいふ",
         "靴",
         "卵"
       ],
@@ -395,7 +395,7 @@ const VOCAB_CONTEXT_BANK = {
       "explain": "英語 (えいご): Tiếng Anh (🟢)."
     },
     {
-      "q": "誕生日に おいしい（　　）を 食べました。",
+      "q": "たんじょうびに おいしい（　　）を 食べました。",
       "choices": [
         "ケーキ",
         "ペン",
@@ -421,8 +421,8 @@ const VOCAB_CONTEXT_BANK = {
       "choices": [
         "パン",
         "靴",
-        "財布",
-        "携帯電話"
+        "さいふ",
+        "けいたいでんわ"
       ],
       "answer": 0,
       "explain": "パン: Bánh mì (🟢)."
@@ -512,7 +512,7 @@ const VOCAB_CONTEXT_BANK = {
         "バス",
         "公園",
         "銀行",
-        "お弁当"
+        "おべんとう"
       ],
       "answer": 0,
       "explain": "バス: Xe buýt (🟢)."
@@ -534,7 +534,7 @@ const VOCAB_CONTEXT_BANK = {
         "昼ご飯",
         "銀行",
         "病院",
-        "郵便局"
+        "ゆうびんきょく"
       ],
       "answer": 0,
       "explain": "昼ご飯 (ひるごはん): Cơm trưa (🟢)."
@@ -553,20 +553,20 @@ const VOCAB_CONTEXT_BANK = {
     {
       "q": "はがきを 送りますから、（　　）へ 行きます。",
       "choices": [
-        "郵便局",
+        "ゆうびんきょく",
         "病院",
         "銀行",
         "公園"
       ],
       "answer": 0,
-      "explain": "郵便局 (ゆうびんきょく): Bưu điện (🟢)."
+      "explain": "ゆうびんきょく (ゆうびんきょく): Bưu điện (🟢)."
     },
     {
       "q": "お金を おろしますから、（　　）へ 行きます。",
       "choices": [
         "銀行",
         "病院",
-        "郵便局",
+        "ゆうびんきょく",
         "図書館"
       ],
       "answer": 0,
@@ -577,7 +577,7 @@ const VOCAB_CONTEXT_BANK = {
       "choices": [
         "病院",
         "銀行",
-        "郵便局",
+        "ゆうびんきょく",
         "海"
       ],
       "answer": 0,
@@ -633,7 +633,7 @@ const VOCAB_CONTEXT_BANK = {
         "花火",
         "病院",
         "銀行",
-        "郵便局"
+        "ゆうびんきょく"
       ],
       "answer": 0,
       "explain": "花火 (はなび): Pháo hoa (🟢)."
@@ -643,7 +643,7 @@ const VOCAB_CONTEXT_BANK = {
       "choices": [
         "コンビニ",
         "病院",
-        "郵便局",
+        "ゆうびんきょく",
         "海"
       ],
       "answer": 0,
@@ -2990,7 +2990,7 @@ const GRAMMAR_EXTENDED_BANK = {
       "Hỏi đất nước/quê quán một cách lịch sự dùng どちら."
     ],
     [
-      "A: 誕生日は（　　）ですか。　B: 5月12日です。",
+      "A: たんじょうびは（　　）ですか。　B: 5月12日です。",
       [
         "いつ",
         "どちら",
@@ -3056,7 +3056,7 @@ const GRAMMAR_EXTENDED_BANK = {
       "Kết thúc câu khẳng định danh từ bằng です."
     ],
     [
-      "趣味（　　）読書です。",
+      "しゅみ（　　）読書です。",
       [
         "は",
         "を",
@@ -3064,7 +3064,7 @@ const GRAMMAR_EXTENDED_BANK = {
         "に"
       ],
       0,
-      "Chủ đề câu nói về sở thích: 趣味は〜です."
+      "Chủ đề câu nói về sở thích: しゅみは〜です."
     ],
     [
       "A: あなたは 学生ですか。　B: （　　）、学生ではありません。会社員です。",
@@ -3111,7 +3111,7 @@ const GRAMMAR_EXTENDED_BANK = {
       "Sở hữu/quan hệ: N1 の N2."
     ],
     [
-      "わたしの 誕生日は 1月1日（　　）。",
+      "わたしの たんじょうびは 1月1日（　　）。",
       [
         "です",
         "ではありません",
@@ -3166,7 +3166,7 @@ const GRAMMAR_EXTENDED_BANK = {
       "Phủ định trang trọng: ではありません."
     ],
     [
-      "趣味は サッカー（　　）テニスです。",
+      "しゅみは サッカー（　　）テニスです。",
       [
         "と",
         "は",
@@ -3388,7 +3388,7 @@ const GRAMMAR_EXTENDED_BANK = {
       "Trước danh từ 本 phải dùng この (không dùng これ)."
     ],
     [
-      "A: （　　）は 何ですか。　B: わたしの 財布です。",
+      "A: （　　）は 何ですか。　B: わたしの さいふです。",
       [
         "この",
         "その",
