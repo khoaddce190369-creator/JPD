@@ -2147,7 +2147,7 @@ const LESSONS = [
         "topic": "話読聞書"
       },
       {
-        "jp": "びじゅつかん",
+        "jp": "美術館",
         "reading": "びじゅつかん",
         "vi": "bảo tàng mỹ thuật",
         "topic": "話読聞書"
@@ -2177,13 +2177,13 @@ const LESSONS = [
         "topic": "話読聞書"
       },
       {
-        "jp": "きた",
+        "jp": "北",
         "reading": "きた",
         "vi": "bắc",
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "みなみ",
+        "jp": "南",
         "reading": "みなみ",
         "vi": "nam",
         "topic": "ST1: どこ？"
@@ -2195,37 +2195,37 @@ const LESSONS = [
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "にし",
+        "jp": "西",
         "reading": "にし",
         "vi": "tây",
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "まんなか",
+        "jp": "真ん中",
         "reading": "まんなか",
         "vi": "giữa",
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "くるま",
+        "jp": "車",
         "reading": "くるま",
         "vi": "xe ô tô",
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "しんかんせん",
+        "jp": "新幹線",
         "reading": "しんかんせん",
         "vi": "tàu điện cao tốc Shinkansen",
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "でんしゃ",
+        "jp": "電車",
         "reading": "でんしゃ",
         "vi": "tàu điện",
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "ひこうき",
+        "jp": "飛行機",
         "reading": "ひこうき",
         "vi": "máy bay",
         "topic": "ST1: どこ？"
@@ -2273,7 +2273,7 @@ const LESSONS = [
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "あるいて",
+        "jp": "歩いて",
         "reading": "あるいて",
         "vi": "đi bộ",
         "topic": "ST1: どこ？"
@@ -2291,13 +2291,13 @@ const LESSONS = [
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "おんせん",
+        "jp": "温泉",
         "reading": "おんせん",
         "vi": "suối nước nóng",
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "かわ",
+        "jp": "川",
         "reading": "かわ",
         "vi": "sông",
         "topic": "ST2: どんなところ？"
@@ -2309,19 +2309,19 @@ const LESSONS = [
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "きょうかい",
+        "jp": "教会",
         "reading": "きょうかい",
         "vi": "nhà thờ",
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "（お）しろ",
+        "jp": "（お）城",
         "reading": "おしろ",
         "vi": "lâu đài, thành",
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "じんじゃ",
+        "jp": "神社",
         "reading": "じんじゃ",
         "vi": "đền thờ đạo Thần",
         "topic": "ST2: どんなところ？"
@@ -2351,7 +2351,7 @@ const LESSONS = [
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "みどり",
+        "jp": "緑",
         "reading": "みどり",
         "vi": "màu xanh lá cây",
         "topic": "ST2: どんなところ？"
@@ -2381,13 +2381,13 @@ const LESSONS = [
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "（〜が）おおい",
+        "jp": "（〜が）多い",
         "reading": "おおい",
         "vi": "nhiều",
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "（〜が）すくない",
+        "jp": "（〜が）少ない",
         "reading": "すくない",
         "vi": "ít",
         "topic": "ST2: どんなところ？"
@@ -2405,13 +2405,13 @@ const LESSONS = [
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "たかい",
+        "jp": "高い",
         "reading": "たかい",
         "vi": "cao",
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "ひくい",
+        "jp": "低い",
         "reading": "ひくい",
         "vi": "thấp",
         "topic": "ST2: どんなところ？"
@@ -2423,7 +2423,7 @@ const LESSONS = [
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "しずか（な）",
+        "jp": "静か（な）",
         "reading": "しずか",
         "vi": "yên tĩnh",
         "topic": "ST2: どんなところ？"
@@ -2435,7 +2435,7 @@ const LESSONS = [
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "ゆうめい（な）",
+        "jp": "有名（な）",
         "reading": "ゆうめい",
         "vi": "nổi tiếng",
         "topic": "ST2: どんなところ？"
@@ -2471,7 +2471,7 @@ const LESSONS = [
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "ゆき",
+        "jp": "雪",
         "reading": "ゆき",
         "vi": "tuyết",
         "topic": "ST3: 季節・料理"
@@ -2495,7 +2495,7 @@ const LESSONS = [
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "すずしい",
+        "jp": "涼しい",
         "reading": "すずしい",
         "vi": "mát",
         "topic": "ST3: 季節・料理"
@@ -2513,31 +2513,31 @@ const LESSONS = [
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "てんきがいい",
+        "jp": "天気がいい",
         "reading": "てんきがいい",
         "vi": "trời đẹp",
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "てんきがわるい",
+        "jp": "天気が悪い",
         "reading": "てんきがわるい",
         "vi": "trời xấu",
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "あたたかい",
+        "jp": "温かい",
         "reading": "あたたかい",
         "vi": "ấm (đồ ăn/uống)",
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "あつい",
+        "jp": "熱い",
         "reading": "あつい",
         "vi": "nóng (đồ ăn/chạm vào)",
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "つめたい",
+        "jp": "冷たい",
         "reading": "つめたい",
         "vi": "lạnh (đồ ăn/uống)",
         "topic": "ST3: 季節・料理"
@@ -2549,19 +2549,19 @@ const LESSONS = [
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "あまい",
+        "jp": "甘い",
         "reading": "あまい",
         "vi": "ngọt",
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "からい",
+        "jp": "辛い",
         "reading": "からい",
         "vi": "cay",
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "にがい",
+        "jp": "苦い",
         "reading": "にがい",
         "vi": "đắng",
         "topic": "ST3: 季節・料理"
@@ -2573,7 +2573,7 @@ const LESSONS = [
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "いちねんじゅう",
+        "jp": "一年中",
         "reading": "いちねんじゅう",
         "vi": "cả năm",
         "topic": "ST3: 季節・料理"
@@ -2591,7 +2591,7 @@ const LESSONS = [
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "すこし",
+        "jp": "少し",
         "reading": "すこし",
         "vi": "ít, hơi",
         "topic": "ST3: 季節・料理"
@@ -3002,7 +3002,7 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "あした",
+        "jp": "明日",
         "reading": "あした",
         "vi": "ngày mai",
         "topic": "ST1: 週末"
@@ -3014,7 +3014,7 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "きのう",
+        "jp": "昨日",
         "reading": "きのう",
         "vi": "hôm qua",
         "topic": "ST1: 週末"
@@ -3032,19 +3032,19 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "しゅうまつ",
+        "jp": "週末",
         "reading": "しゅうまつ",
         "vi": "cuối tuần",
         "topic": "ST1: 週末"
       },
       {
-        "jp": "いえ / うち",
+        "jp": "家",
         "reading": "いえ / うち",
         "vi": "nhà",
         "topic": "ST1: 週末"
       },
       {
-        "jp": "へや",
+        "jp": "部屋",
         "reading": "へや",
         "vi": "phòng",
         "topic": "ST1: 週末"
@@ -3056,7 +3056,7 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "びじゅつかん",
+        "jp": "美術館",
         "reading": "びじゅつかん",
         "vi": "bảo tàng mỹ thuật",
         "topic": "ST1: 週末"
@@ -3068,13 +3068,13 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "かぞく",
+        "jp": "家族",
         "reading": "かぞく",
         "vi": "gia đình",
         "topic": "ST1: 週末"
       },
       {
-        "jp": "こいびと",
+        "jp": "恋人",
         "reading": "こいびと",
         "vi": "người yêu",
         "topic": "ST1: 週末"
@@ -3104,7 +3104,7 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "つくります［つくる］",
+        "jp": "作ります［作る］",
         "reading": "つくります",
         "vi": "làm, chế biến",
         "topic": "ST1: 週末"
@@ -3122,13 +3122,13 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "せんたく・します",
+        "jp": "洗濯・します",
         "reading": "せんたくします",
         "vi": "giặt giũ",
         "topic": "ST1: 週末"
       },
       {
-        "jp": "そうじ・します",
+        "jp": "掃除・します",
         "reading": "そうじします",
         "vi": "dọn vệ sinh",
         "topic": "ST1: 週末"
@@ -3146,7 +3146,7 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "けさ",
+        "jp": "今朝",
         "reading": "けさ",
         "vi": "sáng nay",
         "topic": "ST2: 休みの後で"
@@ -3158,7 +3158,7 @@ const LESSONS = [
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "きょねん",
+        "jp": "去年",
         "reading": "きょねん",
         "vi": "năm ngoái",
         "topic": "ST2: 休みの後で"
@@ -3176,31 +3176,31 @@ const LESSONS = [
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "ばんごはん",
+        "jp": "晩ご飯",
         "reading": "ばんごはん",
         "vi": "cơm tối",
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "ふく",
+        "jp": "服",
         "reading": "ふく",
         "vi": "quần áo",
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "のぼります［のぼる］",
+        "jp": "登ります［登る］",
         "reading": "のぼります",
         "vi": "leo (núi)",
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "はいります［はいる］",
+        "jp": "入ります［入る］",
         "reading": "はいります",
         "vi": "vào (suối nước nóng...)",
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "いそがしい",
+        "jp": "忙しい",
         "reading": "いそがしい",
         "vi": "bận",
         "topic": "ST2: 休みの後で"
@@ -3212,49 +3212,49 @@ const LESSONS = [
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "きもちがいい",
+        "jp": "気持ちがいい",
         "reading": "きもちがいい",
         "vi": "dễ chịu",
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "たかい",
+        "jp": "高い",
         "reading": "たかい",
         "vi": "đắt",
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "やすい",
+        "jp": "安い",
         "reading": "やすい",
         "vi": "rẻ",
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "たのしい",
+        "jp": "楽しい",
         "reading": "たのしい",
         "vi": "vui",
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "むずかしい",
+        "jp": "難しい",
         "reading": "むずかしい",
         "vi": "khó",
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "かんたん（な）",
+        "jp": "簡単（な）",
         "reading": "かんたん",
         "vi": "đơn giản",
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "たいへん（な）",
+        "jp": "大変（な）",
         "reading": "たいへん",
         "vi": "vất vả",
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "ひま（な）",
+        "jp": "暇（な）",
         "reading": "ひま",
         "vi": "nhàn rỗi",
         "topic": "ST2: 休みの後で"
@@ -3296,37 +3296,37 @@ const LESSONS = [
         "topic": "ST3: 今度の休みに"
       },
       {
-        "jp": "え",
+        "jp": "絵",
         "reading": "え",
         "vi": "bức tranh",
         "topic": "ST3: 今度の休みに"
       },
       {
-        "jp": "けしき",
+        "jp": "景色",
         "reading": "けしき",
         "vi": "phong cảnh",
         "topic": "ST3: 今度の休みに"
       },
       {
-        "jp": "じてんしゃ",
+        "jp": "自転車",
         "reading": "じてんしゃ",
         "vi": "xe đạp",
         "topic": "ST3: 今度の休みに"
       },
       {
-        "jp": "しゃしん",
+        "jp": "写真",
         "reading": "しゃしん",
         "vi": "bức ảnh",
         "topic": "ST3: 今度の休みに"
       },
       {
-        "jp": "とります［とる］",
+        "jp": "撮ります［撮る］",
         "reading": "とります",
         "vi": "chụp (ảnh)",
         "topic": "ST3: 今度の休みに"
       },
       {
-        "jp": "かります［かりる］",
+        "jp": "借ります［借りる］",
         "reading": "かります",
         "vi": "mượn",
         "topic": "ST3: 今度の休みに"
@@ -3338,19 +3338,19 @@ const LESSONS = [
         "topic": "ST3: 今度の休みに"
       },
       {
-        "jp": "すき（な）",
+        "jp": "好き（な）",
         "reading": "すき",
         "vi": "thích",
         "topic": "ST3: 今度の休みに"
       },
       {
-        "jp": "きらい（な）",
+        "jp": "嫌い（な）",
         "reading": "きらい",
         "vi": "ghét",
         "topic": "ST3: 今度の休みに"
       },
       {
-        "jp": "りょう",
+        "jp": "寮",
         "reading": "りょう",
         "vi": "ký túc xá",
         "topic": "もう一度聞こう"
@@ -3380,7 +3380,7 @@ const LESSONS = [
         "topic": "Slide Bài 5"
       },
       {
-        "jp": "けっこん・します",
+        "jp": "結婚・します",
         "reading": "けっこんします",
         "vi": "kết hôn",
         "topic": "Bài tập Ngữ pháp 5"
@@ -3392,13 +3392,13 @@ const LESSONS = [
         "topic": "Slide Bài 5"
       },
       {
-        "jp": "ゆうえんち",
+        "jp": "遊園地",
         "reading": "ゆうえんち",
         "vi": "công viên giải trí",
         "topic": "Bài tập Từ vựng 5"
       },
       {
-        "jp": "びよういん",
+        "jp": "美容院",
         "reading": "びよういん",
         "vi": "tiệm làm tóc",
         "topic": "Bài tập Từ vựng 5"
@@ -3935,7 +3935,7 @@ const LESSONS = [
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "しあい",
+        "jp": "試合",
         "reading": "しあい",
         "vi": "trận đấu",
         "topic": "ST1: 一緒に行きませんか"
@@ -3953,7 +3953,7 @@ const LESSONS = [
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "ちず",
+        "jp": "地図",
         "reading": "ちず",
         "vi": "bản đồ",
         "topic": "ST1: 一緒に行きませんか"
@@ -3965,19 +3965,19 @@ const LESSONS = [
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "みずぎ",
+        "jp": "水着",
         "reading": "みずぎ",
         "vi": "quần áo tắm",
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "やきゅう",
+        "jp": "野球",
         "reading": "やきゅう",
         "vi": "bóng chày",
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "やくそく",
+        "jp": "約束",
         "reading": "やくそく",
         "vi": "hẹn, lời hẹn",
         "topic": "ST1: 一緒に行きませんか"
@@ -3989,7 +3989,7 @@ const LESSONS = [
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "〜まい",
+        "jp": "〜枚",
         "reading": "まい",
         "vi": "~ tờ / cái (đếm vật mỏng)",
         "topic": "ST1: 一緒に行きませんか"
@@ -4001,13 +4001,13 @@ const LESSONS = [
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "ざんねん（な）",
+        "jp": "残念（な）",
         "reading": "ざんねん",
         "vi": "tiếc, đáng tiếc",
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "いっしょに",
+        "jp": "一緒に",
         "reading": "いっしょに",
         "vi": "cùng nhau",
         "topic": "ST1: 一緒に行きませんか"
@@ -4031,7 +4031,7 @@ const LESSONS = [
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "またこんど",
+        "jp": "また今度",
         "reading": "またこんど",
         "vi": "hẹn lần tới",
         "topic": "ST1: 一緒に行きませんか"
@@ -4055,7 +4055,7 @@ const LESSONS = [
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "やきにく",
+        "jp": "焼き肉",
         "reading": "やきにく",
         "vi": "thịt nướng",
         "topic": "ST2: どちらがいいですか"
@@ -4067,7 +4067,7 @@ const LESSONS = [
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "たべほうだい",
+        "jp": "食べ放題",
         "reading": "たべほうだい",
         "vi": "ăn buffet thỏa thích",
         "topic": "ST2: どちらがいいですか"
@@ -4079,31 +4079,31 @@ const LESSONS = [
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "いざかや",
+        "jp": "居酒屋",
         "reading": "いざかや",
         "vi": "quán nhậu Nhật",
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "えいがかん",
+        "jp": "映画館",
         "reading": "えいがかん",
         "vi": "rạp chiếu phim",
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "ちかてつ",
+        "jp": "地下鉄",
         "reading": "ちかてつ",
         "vi": "tàu điện ngầm",
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "かしゅ",
+        "jp": "歌手",
         "reading": "かしゅ",
         "vi": "ca sĩ",
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "きせつ",
+        "jp": "季節",
         "reading": "きせつ",
         "vi": "mùa",
         "topic": "ST2: どちらがいいですか"
@@ -4139,25 +4139,25 @@ const LESSONS = [
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "ちかい",
+        "jp": "近い",
         "reading": "ちかい",
         "vi": "gần",
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "とおい",
+        "jp": "遠い",
         "reading": "とおい",
         "vi": "xa",
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "はやい",
+        "jp": "早い",
         "reading": "はやい",
         "vi": "sớm, nhanh",
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "ひろい",
+        "jp": "広い",
         "reading": "ひろい",
         "vi": "rộng",
         "topic": "ST2: どちらがいいですか"
@@ -4169,7 +4169,7 @@ const LESSONS = [
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "ぜんぶ",
+        "jp": "全部",
         "reading": "ぜんぶ",
         "vi": "toàn bộ",
         "topic": "ST2: どちらがいいですか"
@@ -4181,19 +4181,19 @@ const LESSONS = [
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "おこのみやき",
+        "jp": "お好み焼き",
         "reading": "おこのみやき",
         "vi": "bánh xèo Nhật",
         "topic": "ST3: 約束"
       },
       {
-        "jp": "すきやき",
+        "jp": "すき焼き",
         "reading": "すきやき",
         "vi": "lẩu thịt bò Nhật sukiyaki",
         "topic": "ST3: 約束"
       },
       {
-        "jp": "あそびます［あそぶ］",
+        "jp": "遊びます［遊ぶ］",
         "reading": "あそびます",
         "vi": "chơi",
         "topic": "ST3: 約束"
@@ -4235,7 +4235,7 @@ const LESSONS = [
         "topic": "もう一度聞こう"
       },
       {
-        "jp": "たのしみです",
+        "jp": "楽しみです",
         "reading": "たのしみです",
         "vi": "tôi rất mong đợi điều đó",
         "topic": "もう一度聞こう"
@@ -4253,7 +4253,7 @@ const LESSONS = [
         "topic": "Slide / Bài tập"
       },
       {
-        "jp": "〜さつ",
+        "jp": "〜冊",
         "reading": "さつ",
         "vi": "~ quyển (sách, tạp chí, từ điển)",
         "topic": "Slide Bài 6"
@@ -4265,7 +4265,7 @@ const LESSONS = [
         "topic": "Slide Bài 6 • Speaking"
       },
       {
-        "jp": "きって",
+        "jp": "切手",
         "reading": "きって",
         "vi": "tem thư",
         "topic": "Slide Bài 6"
@@ -4277,19 +4277,19 @@ const LESSONS = [
         "topic": "Slide Bài 6"
       },
       {
-        "jp": "くすり",
+        "jp": "薬",
         "reading": "くすり",
         "vi": "thuốc",
         "topic": "Slide Bài 6"
       },
       {
-        "jp": "おそい",
+        "jp": "遅い",
         "reading": "おそい",
         "vi": "muộn",
         "topic": "Slide & Bài tập 6"
       },
       {
-        "jp": "しゅくだい",
+        "jp": "宿題",
         "reading": "しゅくだい",
         "vi": "bài tập về nhà",
         "topic": "Slide & PT Bài 6"
@@ -4847,7 +4847,7 @@ const LESSONS = [
         "topic": "話読聞書"
       },
       {
-        "jp": "かいさつ",
+        "jp": "改札",
         "reading": "かいさつ",
         "vi": "cổng soát vé",
         "topic": "ST1: 道がわかりません"
@@ -4859,19 +4859,19 @@ const LESSONS = [
         "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "こうばん",
+        "jp": "交番",
         "reading": "こうばん",
         "vi": "đồn cảnh sát",
         "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "じどうはんばいき",
+        "jp": "自動販売機",
         "reading": "じどうはんばいき",
         "vi": "máy bán hàng tự động",
         "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "バスてい",
+        "jp": "バス停",
         "reading": "バスてい",
         "vi": "điểm đỗ xe buýt",
         "topic": "ST1: 道がわかりません"
@@ -4889,7 +4889,7 @@ const LESSONS = [
         "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "いぬ",
+        "jp": "犬",
         "reading": "いぬ",
         "vi": "chó",
         "topic": "ST1: 道がわかりません"
@@ -4919,7 +4919,7 @@ const LESSONS = [
         "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "となり",
+        "jp": "隣",
         "reading": "となり",
         "vi": "bên cạnh (cùng loại)",
         "topic": "ST1: 道がわかりません"
@@ -4931,7 +4931,7 @@ const LESSONS = [
         "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "そと",
+        "jp": "外",
         "reading": "そと",
         "vi": "ngoài",
         "topic": "ST1: 道がわかりません"
@@ -4949,13 +4949,13 @@ const LESSONS = [
         "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "よこ",
+        "jp": "横",
         "reading": "よこ",
         "vi": "bên cạnh",
         "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "むかえにいきます",
+        "jp": "迎えに行きます",
         "reading": "むかえにいきます",
         "vi": "đi đón",
         "topic": "ST1: 道がわかりません"
@@ -4985,25 +4985,25 @@ const LESSONS = [
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "でんしレンジ",
+        "jp": "電子レンジ",
         "reading": "でんしレンジ",
         "vi": "lò vi sóng",
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "れいぞうこ",
+        "jp": "冷蔵庫",
         "reading": "れいぞうこ",
         "vi": "tủ lạnh",
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "さとう",
+        "jp": "砂糖",
         "reading": "さとう",
         "vi": "đường",
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "しお",
+        "jp": "塩",
         "reading": "しお",
         "vi": "muối",
         "topic": "ST2: パーティーの準備"
@@ -5069,13 +5069,13 @@ const LESSONS = [
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "あらいます［あらう］",
+        "jp": "洗います［洗う］",
         "reading": "あらいます",
         "vi": "rửa",
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "おきます［おく］",
+        "jp": "置きます［置く］",
         "reading": "おきます",
         "vi": "đặt, để",
         "topic": "ST2: パーティーの準備"
@@ -5087,7 +5087,7 @@ const LESSONS = [
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "かします［かす］",
+        "jp": "貸します［貸す］",
         "reading": "かします",
         "vi": "cho mượn",
         "topic": "ST2: パーティーの準備"
@@ -5099,31 +5099,31 @@ const LESSONS = [
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "きります［きる］",
+        "jp": "切ります［切る］",
         "reading": "きります",
         "vi": "cắt",
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "つかいます［つかう］",
+        "jp": "使います［使う］",
         "reading": "つかいます",
         "vi": "dùng, sử dụng",
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "てつだいます［てつだう］",
+        "jp": "手伝います［手伝う］",
         "reading": "てつだいます",
         "vi": "giúp đỡ",
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "とります［とる］",
+        "jp": "取ります［取る］",
         "reading": "とります",
         "vi": "lấy",
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "もっていきます",
+        "jp": "持って行きます",
         "reading": "もっていきます",
         "vi": "mang đi",
         "topic": "ST2: パーティーの準備"
@@ -5135,19 +5135,19 @@ const LESSONS = [
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "だします［だす］",
+        "jp": "出します［出す］",
         "reading": "だします",
         "vi": "lấy ra",
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "いれます［いれる］",
+        "jp": "入れます［入れる］",
         "reading": "いれます",
         "vi": "cho vào",
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "おしえます［おしえる］",
+        "jp": "教えます［教える］",
         "reading": "おしえます",
         "vi": "dạy, chỉ",
         "topic": "ST2: パーティーの準備"
@@ -5177,7 +5177,7 @@ const LESSONS = [
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "うた",
+        "jp": "歌",
         "reading": "うた",
         "vi": "bài hát",
         "topic": "ST3: みんなで楽しいパーティー"
@@ -5189,7 +5189,7 @@ const LESSONS = [
         "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "だいどころ",
+        "jp": "台所",
         "reading": "だいどころ",
         "vi": "bếp",
         "topic": "ST3: みんなで楽しいパーティー"
@@ -5213,19 +5213,19 @@ const LESSONS = [
         "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "まど",
+        "jp": "窓",
         "reading": "まど",
         "vi": "cửa sổ",
         "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "うたいます［うたう］",
+        "jp": "歌います［歌う］",
         "reading": "うたいます",
         "vi": "hát",
         "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "すいます［すう］",
+        "jp": "吸います［吸う］",
         "reading": "すいます",
         "vi": "hút (thuốc)",
         "topic": "ST3: みんなで楽しいパーティー"
@@ -5237,25 +5237,25 @@ const LESSONS = [
         "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "ひきます［ひく］",
+        "jp": "弾きます［弾く］",
         "reading": "ひきます",
         "vi": "chơi (nhạc cụ dây)",
         "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "もちます［もつ］",
+        "jp": "持ちます［持つ］",
         "reading": "もちます",
         "vi": "cầm, mang",
         "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "あけます［あける］",
+        "jp": "開けます［開ける］",
         "reading": "あけます",
         "vi": "mở",
         "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "しめます［しめる］",
+        "jp": "閉めます［閉める］",
         "reading": "しめます",
         "vi": "đóng",
         "topic": "ST3: みんなで楽しいパーティー"
@@ -5267,31 +5267,31 @@ const LESSONS = [
         "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "もってきます",
+        "jp": "持って来ます",
         "reading": "もってきます",
         "vi": "mang đến",
         "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "おねがいします",
+        "jp": "お願いします",
         "reading": "おねがいします",
         "vi": "nhờ anh/chị",
         "topic": "もう一度聞こう"
       },
       {
-        "jp": "ほんや",
+        "jp": "本屋",
         "reading": "ほんや",
         "vi": "hiệu sách",
         "topic": "Slide / Bài tập"
       },
       {
-        "jp": "はなや",
+        "jp": "花屋",
         "reading": "はなや",
         "vi": "cửa hàng hoa",
         "topic": "Bài tập Ngữ pháp 7"
       },
       {
-        "jp": "たちます［たつ］",
+        "jp": "立ちます［立つ］",
         "reading": "たちます",
         "vi": "đứng",
         "topic": "Slide Bài 7"
@@ -5315,7 +5315,7 @@ const LESSONS = [
         "topic": "Slide Bài 7"
       },
       {
-        "jp": "まちます［まつ］",
+        "jp": "待ちます［待つ］",
         "reading": "まちます",
         "vi": "đợi, chờ",
         "topic": "Slot 30 • Speaking"
@@ -5327,19 +5327,19 @@ const LESSONS = [
         "topic": "Slide Bài 7"
       },
       {
-        "jp": "はこびます［はこぶ］",
+        "jp": "運びます［運ぶ］",
         "reading": "はこびます",
         "vi": "mang vác, vận chuyển",
         "topic": "Slide Bài 7"
       },
       {
-        "jp": "にもつ",
+        "jp": "荷物",
         "reading": "にもつ",
         "vi": "hành lý, đồ đạc",
         "topic": "Slide Bài 7"
       },
       {
-        "jp": "じむしょ",
+        "jp": "事務所",
         "reading": "じむしょ",
         "vi": "văn phòng",
         "topic": "Slide Bài 7"
