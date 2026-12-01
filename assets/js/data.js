@@ -347,7 +347,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "仕事",
+        "jp": "しごと",
         "vi": "công việc",
         "reading": "しごと",
         "priority": "green"
@@ -461,13 +461,13 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "映画",
+        "jp": "えいが",
         "vi": "điện ảnh / phim",
         "reading": "えいが",
         "priority": "green"
       },
       {
-        "jp": "音楽",
+        "jp": "おんがく",
         "vi": "âm nhạc",
         "reading": "おんがく",
         "priority": "green"
@@ -527,7 +527,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "韓国",
+        "jp": "かんこく",
         "vi": "Hàn Quốc",
         "reading": "かんこく",
         "priority": "green"
@@ -539,7 +539,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "中国",
+        "jp": "ちゅうごく",
         "vi": "Trung Quốc",
         "reading": "ちゅうごく",
         "priority": "green"
@@ -551,7 +551,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "水泳",
+        "jp": "すいえい",
         "vi": "bơi",
         "reading": "すいえい",
         "priority": "green"
@@ -886,7 +886,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "卵",
+        "jp": "たまご",
         "vi": "trứng",
         "reading": "たまご",
         "priority": "green"
@@ -988,7 +988,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "魚",
+        "jp": "さかな",
         "vi": "cá",
         "reading": "さかな",
         "priority": "green"
@@ -1594,7 +1594,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "図書館",
+        "jp": "としょかん",
         "vi": "thư viện",
         "reading": "としょかん",
         "priority": "green"
@@ -1678,7 +1678,7 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "海",
+        "jp": "うみ",
         "vi": "biển",
         "reading": "うみ",
         "priority": "green"
@@ -1726,13 +1726,13 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "秋",
+        "jp": "あき",
         "vi": "mùa thu",
         "reading": "あき",
         "priority": "green"
       },
       {
-        "jp": "冬",
+        "jp": "ふゆ",
         "vi": "mùa đông",
         "reading": "ふゆ",
         "priority": "green"
@@ -1828,13 +1828,13 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "jp": "朝",
+        "jp": "あさ",
         "vi": "Buổi sáng",
         "reading": "あさ",
         "priority": "green"
       },
       {
-        "jp": "夜",
+        "jp": "よる",
         "vi": "Buổi tối",
         "reading": "よる",
         "priority": "green"
@@ -2177,13 +2177,13 @@ const LESSONS = [
         "topic": "話読聞書"
       },
       {
-        "jp": "北",
+        "jp": "きた",
         "reading": "きた",
         "vi": "bắc",
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "南",
+        "jp": "みなみ",
         "reading": "みなみ",
         "vi": "nam",
         "topic": "ST1: どこ？"
@@ -2195,7 +2195,7 @@ const LESSONS = [
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "西",
+        "jp": "にし",
         "reading": "にし",
         "vi": "tây",
         "topic": "ST1: どこ？"
@@ -2207,7 +2207,7 @@ const LESSONS = [
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "車",
+        "jp": "くるま",
         "reading": "くるま",
         "vi": "xe ô tô",
         "topic": "ST1: どこ？"
@@ -2297,7 +2297,7 @@ const LESSONS = [
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "川",
+        "jp": "かわ",
         "reading": "かわ",
         "vi": "sông",
         "topic": "ST2: どんなところ？"
@@ -3002,7 +3002,7 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "明日",
+        "jp": "あした",
         "reading": "あした",
         "vi": "ngày mai",
         "topic": "ST1: 週末"
@@ -3014,7 +3014,7 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "昨日",
+        "jp": "きのう",
         "reading": "きのう",
         "vi": "hôm qua",
         "topic": "ST1: 週末"
@@ -3038,7 +3038,7 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "家",
+        "jp": "いえ / うち",
         "reading": "いえ / うち",
         "vi": "nhà",
         "topic": "ST1: 週末"
@@ -3068,13 +3068,13 @@ const LESSONS = [
         "topic": "ST1: 週末"
       },
       {
-        "jp": "家族",
+        "jp": "かぞく",
         "reading": "かぞく",
         "vi": "gia đình",
         "topic": "ST1: 週末"
       },
       {
-        "jp": "恋人",
+        "jp": "こいびと",
         "reading": "こいびと",
         "vi": "người yêu",
         "topic": "ST1: 週末"
@@ -3314,7 +3314,7 @@ const LESSONS = [
         "topic": "ST3: 今度の休みに"
       },
       {
-        "jp": "写真",
+        "jp": "しゃしん",
         "reading": "しゃしん",
         "vi": "bức ảnh",
         "topic": "ST3: 今度の休みに"
@@ -3971,13 +3971,13 @@ const LESSONS = [
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "野球",
+        "jp": "やきゅう",
         "reading": "やきゅう",
         "vi": "bóng chày",
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "約束",
+        "jp": "やくそく",
         "reading": "やくそく",
         "vi": "hẹn, lời hẹn",
         "topic": "ST1: 一緒に行きませんか"
@@ -4079,13 +4079,13 @@ const LESSONS = [
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "居酒屋",
+        "jp": "いざかや",
         "reading": "いざかや",
         "vi": "quán nhậu Nhật",
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "映画館",
+        "jp": "えいがかん",
         "reading": "えいがかん",
         "vi": "rạp chiếu phim",
         "topic": "ST2: どちらがいいですか"
@@ -4145,7 +4145,7 @@ const LESSONS = [
         "topic": "ST2: どちらがいいですか"
       },
       {
-        "jp": "遠い",
+        "jp": "とおい",
         "reading": "とおい",
         "vi": "xa",
         "topic": "ST2: どちらがいいですか"
@@ -5177,7 +5177,7 @@ const LESSONS = [
         "topic": "ST2: パーティーの準備"
       },
       {
-        "jp": "歌",
+        "jp": "うた",
         "reading": "うた",
         "vi": "bài hát",
         "topic": "ST3: みんなで楽しいパーティー"
@@ -5213,7 +5213,7 @@ const LESSONS = [
         "topic": "ST3: みんなで楽しいパーティー"
       },
       {
-        "jp": "窓",
+        "jp": "まど",
         "reading": "まど",
         "vi": "cửa sổ",
         "topic": "ST3: みんなで楽しいパーティー"
@@ -5279,7 +5279,7 @@ const LESSONS = [
         "topic": "もう一度聞こう"
       },
       {
-        "jp": "本屋",
+        "jp": "ほんや",
         "reading": "ほんや",
         "vi": "hiệu sách",
         "topic": "Slide / Bài tập"
@@ -5333,13 +5333,13 @@ const LESSONS = [
         "topic": "Slide Bài 7"
       },
       {
-        "jp": "荷物",
+        "jp": "にもつ",
         "reading": "にもつ",
         "vi": "hành lý, đồ đạc",
         "topic": "Slide Bài 7"
       },
       {
-        "jp": "事務所",
+        "jp": "じむしょ",
         "reading": "じむしょ",
         "vi": "văn phòng",
         "topic": "Slide Bài 7"
