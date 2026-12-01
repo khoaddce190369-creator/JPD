@@ -2213,12 +2213,6 @@ const LESSONS = [
         "topic": "ST1: どこ？"
       },
       {
-        "jp": "中心",
-        "reading": "ちゅうしん",
-        "vi": "trung tâm",
-        "topic": "ST1: どこ？"
-      },
-      {
         "jp": "車",
         "reading": "くるま",
         "vi": "xe ô tô",
@@ -2390,12 +2384,6 @@ const LESSONS = [
         "jp": "いい",
         "reading": "いい",
         "vi": "tốt, được",
-        "topic": "ST2: どんなところ？"
-      },
-      {
-        "jp": "悪い",
-        "reading": "わるい",
-        "vi": "xấu, tệ",
         "topic": "ST2: どんなところ？"
       },
       {
@@ -2649,30 +2637,6 @@ const LESSONS = [
         "reading": "かかります",
         "vi": "mất (thời gian / chi phí)",
         "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "〜週間 / 〜か月 / 〜年間",
-        "reading": "しゅうかん / かげつ / ねんかん",
-        "vi": "~ tuần / ~ tháng / ~ năm",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "外国",
-        "reading": "がいこく",
-        "vi": "nước ngoài",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "男の人 / 女の人",
-        "reading": "おとこのひと / おんなのひと",
-        "vi": "người đàn ông / phụ nữ",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "〜区 / 〜市",
-        "reading": "く / し",
-        "vi": "quận ~ / thành phố ~",
-        "topic": "Từ ghép Kanji"
       }
     ],
     "grammar": [
@@ -3384,66 +3348,6 @@ const LESSONS = [
         "reading": "それはよかったですね",
         "vi": "thế thì tốt nhỉ",
         "topic": "もう一度聞こう"
-      },
-      {
-        "jp": "お菓子",
-        "reading": "おかし",
-        "vi": "bánh kẹo",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "眠い",
-        "reading": "ねむい",
-        "vi": "buồn ngủ",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "忘れます［忘れる］",
-        "reading": "わすれます",
-        "vi": "quên",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "結婚・します",
-        "reading": "けっこんします",
-        "vi": "kết hôn",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "電気屋",
-        "reading": "でんきや",
-        "vi": "cửa hàng đồ điện",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "遊園地",
-        "reading": "ゆうえんち",
-        "vi": "công viên giải trí",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "美容院",
-        "reading": "びよういん",
-        "vi": "tiệm làm tóc",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "見学",
-        "reading": "けんがく",
-        "vi": "tham quan học tập",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "休日",
-        "reading": "きゅうじつ",
-        "vi": "ngày nghỉ",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "先日",
-        "reading": "せんじつ",
-        "vi": "hôm trước",
-        "topic": "Từ ghép Kanji"
       }
     ],
     "grammar": [
@@ -4271,94 +4175,10 @@ const LESSONS = [
         "topic": "もう一度聞こう"
       },
       {
-        "jp": "〜冊",
-        "reading": "さつ",
-        "vi": "~ quyển (sách, tạp chí, từ điển)",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "〜本",
-        "reading": "ほん / ぼん / ぽん",
-        "vi": "~ cây, chai (vật thon dài)",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "切手",
-        "reading": "きって",
-        "vi": "tem thư",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "はがき",
-        "reading": "はがき",
-        "vi": "bưu thiếp",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "薬",
-        "reading": "くすり",
-        "vi": "thuốc",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "遅い",
-        "reading": "おそい",
-        "vi": "muộn",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "宿題",
-        "reading": "しゅくだい",
-        "vi": "bài tập về nhà",
-        "topic": "Slide / Bài tập"
-      },
-      {
         "jp": "プレゼント",
         "reading": "プレゼント",
         "vi": "quà tặng",
         "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "辞書",
-        "reading": "じしょ",
-        "vi": "từ điển",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "新聞",
-        "reading": "しんぶん",
-        "vi": "báo chí",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "読書",
-        "reading": "どくしょ",
-        "vi": "đọc sách",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "会話",
-        "reading": "かいわ",
-        "vi": "hội thoại",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "帰国",
-        "reading": "きこく",
-        "vi": "về nước",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "言葉",
-        "reading": "ことば",
-        "vi": "từ vựng, lời nói",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "言語",
-        "reading": "げんご",
-        "vi": "ngôn ngữ",
-        "topic": "Từ ghép Kanji"
       }
     ],
     "grammar": [
@@ -5303,117 +5123,9 @@ const LESSONS = [
         "topic": "もう一度聞こう"
       },
       {
-        "jp": "ピアノ",
-        "reading": "ピアノ",
-        "vi": "đàn piano",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "牛肉",
-        "reading": "ぎゅうにく",
-        "vi": "thịt bò",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "豚肉",
-        "reading": "ぶたにく",
-        "vi": "thịt heo",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "鶏肉",
-        "reading": "とりにく",
-        "vi": "thịt gà",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "野菜",
-        "reading": "やさい",
-        "vi": "rau củ",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "料理",
-        "reading": "りょうり",
-        "vi": "món ăn / nấu ăn",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "料金",
-        "reading": "りょうきん",
-        "vi": "tiền phí, cước phí",
-        "topic": "Từ ghép Kanji"
-      },
-      {
-        "jp": "立ちます［立つ］",
-        "reading": "たちます",
-        "vi": "đứng",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "座ります［座る］",
-        "reading": "すわります",
-        "vi": "ngồi",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "急ぎます［急ぐ］",
-        "reading": "いそぎます",
-        "vi": "vội, khẩn trương",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "呼びます［呼ぶ］",
-        "reading": "よびます",
-        "vi": "gọi (người)",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "待ちます［待つ］",
-        "reading": "まちます",
-        "vi": "đợi, chờ",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "送ります［送る］",
-        "reading": "おくります",
-        "vi": "gửi",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "運びます［運ぶ］",
-        "reading": "はこびます",
-        "vi": "mang vác, vận chuyển",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "荷物",
-        "reading": "にもつ",
-        "vi": "hành lý, đồ đạc",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "泳ぎます［泳ぐ］",
-        "reading": "およぎます",
-        "vi": "bơi",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "事務所",
-        "reading": "じむしょ",
-        "vi": "văn phòng",
-        "topic": "Slide / Bài tập"
-      },
-      {
         "jp": "本屋",
         "reading": "ほんや",
         "vi": "hiệu sách",
-        "topic": "Slide / Bài tập"
-      },
-      {
-        "jp": "花屋",
-        "reading": "はなや",
-        "vi": "cửa hàng hoa",
         "topic": "Slide / Bài tập"
       }
     ],
