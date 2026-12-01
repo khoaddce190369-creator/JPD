@@ -2637,6 +2637,30 @@ const LESSONS = [
         "reading": "かかります",
         "vi": "mất (thời gian / chi phí)",
         "topic": "Slide / Bài tập"
+      },
+      {
+        "jp": "〜週間 / 〜か月 / 〜年間",
+        "reading": "しゅうかん / かげつ / ねんかん",
+        "vi": "~ tuần / ~ tháng / ~ năm",
+        "topic": "Slide Bài 4"
+      },
+      {
+        "jp": "〜区 / 〜市",
+        "reading": "く / し",
+        "vi": "quận ~ / thành phố ~",
+        "topic": "Kanji 4 • Speaking & Đề thi"
+      },
+      {
+        "jp": "外国",
+        "reading": "がいこく",
+        "vi": "nước ngoài",
+        "topic": "Từ ghép Kanji 4 • Đề thi"
+      },
+      {
+        "jp": "男の人 / 女の人",
+        "reading": "おとこのひと / おんなのひと",
+        "vi": "người đàn ông / phụ nữ",
+        "topic": "Từ ghép Kanji 4 • Đề thi"
       }
     ],
     "grammar": [
@@ -3348,6 +3372,60 @@ const LESSONS = [
         "reading": "それはよかったですね",
         "vi": "thế thì tốt nhỉ",
         "topic": "もう一度聞こう"
+      },
+      {
+        "jp": "ねむい",
+        "reading": "ねむい",
+        "vi": "buồn ngủ",
+        "topic": "Slide Bài 5"
+      },
+      {
+        "jp": "わすれます［わすれる］",
+        "reading": "わすれます",
+        "vi": "quên",
+        "topic": "Slide Bài 5"
+      },
+      {
+        "jp": "結婚・します",
+        "reading": "けっこんします",
+        "vi": "kết hôn",
+        "topic": "Bài tập Ngữ pháp 5"
+      },
+      {
+        "jp": "でんきや",
+        "reading": "でんきや",
+        "vi": "cửa hàng đồ điện",
+        "topic": "Slide Bài 5"
+      },
+      {
+        "jp": "遊園地",
+        "reading": "ゆうえんち",
+        "vi": "công viên giải trí",
+        "topic": "Bài tập Từ vựng 5"
+      },
+      {
+        "jp": "美容院",
+        "reading": "びよういん",
+        "vi": "tiệm làm tóc",
+        "topic": "Bài tập Từ vựng 5"
+      },
+      {
+        "jp": "見学",
+        "reading": "けんがく",
+        "vi": "tham quan học tập",
+        "topic": "Từ ghép Kanji 5 • Speaking"
+      },
+      {
+        "jp": "休日",
+        "reading": "きゅうじつ",
+        "vi": "ngày nghỉ",
+        "topic": "Từ ghép Kanji 5 • Đề thi"
+      },
+      {
+        "jp": "先日",
+        "reading": "せんじつ",
+        "vi": "hôm trước",
+        "topic": "Từ ghép Kanji 5 • Đề thi"
       }
     ],
     "grammar": [
@@ -4179,6 +4257,84 @@ const LESSONS = [
         "reading": "プレゼント",
         "vi": "quà tặng",
         "topic": "Slide / Bài tập"
+      },
+      {
+        "jp": "〜冊",
+        "reading": "さつ",
+        "vi": "~ quyển (sách, tạp chí, từ điển)",
+        "topic": "Slide Bài 6"
+      },
+      {
+        "jp": "〜本",
+        "reading": "ほん / ぼん / ぽん",
+        "vi": "~ cây, chai (vật thon dài)",
+        "topic": "Slide Bài 6 • Speaking"
+      },
+      {
+        "jp": "切手",
+        "reading": "きって",
+        "vi": "tem thư",
+        "topic": "Slide Bài 6"
+      },
+      {
+        "jp": "はがき",
+        "reading": "はがき",
+        "vi": "bưu thiếp",
+        "topic": "Slide Bài 6"
+      },
+      {
+        "jp": "薬",
+        "reading": "くすり",
+        "vi": "thuốc",
+        "topic": "Slide Bài 6"
+      },
+      {
+        "jp": "遅い",
+        "reading": "おそい",
+        "vi": "muộn",
+        "topic": "Slide & Bài tập 6"
+      },
+      {
+        "jp": "宿題",
+        "reading": "しゅくだい",
+        "vi": "bài tập về nhà",
+        "topic": "Slide & PT Bài 6"
+      },
+      {
+        "jp": "辞書",
+        "reading": "じしょ",
+        "vi": "từ điển",
+        "topic": "Slide & Kanji 6"
+      },
+      {
+        "jp": "新聞",
+        "reading": "しんぶん",
+        "vi": "báo chí",
+        "topic": "Từ ghép Kanji 6 • Đề thi"
+      },
+      {
+        "jp": "会話",
+        "reading": "かいわ",
+        "vi": "hội thoại",
+        "topic": "Từ ghép Kanji 6 • Đề thi"
+      },
+      {
+        "jp": "帰国",
+        "reading": "きこく",
+        "vi": "về nước",
+        "topic": "Từ ghép Kanji 6 • Đề thi"
+      },
+      {
+        "jp": "言葉",
+        "reading": "ことば",
+        "vi": "từ vựng, lời nói",
+        "topic": "Từ ghép Kanji 6 • Bài tập"
+      },
+      {
+        "jp": "言語",
+        "reading": "げんご",
+        "vi": "ngôn ngữ",
+        "topic": "Từ ghép Kanji 6–7 • Đề thi"
       }
     ],
     "grammar": [
@@ -5127,6 +5283,72 @@ const LESSONS = [
         "reading": "ほんや",
         "vi": "hiệu sách",
         "topic": "Slide / Bài tập"
+      },
+      {
+        "jp": "花屋",
+        "reading": "はなや",
+        "vi": "cửa hàng hoa",
+        "topic": "Bài tập Ngữ pháp 7"
+      },
+      {
+        "jp": "立ちます［立つ］",
+        "reading": "たちます",
+        "vi": "đứng",
+        "topic": "Slide Bài 7"
+      },
+      {
+        "jp": "すわります［すわる］",
+        "reading": "すわります",
+        "vi": "ngồi",
+        "topic": "Slide Bài 7"
+      },
+      {
+        "jp": "いそぎます［いそぐ］",
+        "reading": "いそぎます",
+        "vi": "vội, khẩn trương",
+        "topic": "Bài tập Ngữ pháp 7"
+      },
+      {
+        "jp": "よびます［よぶ］",
+        "reading": "よびます",
+        "vi": "gọi (người)",
+        "topic": "Slide Bài 7"
+      },
+      {
+        "jp": "待ちます［待つ］",
+        "reading": "まちます",
+        "vi": "đợi, chờ",
+        "topic": "Slot 30 • Speaking"
+      },
+      {
+        "jp": "おくります［おくる］",
+        "reading": "おくります",
+        "vi": "gửi",
+        "topic": "Slide Bài 7"
+      },
+      {
+        "jp": "運びます［運ぶ］",
+        "reading": "はこびます",
+        "vi": "mang vác, vận chuyển",
+        "topic": "Slide Bài 7"
+      },
+      {
+        "jp": "荷物",
+        "reading": "にもつ",
+        "vi": "hành lý, đồ đạc",
+        "topic": "Slide Bài 7"
+      },
+      {
+        "jp": "事務所",
+        "reading": "じむしょ",
+        "vi": "văn phòng",
+        "topic": "Slide Bài 7"
+      },
+      {
+        "jp": "料金",
+        "reading": "りょうきん",
+        "vi": "tiền phí, cước phí",
+        "topic": "Từ ghép Kanji 7 • Đề thi"
       }
     ],
     "grammar": [
