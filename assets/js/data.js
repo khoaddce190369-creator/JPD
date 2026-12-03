@@ -2441,7 +2441,7 @@ const LESSONS = [
         "topic": "ST2: どんなところ？"
       },
       {
-        "jp": "親切（な）",
+        "jp": "しんせつ（な）",
         "reading": "しんせつ",
         "vi": "tốt bụng, thân thiện",
         "topic": "ST2: どんなところ？"
@@ -2489,7 +2489,7 @@ const LESSONS = [
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "暖かい",
+        "jp": "あたたかい（てんき）",
         "reading": "あたたかい",
         "vi": "ấm (thời tiết)",
         "topic": "ST3: 季節・料理"
@@ -2501,13 +2501,13 @@ const LESSONS = [
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "暑い",
+        "jp": "あつい（てんき）",
         "reading": "あつい",
         "vi": "nóng (thời tiết)",
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "寒い",
+        "jp": "さむい",
         "reading": "さむい",
         "vi": "lạnh (thời tiết)",
         "topic": "ST3: 季節・料理"
@@ -2525,13 +2525,13 @@ const LESSONS = [
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "あたたかい",
+        "jp": "あたたかい（たべもの）",
         "reading": "あたたかい",
         "vi": "ấm (đồ ăn/uống)",
         "topic": "ST3: 季節・料理"
       },
       {
-        "jp": "あつい",
+        "jp": "あつい（たべもの）",
         "reading": "あつい",
         "vi": "nóng (đồ ăn/chạm vào)",
         "topic": "ST3: 季節・料理"
@@ -3164,7 +3164,7 @@ const LESSONS = [
         "topic": "ST2: 休みの後で"
       },
       {
-        "jp": "風邪",
+        "jp": "かぜ",
         "reading": "かぜ",
         "vi": "bệnh cúm, cảm",
         "topic": "ST2: 休みの後で"
@@ -3983,7 +3983,7 @@ const LESSONS = [
         "topic": "ST1: 一緒に行きませんか"
       },
       {
-        "jp": "用事",
+        "jp": "ようじ",
         "reading": "ようじ",
         "vi": "công chuyện, việc bận",
         "topic": "ST1: 一緒に行きませんか"
@@ -4907,7 +4907,7 @@ const LESSONS = [
         "topic": "ST1: 道がわかりません"
       },
       {
-        "jp": "下",
+        "jp": "した",
         "reading": "した",
         "vi": "dưới",
         "topic": "ST1: 道がわかりません"
