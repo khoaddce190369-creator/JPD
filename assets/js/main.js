@@ -15,6 +15,7 @@ function renderView(view) {
   else if (view === "speaking") renderSpeaking();
   else if (view === "exam") renderExamHome();
   else if (view === "practice") renderPracticeHub();
+  else if (view === "print-docs") renderPrintWorkbooks();
   else if (view.startsWith("lesson-")) renderLesson(Number(view.split("-")[1]));
 }
 

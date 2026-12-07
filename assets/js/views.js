@@ -90,6 +90,7 @@ function renderHome() {
         <button class="btn btn-secondary btn-lg" id="goPractice">Small Test 1 &amp; 2</button>
         <button class="btn btn-secondary btn-lg" id="goExam">Mock Test FE (30 câu)</button>
         <button class="btn btn-secondary btn-lg" id="goCounting">Học đếm tiếng Nhật</button>
+        <button class="btn btn-secondary btn-lg" id="goPrintDocs">Tài liệu in (4–7)</button>
       </div>
 
       <!-- Core JPD123 Lessons (4-7) -->
@@ -127,6 +128,8 @@ function renderHome() {
   document.getElementById("goPractice").onclick = () => renderPracticeHub();
   document.getElementById("goSpeaking").onclick = () => renderSpeaking();
   document.getElementById("goExam").onclick = () => renderExamHome();
+  const goPrintDocs = document.getElementById("goPrintDocs");
+  if (goPrintDocs) goPrintDocs.onclick = () => renderPrintWorkbooks();
 
   document.querySelectorAll(".open-lesson-btn").forEach(btn => {
     btn.onclick = (e) => {

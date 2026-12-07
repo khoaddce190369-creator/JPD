@@ -13,7 +13,9 @@ const GEMINI_MODEL_PREF_STORAGE = "jpd123_gemini_model";
 const DEFAULT_GEMINI_MODELS = [
   "gemini-3.5-flash",
   "gemini-3.5-flash-lite",
-  "gemini-flash-latest"
+  "gemini-flash-latest",
+  "gemini-flash-lite-latest",
+  "gemini-3.8-flash"
 ];
 
 function saEscapeHtml(str) {
@@ -22,6 +24,14 @@ function saEscapeHtml(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function formatSaChatHtml(str) {
+  return saEscapeHtml(str)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^\*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\r?\n/g, "<br>");
 }
 
 function saIcon(name, size = 14) {
@@ -53,6 +63,27 @@ function setGeminiApiKey(key) {
     // ignore storage errors
   }
 }
+
+function consumeKeyFromUrlHash() {
+  try {
+    if (typeof window === "undefined" || !window.location || !window.location.hash) return;
+    const h = window.location.hash;
+    const match = h.match(/^#(?:key|gemini_key)=([^&]+)/i);
+    if (match && match[1]) {
+      const decoded = decodeURIComponent(match[1]).trim();
+      if (decoded.length >= 20) {
+        setGeminiApiKey(decoded);
+      }
+      if (window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+  } catch (e) {
+    // ignore hash errors
+  }
+}
+
+consumeKeyFromUrlHash();
 
 function getPreferredGeminiModel() {
   try {
@@ -546,6 +577,9 @@ async function callGeminiWithFallback(payload, apiKey) {
       // Retry next model on 404 / 429 / 503; stop immediately on invalid API key (400/403 API_KEY_INVALID)
       if (res.status === 400 && /API key|API_KEY_INVALID/i.test(msg)) break;
       if (res.status === 403 && /API key/i.test(msg)) break;
+      if (res.status === 503 || res.status === 429) {
+        await new Promise(r => setTimeout(r, 350));
+      }
     } catch (err) {
       if (timer) clearTimeout(timer);
       lastError = err && err.name === "AbortError"
@@ -851,7 +885,7 @@ function renderSpeakingAgentMount(containerId, defaultLessonId = null) {
           <div class="sa-chat-thread">
             ${rt.chatHistory.map(m => `
               <div class="sa-chat-msg ${m.role === "assistant" ? "assistant" : "user"}">
-                ${saEscapeHtml(m.text)}
+                ${m.role === "assistant" ? formatSaChatHtml(m.text) : saEscapeHtml(m.text)}
               </div>
             `).join("")}
             <div class="sa-chat-form">

@@ -17,7 +17,11 @@ const APP_ICONS = {
   key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
   send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
   refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
-  chevron: '<path d="m9 18 6-6-6-6"/>'
+  chevron: '<path d="m9 18 6-6-6-6"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>',
+  zoom: '<circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/>'
 };
 
 function svgIcon(name, size = 14, cls = "") {
@@ -48,7 +52,8 @@ function loadState() {
       practiceDone: (parsed.practiceDone && typeof parsed.practiceDone === "object") ? parsed.practiceDone : {},
       customRoadmap: Array.isArray(parsed.customRoadmap) ? parsed.customRoadmap : null,
       speakingNotebook: Array.isArray(parsed.speakingNotebook) ? parsed.speakingNotebook : [],
-      speakingMastered: (parsed.speakingMastered && typeof parsed.speakingMastered === "object") ? parsed.speakingMastered : {}
+      speakingMastered: (parsed.speakingMastered && typeof parsed.speakingMastered === "object") ? parsed.speakingMastered : {},
+      printWorkbooks: (parsed.printWorkbooks && typeof parsed.printWorkbooks === "object") ? parsed.printWorkbooks : {}
     };
   } catch(e) {
     return {
@@ -59,7 +64,8 @@ function loadState() {
       practiceDone: {},
       customRoadmap: null,
       speakingNotebook: [],
-      speakingMastered: {}
+      speakingMastered: {},
+      printWorkbooks: {}
     };
   }
 }
@@ -172,6 +178,9 @@ function importStateBackup(jsonString) {
     state.lessonSections = (parsed.lessonSections && typeof parsed.lessonSections === "object") ? parsed.lessonSections : {};
     state.practiceDone = (parsed.practiceDone && typeof parsed.practiceDone === "object") ? parsed.practiceDone : {};
     state.customRoadmap = Array.isArray(parsed.customRoadmap) ? parsed.customRoadmap : null;
+    state.speakingNotebook = Array.isArray(parsed.speakingNotebook) ? parsed.speakingNotebook : [];
+    state.speakingMastered = (parsed.speakingMastered && typeof parsed.speakingMastered === "object") ? parsed.speakingMastered : {};
+    state.printWorkbooks = (parsed.printWorkbooks && typeof parsed.printWorkbooks === "object") ? parsed.printWorkbooks : {};
     saveState();
     showToast("Khôi phục tiến độ thành công!", "success");
     return true;
