@@ -259,7 +259,7 @@ const PRINT_VOCAB_DATA = [
           { label: "{例|れい}", image: "assets/print_docs/v5_ex1_0.png", text: "（ {洗濯|せんたく}します ）。", fixed: true },
           { label: "①", image: "assets/print_docs/v5_ex1_1.png", text: "（ [[v1]] ）。", answers: ["そうじします", "掃除します"] },
           { label: "②", image: "assets/print_docs/v5_ex1_2.png", text: "{料理|りょうり}を（ [[v2]] ）。", answers: ["つくります", "作ります"] },
-          { label: "③", image: "assets/print_docs/v5_ex1_3.png", text: "レストランで（ [[v3]] ）。", answers: ["しょくじします", "食事します"] },
+          { label: "③", image: "assets/print_docs/v5_ex1_3.png", text: "レストランで（ [[v3]] ）。", answers: ["しょくじします", "食事します", "しょくじをします", "食事をします"] },
           { label: "④", image: "assets/print_docs/v5_ex1_4.png", text: "（ [[v4]] ）。", answers: ["かいものをします", "買い物をします", "かいものします", "買い物します"] },
           { label: "⑤", image: "assets/print_docs/v5_ex1_5.png", text: "{恋人|こいびと}に（ [[v5]] ）。", answers: ["あいます", "会います"] },
           { label: "⑥", image: "assets/print_docs/v5_ex1_6.png", text: "{山|やま}に（ [[v6]] ）。", answers: ["のぼります", "登ります"] },
@@ -280,7 +280,7 @@ const PRINT_VOCAB_DATA = [
           }
         ],
         table: {
-          headers: ["おととい", "きのう", "きょう", "あした", "あさって"],
+          headers: null,
           rows: [
             [
               { text: "おととい" },
