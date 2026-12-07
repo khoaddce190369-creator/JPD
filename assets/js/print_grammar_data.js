@@ -461,7 +461,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g4_s2_1",
         pageLabel: "Trang 6 (p.24)",
         badge: "まとめ練習",
-        title: "1. 文の形の変化（修飾・否定）",
+        title: "1.",
         example: "{例|れい}）{私|わたし}の{町|まち}に（ {大|おお}きいです → {大|おお}きい ）{公園|こうえん}があります。",
         type: "fill_inline",
         items: [
@@ -493,7 +493,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g4_s2_2",
         pageLabel: "Trang 6 (p.24)",
         badge: "まとめ練習",
-        title: "2. 言葉を並べて文を作りましょう",
+        title: "2.",
         example: "{例|れい}）【 ここ ／ です ／ {町|まち} ／ {静|しず}か 】 → ここは{静|しず}かな{町|まち}です。",
         type: "lines_fill",
         items: [
@@ -538,7 +538,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g4_s2_3",
         pageLabel: "Trang 6–7 (p.24–25)",
         badge: "まとめ練習",
-        title: "3. 会話の質問文を完成させましょう",
+        title: "3.",
         example: "{例|れい}）A：パクさんの{誕生日|たんじょうび}は <u>いつですか</u>。\nB：10{月|がつ}4{日|よっか}です。",
         type: "fill_inline",
         items: [
@@ -567,11 +567,8 @@ const PRINT_GRAMMAR_DATA = [
         id: "g4_s2_4",
         pageLabel: "Trang 7 (p.25)",
         badge: "まとめ練習",
-        title: "4. （　）に助詞などを入れましょう",
+        title: "4.",
         example: "{例|れい}）{私|わたし}（ は ）パクです。",
-        image: "assets/print_docs/g4_p4_sun.png",
-        imgSize: "compact",
-        footnote: "ローマ ＝ Rome / 罗马 / 로마",
         type: "fill_inline",
         items: [
           {
@@ -582,10 +579,11 @@ const PRINT_GRAMMAR_DATA = [
               p5: ["か"], p6: ["ら"], p7: ["ま"], p8: ["で"], p9: ["で"],
               p10: ["は"], p11: ["に"], p12: ["が"], p13: ["が"]
             },
-            note: "Lưu ý: (東京)(か)(ら) ローマ(ま)(で) mỗi ô 1 ký tự như bản in."
+            note: "ローマ ＝ Rome / 罗马 / 로마"
           },
           {
             num: "②",
+            image: "assets/print_docs/g4_p4_sun.png",
             text: "A：{暑|あつ}いです（ [[q1]] ）。\nB：そうです（ [[q2]] ）。\nA：アンナさんの{国|くに}は8{月|がつ}、{暑|あつ}いですか。\nB：いいえ、あまり{暑|あつ}くないです。{雨|あめ}（ [[q3]] ）{多|おお}いです。\nA：そうですか。\nB：カルロスさんの{国|くに}（ [[q4]] ）どうですか。\nA：{私|わたし}の{国|くに}は8{月|がつ}、とても{天気|てんき}（ [[q5]] ）いいです。\nB：へえ。",
             blanks: {
               q1: ["ね"], q2: ["ね"], q3: ["が"], q4: ["は"], q5: ["が"]
@@ -603,7 +601,7 @@ const PRINT_GRAMMAR_DATA = [
         items: [
           {
             num: "",
-            prompt: "Hãy viết bài giới thiệu về đất nước và thành phố của bạn:",
+            prompt: "",
             rows: 7,
             sample: "私の国はベトナムです。私の町はハノイです。ハノイはベトナムの北です。とてもにぎやかな町です。人や車が多いですが、いいところです。古いお寺やきれいな湖があります。夏はとても暑いですが、冬は少し寒いです。ぜひ来てください。"
           }
@@ -651,9 +649,9 @@ const PRINT_GRAMMAR_DATA = [
         id: "g5_s1_1",
         pageLabel: "Trang 10 (p.28)",
         badge: "基本練習",
-        title: "1. 動詞の形（ます・ました・ません・ませんでした）",
+        title: "1.",
         type: "table_fill",
-        headers: ["～ます", "～ました", "～ません", "～ませんでした"],
+        headers: null,
         rows: [
           [
             { text: "{行|い}きます" },
@@ -780,9 +778,9 @@ const PRINT_GRAMMAR_DATA = [
         id: "g5_s1_4",
         pageLabel: "Trang 11 (p.29)",
         badge: "基本練習",
-        title: "4. 形容詞・名詞の過去形・否定形",
+        title: "4.",
         type: "table_fill",
-        headers: ["現在・肯定", "過去・肯定", "現在・否定", "過去・否定"],
+        headers: null,
         rows: [
           [
             { text: "{高|たか}いです" },
@@ -993,7 +991,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g5_s2_1",
         pageLabel: "Trang 14 (p.32)",
         badge: "まとめ練習",
-        title: "1. {箱|はこ}の{言葉|ことば}を{使|つか}って、{文|ぶん}を{完成|かんせい}させましょう",
+        title: "1.",
         type: "multi_passage_fill",
         passages: [
           {
@@ -1044,7 +1042,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g5_s2_2",
         pageLabel: "Trang 15 (p.33)",
         badge: "まとめ練習",
-        title: "2. 会話の質問・文を完成させましょう",
+        title: "2.",
         example: "{例|れい}）A：イさんの{誕生日|たんじょうび}は <u>いつですか</u>。\nB：3{月|がつ}10{日|とおか}です。",
         type: "fill_inline",
         items: [
@@ -1085,7 +1083,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g5_s2_3",
         pageLabel: "Trang 15 (p.33)",
         badge: "まとめ練習",
-        title: "3. （　）に助詞を入れましょう",
+        title: "3.",
         example: "{例|れい}）{私|わたし}（ は ）パクです。",
         type: "fill_inline",
         items: [
@@ -1113,14 +1111,14 @@ const PRINT_GRAMMAR_DATA = [
         type: "free_write",
         items: [
           {
-            num: "1",
+            num: "{週末|しゅうまつ}の{話|はなし}",
             image: "assets/print_docs/g5_free1.png",
             prompt: "{週末|しゅうまつ}はどうでしたか。",
             rows: 5,
             sample: "週末はとても楽しかったです。土曜日、友達と新宿へ映画を見に行きました。映画はとてもおもしろかったです。それから、レストランで晩ごはんを食べました。日曜日、うちでゆっくり休みました。"
           },
           {
-            num: "2",
+            num: "{今度|こんど}の{休|やす}みに",
             image: "assets/print_docs/g5_free2.png",
             prompt: "{日本|にほん}でどこへ{行|い}きたいですか。どうしてですか。",
             rows: 5,
@@ -1494,7 +1492,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g6_s2_1",
         pageLabel: "Trang 20 (p.38)",
         badge: "まとめ練習",
-        title: "1. 動詞の形を変えましょう",
+        title: "1.",
         type: "fill_inline",
         items: [
           {
@@ -1514,7 +1512,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g6_s2_2",
         pageLabel: "Trang 21 (p.39)",
         badge: "まとめ練習",
-        title: "2. {疑問詞|ぎもんし}を{使|つか}って会話を完成させましょう",
+        title: "2.",
         wordBank: ["{何|なに}", "いつ", "{誰|だれ}", "どこ", "どちら", "どう"],
         example: "{例|れい}）A：スポーツで <u>{何|なに}がいちばん{好|す}きですか</u>。\nB：{野球|やきゅう}がいちばん{好|す}きです。",
         type: "fill_inline",
@@ -1555,7 +1553,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g6_s2_3",
         pageLabel: "Trang 21 (p.39)",
         badge: "まとめ練習",
-        title: "3. （　）に助詞などを入れましょう",
+        title: "3.",
         example: "{例|れい}）{私|わたし}（ は ）パクです。{学生|がくせい}（ × ）です。",
         type: "fill_inline",
         items: [
@@ -1598,8 +1596,8 @@ const PRINT_GRAMMAR_DATA = [
         items: [
           {
             num: "",
-            prompt: "Hoàn thành đoạn hội thoại A/B theo 6 khung tranh:",
-            rows: 14,
+            prompt: "",
+            rows: 16,
             sample: "A：ほしの美術館を知っていますか。（もうほしの美術館へ行きましたか。）\nB：いいえ、まだです。\nA：ほしの美術館のチケットが2枚あります。一緒に行きませんか。\nB：わあ、いいですね。行きましょう。\nA：いつがいいですか。あさってはどうですか。\nB：あさってはちょっと……。アルバイトがありますから。\nA：そうですか。じゃ、週末はどうですか。土曜日と日曜日とどちらがいいですか。\nB：そうですねえ、土曜日のほうがいいです。\nA：じゃ、土曜日にしましょう。電車とバスとどちらが早いですか。\nB：バスのほうが早いですよ。\nA：そうですか。じゃ、バスで行きましょう。何時に会いますか。\nB：10時はどうですか。\nA：10時ですね。わかりました。じゃ、土曜日、10時に会いましょう。楽しみです。"
           }
         ]
@@ -1731,7 +1729,7 @@ const PRINT_GRAMMAR_DATA = [
         badge: "基本練習",
         title: "3. テ{形|けい}",
         type: "table_fill",
-        headers: ["ます形", "テ形", "ます形", "テ形", "ます形", "テ形"],
+        headers: null,
         rows: [
           [
             { text: "<strong>1グループ</strong> {買|か}います" },
@@ -1851,7 +1849,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g7_s2_1",
         pageLabel: "Trang 26 (p.44)",
         badge: "まとめ練習",
-        title: "1. {箱|はこ}の形を選んで文を完成させましょう",
+        title: "1.",
         wordBank: ["～{方|かた}", "～ています", "～てください", "～ましょうか"],
         example: "{例|れい}）このケーキはおいしいですよ。ぜひ（ {食|た}べます → {食|た}べてください ）。",
         type: "fill_inline",
@@ -1887,7 +1885,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g7_s2_2",
         pageLabel: "Trang 26 (p.44)",
         badge: "まとめ練習",
-        title: "2. あります ・ います",
+        title: "2.",
         example: "{例|れい}）{駅|えき}の{前|まえ}にコンビニが[ <u>あります</u> ・ います ]。",
         type: "choice_inline",
         items: [
@@ -1902,7 +1900,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g7_s2_3",
         pageLabel: "Trang 27 (p.45)",
         badge: "まとめ練習",
-        title: "3. 会話の文を完成させましょう",
+        title: "3.",
         example: "{例|れい}）A：{誕生日|たんじょうび}は <u>いつですか</u>。\nB：3{月|がつ}10{日|とおか}です。",
         type: "fill_inline",
         items: [
@@ -1932,7 +1930,7 @@ const PRINT_GRAMMAR_DATA = [
         id: "g7_s2_4",
         pageLabel: "Trang 27 (p.45)",
         badge: "まとめ練習",
-        title: "4. （　）に助詞を入れましょう",
+        title: "4.",
         example: "{例|れい}）{私|わたし}（ は ）パクです。",
         type: "fill_inline",
         items: [

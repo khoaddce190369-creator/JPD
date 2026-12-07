@@ -3824,6 +3824,18 @@ table tbody tr:has(.vocab-check:checked) td:first-child {
   max-height: 95px;
 }
 
+.pw-inline-compass {
+  display: inline-flex;
+  vertical-align: middle;
+  margin: 4px 10px;
+  padding: 4px;
+}
+
+.pw-inline-compass img {
+  max-width: 72px;
+  max-height: 150px;
+}
+
 .pw-line-follow {
   margin-top: 4px;
   font-size: 14px;

@@ -63,14 +63,13 @@ const PRINT_VOCAB_DATA = [
         pageLabel: "Trang 2 (p.14)",
         badge: "確認しよう！・名詞",
         title: "1. ①～⑩は{何|なん}ですか。",
-        images: ["assets/print_docs/v4_ex1b_row1.png", "assets/print_docs/v4_ex1b_row2.png", "assets/print_docs/v4_ex1b_compass.png"],
-        imageLabels: [["①", "②", "③", "④"], ["⑤", "⑥", "⑦", "⑧"], ["⑨ ← 北・南 → ⑩"]],
-        imgSizes: ["", "", "compact"],
+        images: ["assets/print_docs/v4_ex1b_row1.png", "assets/print_docs/v4_ex1b_row2.png"],
+        imageLabels: [["①", "②", "③", "④"], ["⑤", "⑥", "⑦", "⑧"]],
         type: "fill_inline",
         items: [
           {
             num: "",
-            text: "①（ [[a1]] ）　②（ [[a2]] ）　③（ [[a3]] ）　④（ [[a4]] ）\n⑤（ [[a5]] ）　⑥（ [[a6]] ）　⑦（ [[a7]] ）　⑧（ [[a8]] ）\n⑨（ [[a9]] ）〔{北|きた}・{南|みなみ}の{左|ひだり}〕　⑩（ [[a10]] ）〔{北|きた}・{南|みなみ}の{右|みぎ}〕",
+            text: "①（ [[a1]] ）　②（ [[a2]] ）　③（ [[a3]] ）　④（ [[a4]] ）\n⑤（ [[a5]] ）　⑥（ [[a6]] ）　⑦（ [[a7]] ）　⑧（ [[a8]] ）\n⑨（ [[a9]] ） [[IMG:assets/print_docs/v4_ex1b_compass.png]] ⑩（ [[a10]] ）",
             blanks: {
               a1: ["でんしゃ", "電車"],
               a2: ["えき", "駅"],
@@ -162,7 +161,7 @@ const PRINT_VOCAB_DATA = [
         pageLabel: "Trang 3 (p.15)",
         badge: "反対の言葉",
         title: "6. {反対|はんたい}の{言葉|ことば}を□から{選|えら}びましょう。",
-        wordBank: ["a. あつい（済み）", "b. ちいさい", "c. ふるい", "d. しずか", "e. ゆうめい", "f. たかい", "g. すくない"],
+        wordBank: ["<s>a. あつい</s>", "b. ちいさい", "c. ふるい", "d. しずか", "e. ゆうめい", "f. たかい", "g. すくない"],
         example: "{例|れい}）さむい ⇔ （ a ）",
         type: "fill_inline",
         items: [
@@ -228,7 +227,7 @@ const PRINT_VOCAB_DATA = [
         items: [
           {
             num: "スポーツ",
-            prompt: "すき ⇔ きらい（{例|れい}：{私|わたし}は…）",
+            prompt: "すき ⇔ きらい",
             rows: 2,
             sample: "すき：サッカー、バドミントン ／ きらい：水泳"
           },
@@ -240,7 +239,7 @@ const PRINT_VOCAB_DATA = [
           },
           {
             num: "{今|いま}、ほしいもの",
-            prompt: "{今|いま}、ほしいものを{書|か}きましょう：",
+            prompt: "",
             rows: 2,
             sample: "新しいパソコン、カメラ、自転車"
           },
@@ -278,8 +277,8 @@ const PRINT_VOCAB_DATA = [
         type: "fill_inline",
         items: [
           {
-            num: "時間帯",
-            text: "①（ [[t1]] ）〔太陽〕　──▶　こんばん〔月〕",
+            num: "",
+            text: "①（ [[t1]] ）　────▶　こんばん",
             blanks: { t1: ["あさ", "きょうのあさ", "けさ"] }
           }
         ],
@@ -458,7 +457,7 @@ const PRINT_VOCAB_DATA = [
         badge: "時を表す言葉",
         title: "2. {時間|じかん}の{言葉|ことば}をひらがなで{書|か}きましょう。",
         type: "table_fill",
-        headers: ["過去 (◀)", "現在 (●)", "未来 (▶)"],
+        headers: null,
         rows: [
           [
             { text: "きのう" },
@@ -716,7 +715,7 @@ const PRINT_VOCAB_DATA = [
         pageLabel: "Trang 15 (p.27)",
         badge: "反対の言葉",
         title: "5. {反対|はんたい}の{言葉|ことば}を□から{選|えら}びましょう。",
-        wordBank: ["a. しめます（済み）", "b. なか", "c. もっていきます", "d. だします", "e. ひだり", "f. まえ"],
+        wordBank: ["<s>a. しめます</s>", "b. なか", "c. もっていきます", "d. だします", "e. ひだり", "f. まえ"],
         example: "{例|れい}）あけます ⇔ （ a ）",
         type: "fill_inline",
         items: [

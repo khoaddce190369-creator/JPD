@@ -31,12 +31,12 @@ function pwEscapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-// Convert {漢字|ふりがな} -> <ruby>漢字<rt>ふりがな</rt></ruby>, preserving safe <u> and <strong> tags
+// Convert {漢字|ふりがな} -> <ruby>漢字<rt>ふりがな</rt></ruby>, preserving safe <u>, <s>, and <strong> tags
 function pwRenderJp(str) {
   let s = String(str || "");
   // Protect allowed formatting tags
   const placeholders = [];
-  s = s.replace(/<\/?(?:u|strong)>/g, m => {
+  s = s.replace(/<\/?(?:u|s|strong)>/g, m => {
     const idx = placeholders.length;
     placeholders.push(m);
     return `@@TAG${idx}@@`;
@@ -49,7 +49,7 @@ function pwRenderJp(str) {
 }
 
 function pwStripRuby(str) {
-  return String(str || "").replace(/\{([^|{}]+)\|[^|{}]+\}/g, "$1").replace(/<\/?(?:u|strong)>/g, "");
+  return String(str || "").replace(/\{([^|{}]+)\|[^|{}]+\}/g, "$1").replace(/<\/?(?:u|s|strong)>/g, "");
 }
 
 function pwNormalize(str) {
@@ -345,7 +345,12 @@ function pwRenderTableHtml(secId, tableObj, isChecked, isRevealed) {
 
 function pwRenderFillInline(sec, isChecked, isRevealed) {
   const itemsHtml = (sec.items || []).map((it, idx) => {
-    const body = pwRenderFillInlineText(it.text, `${sec.id}_i${idx}`, it.blanks || {}, isChecked, isRevealed, !!it.openEnded);
+    const body = pwRenderFillInlineText(it.text, `${sec.id}_i${idx}`, it.blanks || {}, isChecked, isRevealed, !!it.openEnded)
+      .replace(/\[\[IMG:([^\]]+)\]\]/g, (_, src) => `
+        <button type="button" class="pw-img-btn pw-inline-compass" data-zoom-src="${pwEscapeHtml(src)}" title="Bấm để phóng to">
+          <img src="${pwEscapeHtml(src)}" alt="Hình minh họa" loading="eager" />
+        </button>
+      `);
     return `
       <div class="pw-item-row ${it.image ? "has-side-img" : ""}">
         <div class="pw-item-main">
@@ -357,7 +362,7 @@ function pwRenderFillInline(sec, isChecked, isRevealed) {
             <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="eager" />
           </button>
         ` : ""}
-        ${it.note ? `<div class="pw-item-note">${pwEscapeHtml(it.note)}</div>` : ""}
+        ${it.note ? `<div class="pw-item-note jp">${pwRenderJp(it.note)}</div>` : ""}
       </div>
     `;
   }).join("");
@@ -624,10 +629,12 @@ function pwRenderFreeWrite(sec, isRevealed) {
               </div>
             ` : ""}
             <div class="pw-free-body">
-              <div class="pw-free-prompt jp">
-                ${it.num ? `<span class="pw-num">${pwRenderJp(it.num)}</span>` : ""}
-                <span>${pwRenderJp(it.prompt)}</span>
-              </div>
+              ${it.num || it.prompt ? `
+                <div class="pw-free-prompt jp">
+                  ${it.num ? `<span class="pw-num">${pwRenderJp(it.num)}</span>` : ""}
+                  ${it.prompt ? `<span>${pwRenderJp(it.prompt)}</span>` : ""}
+                </div>
+              ` : ""}
               <textarea class="pw-textarea jp" rows="${it.rows || 4}" data-pw-input="${pwEscapeHtml(key)}" placeholder="Viết bài làm tiếng Nhật của bạn tại đây...">${pwEscapeHtml(val)}</textarea>
               ${isRevealed && it.sample ? `
                 <div class="pw-ans-block jp"><span class="pw-ans-lbl">Đáp án mẫu:</span><div class="pw-sample-pre">${pwEscapeHtml(it.sample)}</div></div>
