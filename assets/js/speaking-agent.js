@@ -1,11 +1,10 @@
 /* ============================================================
    speaking-agent.js — AI Speaking Agent 3 Cấp độ x 2 Chế độ
-   - Nguồn đề 100% từ kho hiện tại (không tự chế câu hỏi)
-   - Grounding cắt lát theo Bài (chống ảo giác, tiết kiệm token)
-   - Sổ ghi chú AI (localStorage) nhớ lỗi sai qua các phiên
-   - Cấp 1: Hỏi chữ -> Trả lời chữ
-   - Cấp 2: Hỏi Voice (TTS / Audio) -> Trả lời chữ
-   - Cấp 3: Hỏi Voice -> Ghi âm Voice (Gemini Multimodal Audio)
+   - Giao diện 1 khung chat trò chuyện Sensei AI <-> Học viên
+   - Tự đóng vai giáo viên điền chỗ 〜 (theo ngữ cảnh Cần Thơ / VN)
+     và gạch dưới phần thay thế để học viên dễ nắm bắt
+   - Chấm điểm tương đối qua Gemini AI (không hardcode đáp án cứng)
+   - Sổ ghi chú AI (localStorage) nhớ lỗi sai xuyên suốt các bài
    ============================================================ */
 
 const GEMINI_KEY_STORAGE = "jpd123_gemini_key";
@@ -71,9 +70,7 @@ function consumeKeyFromUrlHash() {
     const match = h.match(/^#(?:key|gemini_key)=([^&]+)/i);
     if (match && match[1]) {
       const decoded = decodeURIComponent(match[1]).trim();
-      if (decoded.length >= 20) {
-        setGeminiApiKey(decoded);
-      }
+      if (decoded.length >= 20) setGeminiApiKey(decoded);
       if (window.history && typeof window.history.replaceState === "function") {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
       }
@@ -105,7 +102,269 @@ function setPreferredGeminiModel(model) {
 }
 
 /* ============================================================
-   1. QUESTION POOL BUILDER (STRICTLY FROM EXISTING DATA)
+   1. TEACHER ROLE SLOT INSTANTIATION (CẦN THƠ / VIỆT NAM)
+   ============================================================ */
+function u(text) {
+  return { u: text };
+}
+
+// Danh sách biến thể tự nhiên theo ngữ cảnh sinh viên Việt Nam (Cần Thơ, HCM, Hà Nội, Đà Nẵng, FPT)
+const QUESTION_VARIANTS = {
+  // Bài 4
+  "L4-fpt-1": [
+    { parts: [u("カントー"), "から", u("ホーチミン"), "までどのくらいですか。"], hint: "Từ Cần Thơ đến TP.HCM mất bao lâu?" },
+    { parts: [u("うち"), "から", u("FPT大学"), "までどのくらいですか。"], hint: "Từ nhà bạn đến Đại học FPT mất bao lâu?" },
+    { parts: [u("ハノイ"), "から", u("ホーチミン"), "までどのくらいですか。"], hint: "Từ Hà Nội đến TP.HCM mất bao lâu?" }
+  ],
+  "L4-fpt-2": [
+    { parts: [u("カントー"), "から", u("ホーチミン"), "まで", u("バス"), "でどのくらいですか。"], hint: "Từ Cần Thơ đi TP.HCM bằng xe khách mất khoảng bao lâu?" },
+    { parts: [u("うち"), "から", u("学校"), "まで", u("バイク"), "でどのくらいですか。"], hint: "Từ nhà đến trường bằng xe máy mất bao lâu?" },
+    { parts: [u("ハノイ"), "から", u("ダナン"), "まで", u("飛行機"), "でどのくらいですか。"], hint: "Từ Hà Nội đến Đà Nẵng bằng máy bay mất khoảng bao lâu?" }
+  ],
+  "L4-fpt-3": [
+    { parts: [u("カントー"), "はどんな", u("まち"), "ですか。"], hint: "Cần Thơ là thành phố như thế nào?" },
+    { parts: [u("ベトナム"), "はどんな", u("国"), "ですか。"], hint: "Việt Nam là đất nước như thế nào?" },
+    { parts: [u("FPT大学"), "はどんな", u("大学"), "ですか。"], hint: "Đại học FPT là ngôi trường như thế nào?" }
+  ],
+  "L4-fpt-4": [
+    { parts: [u("あなた"), "のまち（", u("カントー"), "）はどんなところですか。"], hint: "Thành phố nơi bạn sống là nơi như thế nào?" }
+  ],
+  "L4-fpt-5": [
+    { parts: [u("カントーの天気（てんき）"), "はどうですか。"], hint: "Thời tiết ở Cần Thơ thế nào?" },
+    { parts: [u("ベトナムの食べ物（たべもの）"), "はどうですか。"], hint: "Đồ ăn Việt Nam thế nào?" },
+    { parts: [u("日本語の勉強"), "はどうですか。"], hint: "Việc học tiếng Nhật thế nào?" }
+  ],
+  "L4-fpt-6": [
+    { parts: [u("あなた"), "のまちはにぎやかですか。"], hint: "Thành phố bạn ở có nhộn nhịp không?" }
+  ],
+  "L4-fpt-7": [
+    { parts: [u("あなた"), "のまちは大きいですか。"], hint: "Thành phố bạn ở có lớn không?" }
+  ],
+  "L4-fpt-8": [
+    { parts: [u("あなた"), "のまちに", u("おてら"), "がありますか。"], hint: "Ở thành phố của bạn có chùa không?" },
+    { parts: [u("あなた"), "のまちに", u("大きい公園（こうえん）"), "がありますか。"], hint: "Ở thành phố bạn ở có công viên lớn không?" },
+    { parts: [u("あなた"), "のまちに", u("きょうかい"), "がありますか。"], hint: "Ở thành phố bạn ở có nhà thờ không?" }
+  ],
+  "L4-fpt-9": [
+    { parts: [u("カントー"), "は", u("4月"), "、あついですか。"], hint: "Ở Cần Thơ vào tháng 4 có nóng không?" },
+    { parts: [u("ハノイ"), "は", u("ふゆ（12月）"), "、さむいですか。"], hint: "Hà Nội vào mùa đông có lạnh không?" },
+    { parts: [u("ダナン"), "は", u("なつ"), "、どうですか。"], hint: "Đà Nẵng vào mùa hè thế nào?" }
+  ],
+  "L4-talk-14": [
+    { parts: [u("カントー"), "は どんなまちですか？"], hint: "Cần Thơ là thành phố như thế nào?" },
+    { parts: [u("ホーチミン市"), "は どうですか？"], hint: "TP.HCM như thế nào?" }
+  ],
+  "L4-talk-17": [
+    { parts: ["あなたのまちに ", u("かわ"), "が ありますか？"], hint: "Ở thành phố bạn có sông không? (vd: Cần Thơ có sông lớn...)" },
+    { parts: ["あなたのまちに ", u("おてら"), "が ありますか？"], hint: "Ở thành phố bạn có chùa không?" }
+  ],
+  "L4-talk-20": [
+    { parts: [u("ベトナム"), "は どんな国ですか？"], hint: "Việt Nam là đất nước như thế nào?" }
+  ],
+
+  // Bài 5
+  "L5-fpt-1": [
+    { parts: [u("きのう"), "、", u("あなた"), "は何をしましたか。"], hint: "Hôm qua bạn đã làm gì?" },
+    { parts: [u("せんしゅう"), "、", u("あなた"), "は何をしましたか。"], hint: "Tuần trước bạn đã làm gì?" }
+  ],
+  "L5-fpt-3": [
+    { parts: ["せんしゅう、", u("あなた"), "はだれと", u("ごはんを食べましたか"), "。"], hint: "Tuần trước bạn đã ăn cơm với ai?" },
+    { parts: ["せんしゅう、", u("あなた"), "はだれと", u("あそびましたか"), "。"], hint: "Tuần trước bạn đã đi chơi với ai?" }
+  ],
+  "L5-fpt-4": [
+    { parts: [u("あなた"), "はきのう、どうして", u("カフェへ行きませんでしたか"), "。"], hint: "Hôm qua tại sao bạn không đi quán cà phê? (trả lời tự do lý do với 〜から)" },
+    { parts: [u("あなた"), "はきのう、どうして", u("学校へ行きませんでしたか"), "。"], hint: "Hôm qua tại sao bạn không đi học? (tình huống giả định, trả lời với 〜から)" }
+  ],
+  "L5-fpt-5": [
+    { parts: ["今、", u("あなた"), "は何がいちばんほしいですか。"], hint: "Bây giờ bạn muốn có thứ gì nhất?" }
+  ],
+  "L5-fpt-6": [
+    { parts: ["今、", u("あなた"), "は何がいちばんすきですか。"], hint: "Bây giờ bạn thích cái gì nhất?" }
+  ],
+  "L5-fpt-7": [
+    { parts: ["今、", u("あなた"), "はお金がたくさんあります。何をしたいですか。"], hint: "Giả sử bây giờ bạn có nhiều tiền, bạn muốn làm gì?" }
+  ],
+  "L5-fpt-8": [
+    { parts: [u("あなた"), "はあした、何をしに行きますか。"], hint: "Ngày mai bạn đi đâu để làm gì? (〜へ〜に行きます)" }
+  ],
+  "L5-talk-23": [
+    { parts: ["あなたは おかねが たくさん あります。なにを しますか？ なにを かいますか？"], hint: "Có nhiều tiền bạn muốn làm gì, mua gì?" }
+  ],
+  "L5-talk-26": [
+    { parts: [u("しゅうまつ"), "、なにをしましたか。どうでしたか？"], hint: "Cuối tuần vừa rồi bạn làm gì và cảm thấy thế nào?" },
+    { parts: [u("きのう"), "、なにをしましたか。どうでしたか？"], hint: "Hôm qua bạn làm gì và cảm thấy thế nào?" }
+  ],
+  "L5-talk-29": [
+    { parts: ["まいにち、", u("なんで"), " だいがくへ行きますか？"], hint: "Mỗi ngày bạn đi đến trường bằng phương tiện gì?" },
+    { parts: ["まいにち、", u("だれと"), " だいがくへ行きますか？"], hint: "Mỗi ngày bạn đi đến trường cùng với ai?" }
+  ],
+  "L5-talk-30": [
+    { parts: ["きのうのよる、べんきょうしましたか？", u("どこで"), " べんきょうしましたか？"], hint: "Tối qua bạn có học không? Bạn học ở đâu?" },
+    { parts: ["きのうのよる、べんきょうしましたか？", u("どのくらい"), " べんきょうしましたか？"], hint: "Tối qua bạn học trong bao lâu?" }
+  ],
+  "L5-talk-35": [
+    { parts: ["あなたは ", u("アニメ"), " がすきですか？"], hint: "Bạn có thích anime không?" },
+    { parts: ["あなたは ", u("カラオケ"), " がすきですか？"], hint: "Bạn có thích hát karaoke không?" }
+  ],
+
+  // Bài 6
+  "L6-fpt-1": [
+    { parts: ["こんばん、いっしょに ", u("ばんごはんを食べませんか"), "。"], hint: "Tối nay cùng ăn tối nhé?" },
+    { parts: ["こんばん、いっしょに ", u("コーヒーを飲みませんか"), "。"], hint: "Tối nay cùng đi uống cà phê nhé?" },
+    { parts: ["しゅうまつ、いっしょに ", u("えいがを見ませんか"), "。"], hint: "Cuối tuần cùng đi xem phim nhé?" }
+  ],
+  "L6-fpt-2": [
+    { parts: [u("カントー"), "で何がありますか。"], hint: "Ở Cần Thơ có món gì / địa điểm gì nổi bật?" },
+    { parts: [u("FPT大学"), "で何がありますか。"], hint: "Ở trường Đại học FPT có những khu vực/hoạt động gì?" }
+  ],
+  "L6-fpt-3": [
+    { parts: [u("ベトナムの食べ物"), "で何がいちばん ", u("おいしい"), " ですか。"], hint: "Trong các món ăn Việt Nam, bạn thấy món nào ngon nhất?" },
+    { parts: [u("くだもの"), "で何がいちばん ", u("すき"), " ですか。"], hint: "Trong các loại trái cây, bạn thích loại nào nhất?" }
+  ],
+  "L6-fpt-4": [
+    { parts: [u("かぞく"), "でだれがいちばん ", u("せが高い"), " ですか。"], hint: "Trong gia đình bạn, ai cao nhất?" },
+    { parts: [u("クラス"), "でだれがいちばん ", u("日本語が上手（じょうず）"), " ですか。"], hint: "Trong lớp, ai giỏi tiếng Nhật nhất?" }
+  ],
+  "L6-fpt-5": [
+    { parts: [u("ベトナム"), "でどこがいちばん ", u("きれい"), " ですか。"], hint: "Theo bạn ở Việt Nam nơi nào đẹp nhất? (ví dụ Đà Nẵng, Phú Quốc, Cần Thơ...)" },
+    { parts: [u("カントー"), "でどこがいちばん ", u("にぎやか"), " ですか。"], hint: "Ở Cần Thơ chỗ nào nhộn nhịp nhất?" }
+  ],
+  "L6-fpt-6": [
+    { parts: [u("ベトナム"), "で何月がいちばん ", u("あつい"), " ですか。"], hint: "Ở Việt Nam/Cần Thơ tháng mấy nóng nhất?" },
+    { parts: [u("カントー"), "で何月がいちばん ", u("すずしい"), " ですか。"], hint: "Ở Cần Thơ tháng mấy mát nhất?" }
+  ],
+  "L6-fpt-7": [
+    { parts: [u("フォー"), "と", u("バインミー"), "とどちらが ", u("すき"), " ですか。"], hint: "Giữa phở và bánh mì, bạn thích món nào hơn?" },
+    { parts: [u("カントー"), "と", u("ホーチミン"), "とどちらが ", u("にぎやか"), " ですか。"], hint: "Cần Thơ và TP.HCM, nơi nào nhộn nhịp hơn?" },
+    { parts: [u("コーヒー"), "と", u("おちゃ"), "とどちらが ", u("すき"), " ですか。"], hint: "Cà phê và trà, bạn thích loại nào hơn?" }
+  ],
+  "L6-fpt-8": [
+    { parts: ["もう ", u("ひるごはんを食べましたか"), "。"], hint: "Bạn đã ăn trưa chưa?" },
+    { parts: ["もう ", u("しゅくだいをしましたか"), "。"], hint: "Bạn đã làm bài tập về nhà chưa?" }
+  ],
+  "L6-talk-34": [
+    { parts: ["どんな ", u("りょうり"), " がいちばんすきですか？"], hint: "Bạn thích món ăn như thế nào nhất?" },
+    { parts: ["どんな ", u("くだもの"), " がいちばんすきですか？"], hint: "Bạn thích loại trái cây nào nhất?" }
+  ],
+  "L6-talk-46": [
+    { parts: [u("ベトナムの食べ物"), "で なにが いちばん すきですか？"], hint: "Trong đồ ăn Việt Nam bạn thích món gì nhất?" },
+    { parts: [u("飲み物"), "で なにが いちばん すきですか？"], hint: "Trong các loại đồ uống bạn thích gì nhất?" }
+  ],
+  "L6-talk-48": [
+    { parts: ["1ねんで 何月が いちばん ", u("あつい"), " ですか？"], hint: "Trong một năm tháng mấy nóng nhất?" }
+  ],
+  "L6-talk-53": [
+    { parts: ["もう ", u("日本"), " へ 行きましたか？"], hint: "Bạn đã từng đi Nhật chưa?" },
+    { parts: ["もう ", u("ダナン"), " へ 行きましたか？"], hint: "Bạn đã từng đi Đà Nẵng chưa?" }
+  ],
+  "L6-talk-54": [
+    { parts: ["もう ", u("やきにく"), " を 食べましたか。"], hint: "Bạn đã ăn thịt nướng (yakiniku) chưa?" },
+    { parts: ["もう ", u("すし"), " を 食べましたか。"], hint: "Bạn đã ăn sushi chưa?" }
+  ],
+
+  // Bài 7
+  "L7-fpt-1": [
+    { parts: [u("あなた"), "のうちはどこにありますか。"], hint: "Nhà của bạn ở đâu? (vd: ở Cần Thơ...)" },
+    { parts: [u("FPT大学"), "はどこにありますか。"], hint: "Đại học FPT ở đâu?" }
+  ],
+  "L7-fpt-2": [
+    { parts: [u("お父さん・お母さん（かぞく）"), "はどこにいますか。"], hint: "Bố mẹ / gia đình bạn đang ở đâu?" },
+    { parts: [u("ともだち"), "は今どこにいますか。"], hint: "Bạn của bạn bây giờ đang ở đâu?" }
+  ],
+  "L7-fpt-3": [
+    { parts: [u("FPT大学"), "の近く（ちかく）に何がありますか。"], hint: "Ở gần Đại học FPT có những gì?" },
+    { parts: [u("あなたのアパート"), "の近くに何がありますか。"], hint: "Gần phòng trọ / nhà bạn có gì?" }
+  ],
+  "L7-fpt-4": [
+    { parts: [u("あなた"), "のうちの近くに何がありますか。"], hint: "Gần nhà bạn có những địa điểm gì?" }
+  ],
+  "L7-fpt-5": [
+    { parts: ["何で ", u("パン"), " をきりますか。"], hint: "Cắt bánh mì bằng cái gì? (ナイフで...)" },
+    { parts: ["何で ", u("りんご"), " をきりますか。"], hint: "Gọt/cắt táo bằng cái gì?" }
+  ],
+  "L7-fpt-7": [
+    { parts: [u("ベトナム人"), "は何でご飯を食べますか。"], hint: "Người Việt Nam ăn cơm bằng gì? (はしで...)" }
+  ],
+  "L7-fpt-8": [
+    { parts: ["今、", u("あなた"), "は何をしていますか。"], hint: "Bây giờ bạn đang làm gì? (〜ています)" }
+  ],
+  "L7-fpt-9": [
+    { parts: [u("あなたのうちで"), "、だれが ", u("りょうりを作っていますか"), "。"], hint: "Trong nhà bạn ai là người hay nấu ăn? (母が... / 私が...)" }
+  ],
+  "L7-talk-58": [
+    { parts: ["あなたの ", u("けいたいでんわ"), " は どこに ありますか？"], hint: "Điện thoại của bạn đang ở đâu?" },
+    { parts: ["あなたの ", u("パソコン"), " は どこに ありますか？"], hint: "Máy tính của bạn đang ở đâu?" }
+  ],
+  "L7-talk-61": [
+    { parts: [u("ベトナム人"), "は何でごはんを食べますか？"], hint: "Người Việt Nam ăn cơm bằng gì?" }
+  ]
+};
+
+function renderPartsAsHtml(parts) {
+  return parts.map(p => {
+    if (typeof p === "string") return saEscapeHtml(p);
+    if (p && typeof p.u === "string") return `<u class="sa-slot">${saEscapeHtml(p.u)}</u>`;
+    return "";
+  }).join("");
+}
+
+function renderPartsAsPlain(parts) {
+  return parts.map(p => (typeof p === "string" ? p : (p && p.u ? p.u : ""))).join("");
+}
+
+/**
+ * Chuyển câu hỏi gốc thành phiên bản đối thoại tự nhiên (có gạch dưới phần điền vào ~).
+ */
+function instantiateQuestionPrompt(qObj, variantIdx = 0) {
+  if (!qObj) return { html: "", plainText: "", hint: "", variantCount: 0 };
+
+  if (qObj.uid && QUESTION_VARIANTS[qObj.uid]) {
+    const list = QUESTION_VARIANTS[qObj.uid];
+    const picked = list[((variantIdx % list.length) + list.length) % list.length];
+    return {
+      html: renderPartsAsHtml(picked.parts),
+      plainText: renderPartsAsPlain(picked.parts),
+      hint: picked.hint || qObj.hint || "",
+      variantCount: list.length
+    };
+  }
+
+  // Fallback tự động nếu còn dấu 〜 hoặc ／ trong văn bản
+  let raw = String(qObj.question || "");
+  if (!/[〜~]/.test(raw) && !/[^A-Za-z0-9]／/.test(raw)) {
+    return {
+      html: saEscapeHtml(raw),
+      plainText: raw,
+      hint: qObj.hint || "",
+      variantCount: 1
+    };
+  }
+
+  const slotParts = [];
+  let remaining = raw;
+  // Thay 〜さん -> bạn, 〜 -> カントー
+  remaining = remaining.replace(/〜さん/g, "__U_ANATA__").replace(/[〜~]/g, "__U_CANTHO__");
+  // Chọn vế đầu tiên hợp lý nếu có A／B／C
+  remaining = remaining.replace(/([^\s、。？?]+)／([^\s、。？?]+)(?:／([^\s、。？?]+))?/g, (_, a) => `__U_${a}__`);
+
+  const tokens = remaining.split(/(__U_[^_]+__)/g);
+  tokens.forEach(tok => {
+    if (tok === "__U_ANATA__") slotParts.push(u("あなた"));
+    else if (tok === "__U_CANTHO__") slotParts.push(u("カントー"));
+    else if (tok.startsWith("__U_") && tok.endsWith("__")) slotParts.push(u(tok.slice(4, -2)));
+    else if (tok) slotParts.push(tok);
+  });
+
+  return {
+    html: renderPartsAsHtml(slotParts),
+    plainText: renderPartsAsPlain(slotParts),
+    hint: qObj.hint || "",
+    variantCount: 1
+  };
+}
+
+/* ============================================================
+   2. QUESTION POOL BUILDER (STRICTLY FROM EXISTING DATA)
    ============================================================ */
 function normalizeQuestionText(str) {
   return String(str || "")
@@ -113,9 +372,6 @@ function normalizeQuestionText(str) {
     .trim();
 }
 
-/**
- * Trả về danh sách câu hỏi có sẵn cho Bài (4-7) & chế độ ('reflex' | 'picture').
- */
 function getSpeakingPool(lessonId, mode = "reflex") {
   const lid = Number(lessonId);
   const lessonsArr = typeof LESSONS !== "undefined" ? LESSONS : [];
@@ -157,10 +413,8 @@ function getSpeakingPool(lessonId, mode = "reflex") {
     return results;
   }
 
-  // Mode 'reflex': gộp lesson.speaking + FPT_SPEAKING_GUIDE.referenceQuestions[lid] + speakingCurated.talkingNos
   const items = [];
   const seen = new Set();
-
   const pushUnique = (entry) => {
     const key = normalizeQuestionText(entry.question);
     if (!key || seen.has(key)) return;
@@ -181,7 +435,7 @@ function getSpeakingPool(lessonId, mode = "reflex") {
       mode: "reflex",
       sourceLabel: `HD Thi nói Bài ${lid}.${idx + 1}`,
       question: rq.q,
-      hint: "Trả lời trực tiếp, có thể thêm lý do với 〜から",
+      hint: "Trả lời tự nhiên theo thực tế của bạn",
       sample: rq.sample || "",
       romaji: null,
       imageSrc: "",
@@ -218,7 +472,7 @@ function getSpeakingPool(lessonId, mode = "reflex") {
         mode: "reflex",
         sourceLabel: `Mẫu câu Bài ${lid} (Q${idx + 1})`,
         question: s.q,
-        hint: "Mẫu đối thoại giáo trình Dekiru Nihongo",
+        hint: "Mẫu đối thoại Dekiru Nihongo",
         sample: s.a || "",
         romaji: null,
         imageSrc: "",
@@ -231,7 +485,7 @@ function getSpeakingPool(lessonId, mode = "reflex") {
 }
 
 /* ============================================================
-   2. GROUNDING SLICE & NOTEBOOK MEMORY (ANTI-HALLUCINATION)
+   3. GROUNDING SLICE & NOTEBOOK MEMORY (RELATIVE TEACHER GRADING)
    ============================================================ */
 function buildLessonGroundingSlice(lessonId) {
   const lid = Number(lessonId);
@@ -252,7 +506,6 @@ function buildLessonGroundingSlice(lessonId) {
     v.reading ? `${v.jp}(${v.reading})=${v.vi}` : `${v.jp}=${v.vi}`
   );
 
-  // Tóm tắt ngắn gọn mẫu câu nền tảng từ các bài trước (1..lid-1)
   const priorLessons = lessonsArr.filter(l => Number(l.id) < lid);
   const priorGrammar = priorLessons.map(pl => {
     const pats = (pl.grammar || [])
@@ -283,26 +536,30 @@ function buildSpeakingSystemInstruction(lessonId, level, mode) {
   const levelInstruction = level === 3
     ? [
         "CHẾ ĐỘ CHẤM VOICE (Cấp độ 3):",
-        "- Người học gửi FILE ÂM THANH câu trả lời tiếng Nhật.",
-        "- BƯỚC 1 BẮT BUỘC (CHỐNG ẢO GIÁC): Nghe kỹ xem file âm thanh có giọng người nói tiếng Nhật thật sự hay không.",
-        "  + Nếu file IM LẶNG, chỉ có tiếng ồn/tiếng bíp/tạp âm, hoặc không nghe rõ từ tiếng Nhật nào: TUYỆT ĐỐI KHÔNG ĐƯỢC đoán mò hoặc chép lại 'Đáp án tham khảo hệ thống'! Phải trả về ngay score: 0, passed: false, status: 'off_topic', heardOrRead: '(Không nghe thấy giọng nói tiếng Nhật rõ ràng)', pronunciationNote: 'Không phát hiện giọng nói tiếng Nhật trong bản ghi âm.'",
-        "- BƯỚC 2: Nếu nghe được giọng nói thật, ghi lại nguyên văn những gì nghe được vào `heardOrRead` (kể cả khi người học nói sai).",
-        "- BƯỚC 3: Đánh giá phát âm thực tế: CHỈ cần rõ ràng, đúng âm vị (trường âm, xúc âm nhỏ っ, biến âm) và đúng từ để người Nhật nghe hiểu — KHÔNG đòi hỏi giọng hay như người bản xứ hay chuyên nghiệp.",
-        "- PHẢI trừ điểm rõ nếu: phát âm sai từ làm đổi nghĩa, sai trợ từ (は/が/を/に/で/へ), chia sai động từ/tính từ, hoặc nội dung sai/lạc đề/sai tranh."
+        "- Học viên gửi FILE ÂM THANH câu trả lời tiếng Nhật.",
+        "- BƯỚC 1 BẮT BUỘC (CHỐNG ẢO GIÁC): Nghe kỹ xem file âm thanh có giọng nói tiếng Nhật rõ ràng hay không. Nếu file im lặng, chỉ có tiếng ồn/tạp âm, hoặc không nghe rõ từ tiếng Nhật nào: TUYỆT ĐỐI KHÔNG ĐƯỢC đoán mò hoặc chép mẫu tham khảo! Phải trả về score: 0, passed: false, status: 'off_topic', heardOrRead: '(Không nghe thấy giọng nói tiếng Nhật rõ ràng)', pronunciationNote: 'Không phát hiện giọng nói tiếng Nhật trong bản ghi âm.'",
+        "- BƯỚC 2: Ghi lại chính xác lời học viên vừa nói vào `heardOrRead`.",
+        "- BƯỚC 3: Đánh giá phát âm thực tế: CHỈ cần rõ ràng, đúng âm vị (trường âm, xúc âm っ, biến âm) để người Nhật nghe hiểu — KHÔNG đòi hỏi giọng hay như người bản xứ.",
+        "- PHẢI trừ điểm nếu sai từ, sai trợ từ (は/が/を/に/で/へ), sai chia động từ/tính từ, hoặc sai trọng tâm."
       ].join("\n")
-    : "CHẾ ĐỘ CHẤM VĂN BẢN (Cấp 1/2): Người học nhập tiếng Nhật dạng chữ.";
+    : "CHẾ ĐỘ ĐỐI THOẠI CHỮ (Cấp 1/2): Học viên nhập tiếng Nhật dạng văn bản.";
 
   const modeInstruction = mode === "picture"
     ? "CHẾ ĐỘ HỎI THEO ẢNH: Đối chiếu chặt câu trả lời với hình ảnh đính kèm (đồ vật, vị trí, phương tiện, thời gian hoặc hành động trong tranh)."
-    : "CHẾ ĐỘ PHẢN XẠ: Đánh giá sự tự nhiên, đúng câu hỏi và khuyến khích nói đủ 2 ý (trả lời + lý do nếu phù hợp).";
+    : [
+        "CHẾ ĐỘ PHẢN XẠ ĐỐI THOẠI MỞ (QUAN TRỌNG):",
+        "- Học viên là sinh viên sống tại Cần Thơ, Việt Nam (có thể nhắc tới Cần Thơ, TP.HCM, Hà Nội, Đà Nẵng, Việt Nam, Đại học FPT, hoặc trải nghiệm cá nhân).",
+        "- ĐÚNG/SAI MANG TÍNH TƯƠNG ĐỐI: KHÔNG bắt lỗi chỉ vì số liệu ước lượng (ví dụ đi Cần Thơ - TP.HCM 3-4 tiếng bằng xe buýt/xe máy/ô tô), sở thích cá nhân, món ăn hoặc hoạt động cuối tuần khác với câu ví dụ tham khảo.",
+        "- Miễn học viên trả lời hợp lý, đúng trọng tâm câu hỏi, đúng ngữ pháp & từ vựng trong phạm vi Bài 1..N thì chấm ĐẠT (8–10 điểm)."
+      ].join("\n");
 
   return [
-    `Bạn là gia sư AI luyện Speaking tiếng Nhật JPD123 (Đại học FPT), đang luyện Cấp độ ${level}, ${slice.lessonTitle}.`,
+    `Bạn là Sensei AI đóng vai giáo viên tiếng Nhật JPD123 (FPT), đang đối thoại trực tiếp ở Cấp độ ${level}, ${slice.lessonTitle}.`,
     "",
-    "RÀNG BUỘC CHỐNG ẢO GIÁC (BẮT BUỘC TUÂN THỦ):",
-    `1. Chỉ chấm theo ngữ pháp & từ vựng ĐÃ HỌC từ Bài 1 đến Bài ${slice.lessonId}. TUYỆT ĐỐI KHÔNG sửa bằng ngữ pháp N4/N3 vượt cấp (ví dụ chưa học ở Bài ${slice.lessonId} thì không yêu cầu dùng; với Bài 4 chưa chia động từ たい/て nếu không thuộc bài đó).`,
-    "2. Chấp nhận CẢ Hiragana và Kanji trong câu trả lời (không trừ điểm chỉ vì viết Hiragana).",
-    "3. Không tự bịa câu hỏi mới thay thế đề bài hiện tại.",
+    "RÀNG BUỘC CHỐNG ẢO GIÁC & PHẠM VI:",
+    `1. Chỉ đánh giá và gợi ý câu theo ngữ pháp & từ vựng ĐÃ HỌC từ Bài 1 đến Bài ${slice.lessonId}. TUYỆT ĐỐI KHÔNG ép dùng ngữ pháp N4/N3 vượt cấp.`,
+    "2. Chấp nhận CẢ Hiragana và Kanji (không trừ điểm viết Hiragana).",
+    "3. Không tự bịa câu hỏi mới thay đề đang hỏi.",
     levelInstruction,
     modeInstruction,
     "",
@@ -321,21 +578,22 @@ function buildSpeakingSystemInstruction(lessonId, level, mode) {
     '  "pronunciationNote": string (nhận xét phát âm Cấp 3 hoặc viết "" nếu Cấp 1/2),',
     '  "grammarCheck": string (nhận xét ngắn gọn ngữ pháp & trợ từ trong phạm vi Bài 1..' + slice.lessonId + '),',
     '  "errors": string[] (tối đa 3 lỗi cụ thể bằng tiếng Việt),',
-    '  "suggestedAnswer": string (1 câu trả lời gợi ý tiếng Nhật chuẩn JPD123, đúng tầm Bài ' + slice.lessonId + '),',
-    '  "explanationVi": string (nhận xét động viên + hướng cải thiện 1-2 câu ngắn gọn bằng tiếng Việt),',
-    '  "notebookNote": string (1 gạch đầu dòng <= 18 từ tóm tắt lỗi cần nhớ cho lần sau, hoặc "" nếu câu trả lời đã chuẩn)',
+    '  "suggestedAnswer": string (1 câu trả lời gợi ý tiếng Nhật tự nhiên chuẩn JPD123 tầm Bài ' + slice.lessonId + '),',
+    '  "explanationVi": string (lời nhận xét tự nhiên như giáo viên nói chuyện 1-2 câu bằng tiếng Việt),',
+    '  "notebookNote": string (1 ghi chú lỗi <= 18 từ nếu có lỗi cần nhớ, hoặc "" nếu câu trả lời đã tốt)',
     "}"
   ].filter(Boolean).join("\n");
 }
 
-function buildSpeakingGraderPayload({ lessonId, level, mode, questionObj, userText, audioBase64, audioMime, imageBase64, imageMime }) {
+function buildSpeakingGraderPayload({ lessonId, level, mode, questionObj, activeQuestionText, userText, audioBase64, audioMime, imageBase64, imageMime }) {
   const systemText = buildSpeakingSystemInstruction(lessonId, level, mode);
   const parts = [];
+  const qText = activeQuestionText || (questionObj && questionObj.question) || "";
 
   const promptLines = [
-    `ĐỀ BÀI (${questionObj.sourceLabel || "Speaking"}): ${questionObj.question}`,
-    questionObj.hint ? `Gợi ý nghĩa: ${questionObj.hint}` : "",
-    questionObj.sample ? `Mẫu tham khảo của đề (chỉ dùng để đối chiếu rubric, KHÔNG phải lời người học): ${questionObj.sample}` : "",
+    `CÂU HỎI GIÁO VIÊN ĐÃ HỎI HỌC VIÊN (${questionObj.sourceLabel || "Speaking"}): ${qText}`,
+    questionObj.hint ? `Ngữ cảnh câu hỏi: ${questionObj.hint}` : "",
+    questionObj.sample ? `Câu ví dụ minh họa cấu trúc (chỉ để tham khảo ngữ pháp, KHÔNG ép học viên phải trả lời giống nội dung này): ${questionObj.sample}` : "",
     level === 3
       ? "NHIỆM VỤ: Nghe trực tiếp FILE ÂM THANH đính kèm. Nếu im lặng/tạp âm/không rõ tiếng Nhật phải cho 0 điểm; tuyệt đối không chép mẫu tham khảo vào heardOrRead."
       : `CÂU TRẢ LỜI CỦA HỌC VIÊN: ${userText}`
@@ -371,15 +629,16 @@ function buildSpeakingGraderPayload({ lessonId, level, mode, questionObj, userTe
   };
 }
 
-function buildSpeakingChatPayload({ lessonId, questionObj, lastFeedback, chatHistory, userMessage, imageBase64, imageMime }) {
+function buildSpeakingChatPayload({ lessonId, questionObj, activeQuestionText, lastFeedback, chatHistory, userMessage, imageBase64, imageMime }) {
   const slice = buildLessonGroundingSlice(lessonId);
   const notes = getNotebookLinesForPrompt();
+  const qText = activeQuestionText || (questionObj && questionObj.question) || "";
   const sysText = [
-    `Bạn là trợ lý Speaking tiếng Nhật JPD123 (Bài ${slice.lessonId}). Trả lời NGẮN GỌN (3-5 câu), tiếng Việt dễ hiểu + ví dụ Hiragana/Kanji.`,
-    `Chỉ giải thích bằng ngữ pháp từ Bài 1 đến Bài ${slice.lessonId}: ${slice.currentGrammar.join(" | ")}`,
+    `Bạn là Sensei AI luyện Speaking JPD123 (Bài ${slice.lessonId}). Trò chuyện thân thiện, NGẮN GỌN (3-5 câu), tiếng Việt dễ hiểu + ví dụ Hiragana/Kanji.`,
+    `Chỉ dùng ngữ pháp Bài 1 đến Bài ${slice.lessonId}: ${slice.currentGrammar.join(" | ")}`,
     notes.length ? `Lỗi học viên hay gặp (Sổ ghi chú): ${notes.join("; ")}` : "",
-    `Đang trao đổi về câu: "${questionObj.question}" (Mẫu: "${questionObj.sample || ""}")`,
-    lastFeedback && lastFeedback.explanationVi ? `Kết quả chấm vừa rồi: ${lastFeedback.explanationVi}` : ""
+    `Câu đang luyện: "${qText}"`,
+    lastFeedback && lastFeedback.explanationVi ? `Nhận xét vừa rồi: ${lastFeedback.explanationVi}` : ""
   ].filter(Boolean).join("\n");
 
   const contents = [];
@@ -392,7 +651,7 @@ function buildSpeakingChatPayload({ lessonId, questionObj, lastFeedback, chatHis
   });
 
   const userParts = [{ text: userMessage }];
-  if (imageBase64 && questionObj.mode === "picture") {
+  if (imageBase64 && questionObj && questionObj.mode === "picture") {
     userParts.push({
       inlineData: {
         mimeType: imageMime || "image/png",
@@ -405,14 +664,12 @@ function buildSpeakingChatPayload({ lessonId, questionObj, lastFeedback, chatHis
   return {
     systemInstruction: { parts: [{ text: sysText }] },
     contents,
-    generationConfig: {
-      temperature: 0.3
-    }
+    generationConfig: { temperature: 0.3 }
   };
 }
 
 /* ============================================================
-   3. JSON PARSER & OFFLINE HEURISTIC FALLBACK
+   4. JSON PARSER & OFFLINE FALLBACK
    ============================================================ */
 function parseGeminiJsonSafe(rawText) {
   let s = String(rawText || "").trim();
@@ -459,7 +716,7 @@ function evaluateOfflineSpeaking(questionObj, userText, level) {
       grammarCheck: "Chưa nhận được câu trả lời tiếng Nhật.",
       errors: ["Bạn chưa nhập câu trả lời."],
       suggestedAnswer: questionObj.sample || "",
-      explanationVi: "Hãy nhập hoặc ghi âm câu trả lời tiếng Nhật để hệ thống kiểm tra.",
+      explanationVi: "Hãy nhập hoặc ghi âm câu trả lời tiếng Nhật để Sensei kiểm tra.",
       notebookNote: "",
       isOffline: true
     };
@@ -468,7 +725,6 @@ function evaluateOfflineSpeaking(questionObj, userText, level) {
   const errors = [];
   let score = 8;
 
-  // Common Bài 4-7 JPD123 traps
   if (/きれくない|ゆうめくない|しずかくない|にぎやかくない|すきくない/.test(input)) {
     errors.push("Tính từ đuôi な (きれい, ゆうめい, しずか, にぎやか, すき) phủ định dùng じゃありません, không bỏ い + くないです.");
     score -= 3;
@@ -489,7 +745,7 @@ function evaluateOfflineSpeaking(questionObj, userText, level) {
     if (normIn.includes(normalizeQuestionText(tok))) matched++;
   });
   if (sampleTokens.length > 0 && matched === 0 && input.length < 8) {
-    errors.push("Câu trả lời còn quá ngắn hoặc chưa khớp từ khóa chính của câu hỏi.");
+    errors.push("Câu trả lời còn quá ngắn — thử mở rộng thêm 1 mệnh đề hoàn chỉnh nhé.");
     score -= 2;
   }
 
@@ -505,15 +761,15 @@ function evaluateOfflineSpeaking(questionObj, userText, level) {
     errors,
     suggestedAnswer: questionObj.sample || "",
     explanationVi: errors.length
-      ? "Đã kiểm tra nhanh theo bộ quy tắc Bài 4–7 (chế độ offline). Nhập Gemini Key để AI chấm ngữ nghĩa & phát âm chi tiết."
-      : "Câu đúng dạng lịch sự cơ bản. Nhập Gemini API Key để AI chấm sâu ngữ cảnh và phát âm.",
+      ? "Đã kiểm tra nhanh theo bộ quy tắc Bài 4–7 (chế độ offline). Dùng Gemini API để AI chấm ngữ nghĩa tự do chính xác hơn."
+      : "Câu đúng dạng lịch sự cơ bản (kiểm tra offline).",
     notebookNote: errors.length ? errors[0].slice(0, 120) : "",
     isOffline: true
   };
 }
 
 /* ============================================================
-   4. MEDIA HELPERS (IMAGE & AUDIO -> BASE64) & GEMINI FETCH
+   5. MEDIA HELPERS & GEMINI FETCH
    ============================================================ */
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
@@ -574,7 +830,6 @@ async function callGeminiWithFallback(payload, apiKey) {
       }
       const msg = (json.error && json.error.message) || `HTTP ${res.status}`;
       lastError = new Error(`[${model}] ${msg}`);
-      // Retry next model on 404 / 429 / 503; stop immediately on invalid API key (400/403 API_KEY_INVALID)
       if (res.status === 400 && /API key|API_KEY_INVALID/i.test(msg)) break;
       if (res.status === 403 && /API key/i.test(msg)) break;
       if (res.status === 503 || res.status === 429) {
@@ -591,7 +846,7 @@ async function callGeminiWithFallback(payload, apiKey) {
 }
 
 /* ============================================================
-   5. INTERACTIVE SPEAKING AGENT UI CONTROLLER
+   6. UNIFIED 1-FRAME CONVERSATION UI CONTROLLER
    ============================================================ */
 const saRuntimeMap = new Map();
 
@@ -603,9 +858,12 @@ function getSaRuntime(containerId, defaultLessonId) {
     saRuntimeMap.set(containerId, {
       fixedLesson: defaultLessonId ? Number(defaultLessonId) : null,
       lessonId: initialLesson,
-      level: 1,       // 1 | 2 | 3
-      mode: "reflex", // "reflex" | "picture"
+      level: 1,            // 1 | 2 | 3
+      mode: "reflex",      // "reflex" | "picture"
       index: 0,
+      variantIdx: 0,
+      composerAction: "answer", // "answer" | "followup"
+      useTextFallbackL3: false,
       revealText: false,
       showKeyBox: !getGeminiApiKey(),
       showNotebook: false,
@@ -619,6 +877,7 @@ function getSaRuntime(containerId, defaultLessonId) {
       audioMime: "",
       countdownSec: 0,
       countdownTimer: null,
+      messages: [],        // Unified stream: { kind: 'user_text'|'user_voice'|'sensei_grade'|'sensei_chat'|'user_chat', ... }
       lastFeedback: null,
       chatHistory: []
     });
@@ -626,12 +885,21 @@ function getSaRuntime(containerId, defaultLessonId) {
     const rt = saRuntimeMap.get(containerId);
     rt.fixedLesson = Number(defaultLessonId);
     rt.lessonId = Number(defaultLessonId);
-    rt.index = 0;
-    rt.lastFeedback = null;
-    rt.chatHistory = [];
-    rt.revealText = false;
+    resetQuestionTurnState(rt);
   }
   return saRuntimeMap.get(containerId);
+}
+
+function resetQuestionTurnState(rt) {
+  stopSaRecordingStream(rt);
+  rt.revealText = false;
+  rt.composerAction = "answer";
+  rt.useTextFallbackL3 = false;
+  rt.lastFeedback = null;
+  rt.chatHistory = [];
+  rt.messages = [];
+  rt.audioBlob = null;
+  rt.audioUrl = "";
 }
 
 function stopSaRecordingStream(rt) {
@@ -653,14 +921,13 @@ function stopSaRecordingStream(rt) {
   rt.isRecording = false;
 }
 
-function playQuestionAudioForAgent(qObj, rate = 0.92, btn = null) {
-  if (!qObj) return;
-  if (qObj.audio && typeof Audio !== "undefined") {
+function playTextOrAudioForAgent(textToSpeak, existingAudio, rate = 0.92, btn = null) {
+  if (existingAudio && typeof Audio !== "undefined") {
     try {
-      const a = new Audio(qObj.audio);
+      const a = new Audio(existingAudio);
       a.playbackRate = rate;
       a.play().catch(() => {
-        if (typeof playVocabularyAudio === "function") playVocabularyAudio(qObj.question, null, btn);
+        if (typeof playVocabularyAudio === "function") playVocabularyAudio(textToSpeak, null, btn);
       });
       return;
     } catch (e) {
@@ -668,8 +935,65 @@ function playQuestionAudioForAgent(qObj, rate = 0.92, btn = null) {
     }
   }
   if (typeof playVocabularyAudio === "function") {
-    playVocabularyAudio(qObj.question, null, btn);
+    playVocabularyAudio(textToSpeak, null, btn);
   }
+}
+
+function renderStreamMessageHtml(msg) {
+  if (msg.kind === "user_text" || msg.kind === "user_chat") {
+    return `
+      <div class="sa-msg user">
+        <div class="sa-msg-sender">Bạn</div>
+        <div class="${msg.kind === "user_text" ? "jp" : ""}">${saEscapeHtml(msg.text)}</div>
+      </div>`;
+  }
+  if (msg.kind === "user_voice") {
+    return `
+      <div class="sa-msg user">
+        <div class="sa-msg-sender">${saIcon("mic", 12)} Bạn (Ghi âm Voice)</div>
+        ${msg.audioUrl ? `<audio controls src="${msg.audioUrl}" style="height:30px; max-width:240px;"></audio>` : ""}
+      </div>`;
+  }
+  if (msg.kind === "sensei_chat") {
+    return `
+      <div class="sa-msg sensei">
+        <div class="sa-msg-sender">${saIcon("bot", 13)} Sensei AI</div>
+        <div>${formatSaChatHtml(msg.text)}</div>
+      </div>`;
+  }
+  if (msg.kind === "sensei_grade" && msg.fb) {
+    const fb = msg.fb;
+    const cls = fb.status === "pass" ? "graded-pass" : fb.status === "off_topic" ? "graded-off" : "graded-fix";
+    return `
+      <div class="sa-msg sensei ${cls}">
+        <div class="sa-score-row">
+          <div class="sa-score-pill">
+            ${saIcon(fb.passed ? "check" : "bot", 13)}
+            <span>${fb.score}/10 — ${fb.passed ? "Đạt" : "Cần sửa"}</span>
+          </div>
+          <span class="text-muted" style="font-size:11.5px;">
+            ${fb.isOffline ? "Chấm offline" : (fb.modelUsed || "Gemini AI")}
+          </span>
+        </div>
+        ${fb.heardOrRead ? `<div style="margin-bottom:4px;"><strong>Ghi nhận:</strong> <span class="jp">${saEscapeHtml(fb.heardOrRead)}</span></div>` : ""}
+        ${fb.pronunciationNote ? `<div style="margin-bottom:4px;"><strong>Phát âm:</strong> ${saEscapeHtml(fb.pronunciationNote)}</div>` : ""}
+        ${fb.grammarCheck ? `<div style="margin-bottom:4px;"><strong>Ngữ pháp &amp; Từ vựng:</strong> ${saEscapeHtml(fb.grammarCheck)}</div>` : ""}
+        ${fb.errors && fb.errors.length ? `
+          <ul class="sa-fb-list">
+            ${fb.errors.map(err => `<li>${saEscapeHtml(err)}</li>`).join("")}
+          </ul>
+        ` : ""}
+        ${fb.explanationVi ? `<div style="margin-top:4px;">${saEscapeHtml(fb.explanationVi)}</div>` : ""}
+        ${fb.suggestedAnswer ? `
+          <div style="margin-top:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#ffffff; padding:7px 10px; border-radius:8px; border:1px solid var(--line);">
+            <strong style="font-size:12px;">Gợi ý nói hay:</strong>
+            <span class="jp" style="font-size:14px; font-weight:600; color:#15803d;">${saEscapeHtml(fb.suggestedAnswer)}</span>
+            <button type="button" class="btn btn-xs btn-secondary play-tts-btn" data-text="${saEscapeHtml(fb.suggestedAnswer)}">Nghe mẫu</button>
+          </div>
+        ` : ""}
+      </div>`;
+  }
+  return "";
 }
 
 function renderSpeakingAgentMount(containerId, defaultLessonId = null) {
@@ -680,6 +1004,8 @@ function renderSpeakingAgentMount(containerId, defaultLessonId = null) {
   const pool = getSpeakingPool(rt.lessonId, rt.mode);
   if (rt.index >= pool.length) rt.index = 0;
   const qObj = pool[rt.index] || null;
+  const inst = instantiateQuestionPrompt(qObj, rt.variantIdx);
+
   const apiKey = getGeminiApiKey();
   const notebook = (typeof state !== "undefined" && Array.isArray(state.speakingNotebook))
     ? state.speakingNotebook
@@ -689,16 +1015,14 @@ function renderSpeakingAgentMount(containerId, defaultLessonId = null) {
     : [];
   const isMastered = qObj ? masteredList.includes(qObj.uid) : false;
 
-  const feedbackClass = rt.lastFeedback
-    ? (rt.lastFeedback.status === "pass" ? "sa-pass" : rt.lastFeedback.status === "off_topic" ? "sa-off" : "sa-fix")
-    : "";
+  const showVoiceControls = rt.level === 3 && rt.composerAction === "answer" && !rt.useTextFallbackL3;
 
   el.innerHTML = `
     <div class="sa-shell">
       <div class="sa-topbar">
         <div class="sa-title-row">
           ${saIcon("bot", 18)}
-          <span>Speaking AI Agent • Bài ${rt.lessonId}</span>
+          <span>Sensei AI Speaking • Bài ${rt.lessonId}</span>
           <span class="badge badge-info">${apiKey ? "Gemini AI" : "Offline"}</span>
         </div>
         <div class="btn-row" style="gap:6px;">
@@ -752,62 +1076,82 @@ function renderSpeakingAgentMount(containerId, defaultLessonId = null) {
       </div>
 
       ${qObj ? `
-        <div class="sa-question-card">
-          <div class="sa-q-meta">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div class="sa-chat-window">
+          <div class="sa-chat-subbar">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <span class="spk-badge">${rt.index + 1}/${pool.length} • ${saEscapeHtml(qObj.sourceLabel)}</span>
               ${isMastered ? `<span class="badge badge-info">${saIcon("check", 12)} Đạt</span>` : ""}
+              ${inst.variantCount > 1 ? `
+                <button type="button" class="btn btn-xs btn-secondary sa-next-variant" data-cid="${containerId}" title="Đổi tình huống điền vào dấu ~">
+                  ${saIcon("refresh", 12)} Đổi tình huống
+                </button>
+              ` : ""}
             </div>
             <div class="btn-row" style="gap:6px;">
               <button type="button" class="btn btn-xs btn-secondary sa-prev-q" data-cid="${containerId}">Câu trước</button>
-              <button type="button" class="btn btn-xs btn-secondary sa-rand-q" data-cid="${containerId}">${saIcon("refresh", 12)} Ngẫu nhiên</button>
+              <button type="button" class="btn btn-xs btn-secondary sa-rand-q" data-cid="${containerId}">Ngẫu nhiên</button>
               <button type="button" class="btn btn-xs btn-primary sa-next-q" data-cid="${containerId}">Câu tiếp</button>
             </div>
           </div>
 
-          ${rt.mode === "picture" && qObj.imageSrc ? `
-            <div class="sa-picture-box">
-              <img src="${saEscapeHtml(qObj.imageSrc)}" alt="Tranh Speaking ${saEscapeHtml(qObj.sourceLabel)}" />
-            </div>
-          ` : ""}
+          <div class="sa-chat-stream" id="saStream-${containerId}">
+            <div class="sa-msg sensei">
+              <div class="sa-msg-sender">${saIcon("bot", 13)} Sensei AI hỏi bạn</div>
 
-          ${rt.level === 1 || rt.revealText ? `
-            <div class="sa-prompt-text jp">${saEscapeHtml(qObj.question)}</div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px;">
-              <button type="button" class="btn btn-xs btn-secondary sa-play-q" data-cid="${containerId}">
-                ${saIcon("speaker", 13)} Nghe câu hỏi
-              </button>
-              ${rt.level > 1 ? `
-                <button type="button" class="btn btn-xs btn-secondary sa-toggle-reveal" data-cid="${containerId}">Ẩn chữ</button>
+              ${rt.mode === "picture" && qObj.imageSrc ? `
+                <div class="sa-picture-box" style="margin:6px 0 10px;">
+                  <img src="${saEscapeHtml(qObj.imageSrc)}" alt="Tranh Speaking ${saEscapeHtml(qObj.sourceLabel)}" />
+                </div>
               ` : ""}
-              ${qObj.hint ? `<span class="text-muted" style="font-size:12.5px;">${saEscapeHtml(qObj.hint)}</span>` : ""}
-            </div>
-          ` : `
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0;">
-              <button type="button" class="btn btn-sm btn-primary sa-play-q" data-cid="${containerId}">
-                ${saIcon("speaker", 15)} Nghe câu hỏi (Voice)
-              </button>
-              <button type="button" class="btn btn-xs btn-secondary sa-toggle-reveal" data-cid="${containerId}">
-                Hiện chữ gợi ý
-              </button>
-            </div>
-          `}
-        </div>
 
-        <div class="sa-answer-box">
-          ${rt.level < 3 ? `
-            <textarea class="sa-textarea" id="saTextInput-${containerId}" placeholder="Nhập câu trả lời tiếng Nhật (Hiragana hoặc Kanji đều được)..."></textarea>
-            <div class="btn-row" style="justify-content:space-between; align-items:center;">
-              <details class="spk-details" style="margin:0;">
-                <summary style="font-size:12.5px;">Xem gợi ý tham khảo</summary>
-                <div class="spk-details-content jp" style="font-size:13.5px; margin-top:6px;">${saEscapeHtml(qObj.sample)}</div>
-              </details>
-              <button type="button" class="btn btn-sm btn-primary sa-submit-text" data-cid="${containerId}" ${rt.isGrading ? "disabled" : ""}>
-                ${saIcon("send", 13)} ${rt.isGrading ? "Đang chấm..." : "Kiểm tra câu trả lời"}
-              </button>
+              ${rt.level === 1 || rt.revealText ? `
+                <div class="sa-prompt-text jp" style="margin:2px 0 6px;">${inst.html}</div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-xs btn-secondary sa-play-q" data-cid="${containerId}">
+                    ${saIcon("speaker", 13)} Nghe câu hỏi
+                  </button>
+                  ${rt.level > 1 ? `<button type="button" class="btn btn-xs btn-secondary sa-toggle-reveal" data-cid="${containerId}">Ẩn chữ</button>` : ""}
+                  ${inst.hint ? `<span class="text-muted" style="font-size:12px;">${saEscapeHtml(inst.hint)}</span>` : ""}
+                </div>
+              ` : `
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0;">
+                  <button type="button" class="btn btn-sm btn-primary sa-play-q" data-cid="${containerId}">
+                    ${saIcon("speaker", 15)} Nghe Sensei hỏi (Voice)
+                  </button>
+                  <button type="button" class="btn btn-xs btn-secondary sa-toggle-reveal" data-cid="${containerId}">
+                    Hiện chữ gợi ý
+                  </button>
+                </div>
+              `}
             </div>
-          ` : `
-            <div class="sa-voice-panel">
+
+            ${rt.messages.map(renderStreamMessageHtml).join("")}
+          </div>
+
+          <div class="sa-composer">
+            <div class="sa-composer-tabs">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                ${rt.lastFeedback ? `
+                  <button type="button" class="btn btn-xs ${rt.composerAction === "answer" ? "btn-primary" : "btn-secondary"} sa-switch-action" data-cid="${containerId}" data-action="answer">
+                    Trả lời lại
+                  </button>
+                  <button type="button" class="btn btn-xs ${rt.composerAction === "followup" ? "btn-primary" : "btn-secondary"} sa-switch-action" data-cid="${containerId}" data-action="followup">
+                    Hỏi thêm Sensei
+                  </button>
+                ` : `
+                  <span class="text-muted" style="font-size:12px;">
+                    ${rt.level === 3 ? "Ghi âm tiếng Nhật hoặc chuyển sang gõ chữ" : "Trả lời tự nhiên theo thực tế của bạn (Hiragana / Kanji đều được)"}
+                  </span>
+                `}
+              </div>
+              ${rt.level === 3 && rt.composerAction === "answer" ? `
+                <button type="button" class="btn btn-xs btn-secondary sa-toggle-l3-text" data-cid="${containerId}">
+                  ${rt.useTextFallbackL3 ? "Dùng Micro" : "Gõ chữ thay mic"}
+                </button>
+              ` : ""}
+            </div>
+
+            ${showVoiceControls ? `
               <div class="sa-rec-controls">
                 ${!rt.isRecording ? `
                   <button type="button" class="btn btn-sm btn-primary sa-start-rec" data-cid="${containerId}">
@@ -819,84 +1163,26 @@ function renderSpeakingAgentMount(containerId, defaultLessonId = null) {
                   </button>
                   <span class="sa-rec-status">Đang thu âm... nói rõ từng từ</span>
                 `}
-                ${rt.audioUrl ? `
-                  <audio controls src="${rt.audioUrl}" style="height:32px; max-width:250px;"></audio>
-                ` : ""}
+                ${rt.audioUrl ? `<audio controls src="${rt.audioUrl}" style="height:32px; max-width:240px;"></audio>` : ""}
                 ${rt.audioBlob ? `
                   <button type="button" class="btn btn-sm btn-primary sa-submit-voice" data-cid="${containerId}" ${rt.isGrading ? "disabled" : ""}>
-                    ${saIcon("send", 13)} ${rt.isGrading ? "AI đang nghe & chấm..." : "Gửi Voice chấm điểm"}
+                    ${saIcon("send", 13)} ${rt.isGrading ? "Sensei đang nghe..." : "Gửi Voice"}
                   </button>
                 ` : ""}
               </div>
-              <details class="spk-details" style="margin:0;">
-                <summary style="font-size:12.5px;">Không có micro / xem mẫu câu</summary>
-                <div class="spk-details-content" style="margin-top:6px;">
-                  <div class="jp" style="font-size:13.5px; margin-bottom:6px;">Mẫu: ${saEscapeHtml(qObj.sample)}</div>
-                  <div style="display:flex; gap:8px;">
-                    <input type="text" class="sa-chat-input" id="saFallbackText-${containerId}" placeholder="Hoặc gõ câu trả lời nếu không dùng mic..." />
-                    <button type="button" class="btn btn-xs btn-secondary sa-submit-fallback" data-cid="${containerId}">Chấm chữ</button>
-                  </div>
-                </div>
-              </details>
-            </div>
-          `}
+            ` : `
+              <div class="sa-composer-row">
+                <textarea class="sa-composer-input" id="saUnifiedInput-${containerId}" placeholder="${rt.composerAction === "followup" ? "Hỏi Sensei thắc mắc về câu này (vd: tại sao dùng に?)..." : "Nhập câu trả lời tiếng Nhật (Enter gửi, Shift+Enter xuống dòng)..."}"></textarea>
+                <button type="button" class="btn btn-sm btn-primary sa-send-unified" data-cid="${containerId}" ${(rt.isGrading || rt.isChatting) ? "disabled" : ""}>
+                  ${saIcon("send", 14)} ${(rt.isGrading || rt.isChatting) ? "Đang xử lý..." : "Gửi"}
+                </button>
+              </div>
+            `}
+          </div>
         </div>
       ` : `
         <div class="text-muted">Chưa có câu hỏi ở chế độ này cho Bài ${rt.lessonId}.</div>
       `}
-
-      ${rt.lastFeedback ? `
-        <div class="sa-feedback-card ${feedbackClass}">
-          <div class="sa-score-row">
-            <div class="sa-score-pill">
-              ${saIcon(rt.lastFeedback.passed ? "check" : "bot", 13)}
-              <span>${rt.lastFeedback.score}/10 — ${rt.lastFeedback.passed ? "Đạt" : "Cần sửa"}</span>
-            </div>
-            <span class="text-muted" style="font-size:12px;">
-              ${rt.lastFeedback.isOffline ? "Chấm offline" : (rt.lastFeedback.modelUsed || "Gemini AI")}
-            </span>
-          </div>
-
-          ${rt.lastFeedback.heardOrRead ? `
-            <div style="font-size:13px; margin-bottom:4px;"><strong>Ghi nhận:</strong> <span class="jp">${saEscapeHtml(rt.lastFeedback.heardOrRead)}</span></div>
-          ` : ""}
-          ${rt.lastFeedback.pronunciationNote ? `
-            <div style="font-size:13px; margin-bottom:4px;"><strong>Phát âm:</strong> ${saEscapeHtml(rt.lastFeedback.pronunciationNote)}</div>
-          ` : ""}
-          ${rt.lastFeedback.grammarCheck ? `
-            <div style="font-size:13px; margin-bottom:4px;"><strong>Ngữ pháp &amp; Từ vựng:</strong> ${saEscapeHtml(rt.lastFeedback.grammarCheck)}</div>
-          ` : ""}
-          ${rt.lastFeedback.errors && rt.lastFeedback.errors.length ? `
-            <ul class="sa-fb-list">
-              ${rt.lastFeedback.errors.map(err => `<li>${saEscapeHtml(err)}</li>`).join("")}
-            </ul>
-          ` : ""}
-          ${rt.lastFeedback.explanationVi ? `
-            <div style="font-size:13px; color:var(--text); margin-top:4px;">${saEscapeHtml(rt.lastFeedback.explanationVi)}</div>
-          ` : ""}
-          ${rt.lastFeedback.suggestedAnswer ? `
-            <div style="margin-top:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#ffffff; padding:8px 10px; border-radius:6px; border:1px solid var(--line);">
-              <strong style="font-size:12.5px;">Gợi ý 8.5+:</strong>
-              <span class="jp" style="font-size:14px; font-weight:600; color:#15803d;">${saEscapeHtml(rt.lastFeedback.suggestedAnswer)}</span>
-              <button type="button" class="btn btn-xs btn-secondary play-tts-btn" data-text="${saEscapeHtml(rt.lastFeedback.suggestedAnswer)}">Nghe mẫu</button>
-            </div>
-          ` : ""}
-
-          <div class="sa-chat-thread">
-            ${rt.chatHistory.map(m => `
-              <div class="sa-chat-msg ${m.role === "assistant" ? "assistant" : "user"}">
-                ${m.role === "assistant" ? formatSaChatHtml(m.text) : saEscapeHtml(m.text)}
-              </div>
-            `).join("")}
-            <div class="sa-chat-form">
-              <input type="text" class="sa-chat-input" id="saChatInput-${containerId}" placeholder="Hỏi thêm AI về câu này (vd: tại sao dùng に?)..." />
-              <button type="button" class="btn btn-xs btn-primary sa-send-chat" data-cid="${containerId}" ${rt.isChatting ? "disabled" : ""}>
-                ${rt.isChatting ? "..." : "Hỏi"}
-              </button>
-            </div>
-          </div>
-        </div>
-      ` : ""}
 
       ${rt.showNotebook ? `
         <div class="sa-notebook-box">
@@ -914,6 +1200,12 @@ function renderSpeakingAgentMount(containerId, defaultLessonId = null) {
       ` : ""}
     </div>
   `;
+
+  // Auto-scroll chat stream to bottom when messages exist
+  const streamEl = document.getElementById(`saStream-${containerId}`);
+  if (streamEl && rt.messages.length) {
+    streamEl.scrollTop = streamEl.scrollHeight;
+  }
 
   bindSpeakingAgentEvents(el, containerId);
 }
@@ -991,39 +1283,28 @@ function bindSpeakingAgentEvents(el, containerId) {
 
   el.querySelectorAll(".sa-lesson-select").forEach(sel => {
     sel.onchange = () => {
-      stopSaRecordingStream(rt);
       rt.lessonId = Number(sel.value);
       rt.index = 0;
-      rt.revealText = false;
-      rt.lastFeedback = null;
-      rt.chatHistory = [];
-      rt.audioBlob = null;
-      rt.audioUrl = "";
+      rt.variantIdx = 0;
+      resetQuestionTurnState(rt);
       rerender();
     };
   });
 
   el.querySelectorAll(".sa-level-btn").forEach(btn => {
     btn.onclick = () => {
-      stopSaRecordingStream(rt);
       rt.level = Number(btn.dataset.level);
-      rt.revealText = false;
-      rt.lastFeedback = null;
-      rt.chatHistory = [];
+      resetQuestionTurnState(rt);
       rerender();
     };
   });
 
   el.querySelectorAll(".sa-mode-btn").forEach(btn => {
     btn.onclick = () => {
-      stopSaRecordingStream(rt);
       rt.mode = btn.dataset.mode;
       rt.index = 0;
-      rt.revealText = false;
-      rt.lastFeedback = null;
-      rt.chatHistory = [];
-      rt.audioBlob = null;
-      rt.audioUrl = "";
+      rt.variantIdx = 0;
+      resetQuestionTurnState(rt);
       rerender();
     };
   });
@@ -1035,20 +1316,36 @@ function bindSpeakingAgentEvents(el, containerId) {
     };
   });
 
+  el.querySelectorAll(".sa-switch-action").forEach(btn => {
+    btn.onclick = () => {
+      rt.composerAction = btn.dataset.action;
+      rerender();
+    };
+  });
+
+  el.querySelectorAll(".sa-toggle-l3-text").forEach(btn => {
+    btn.onclick = () => {
+      rt.useTextFallbackL3 = !rt.useTextFallbackL3;
+      rerender();
+    };
+  });
+
+  el.querySelectorAll(".sa-next-variant").forEach(btn => {
+    btn.onclick = () => {
+      rt.variantIdx++;
+      resetQuestionTurnState(rt);
+      rerender();
+    };
+  });
+
   const moveQ = (delta, random = false) => {
-    stopSaRecordingStream(rt);
     const pool = getSpeakingPool(rt.lessonId, rt.mode);
     if (!pool.length) return;
-    if (random) {
-      rt.index = Math.floor(Math.random() * pool.length);
-    } else {
-      rt.index = (rt.index + delta + pool.length) % pool.length;
-    }
-    rt.revealText = false;
-    rt.lastFeedback = null;
-    rt.chatHistory = [];
-    rt.audioBlob = null;
-    rt.audioUrl = "";
+    rt.index = random
+      ? Math.floor(Math.random() * pool.length)
+      : (rt.index + delta + pool.length) % pool.length;
+    rt.variantIdx = 0;
+    resetQuestionTurnState(rt);
     rerender();
   };
 
@@ -1060,7 +1357,8 @@ function bindSpeakingAgentEvents(el, containerId) {
     btn.onclick = () => {
       const pool = getSpeakingPool(rt.lessonId, rt.mode);
       const qObj = pool[rt.index];
-      playQuestionAudioForAgent(qObj, 0.92, btn);
+      const inst = instantiateQuestionPrompt(qObj, rt.variantIdx);
+      playTextOrAudioForAgent(inst.plainText, qObj ? qObj.audio : "", 0.92, btn);
     };
   });
 
@@ -1068,14 +1366,22 @@ function bindSpeakingAgentEvents(el, containerId) {
     const pool = getSpeakingPool(rt.lessonId, rt.mode);
     const qObj = pool[rt.index];
     if (!qObj) return;
+    const inst = instantiateQuestionPrompt(qObj, rt.variantIdx);
+
+    if (isVoice) {
+      rt.messages.push({ kind: "user_voice", audioUrl: rt.audioUrl });
+    } else {
+      rt.messages.push({ kind: "user_text", text: userText });
+    }
 
     rt.isGrading = true;
     rerender();
 
+    let gradedFb = null;
     try {
       const key = getGeminiApiKey();
       if (!key) {
-        rt.lastFeedback = evaluateOfflineSpeaking(qObj, userText, rt.level);
+        gradedFb = evaluateOfflineSpeaking(qObj, userText, rt.level);
       } else {
         let imgObj = null;
         if (rt.mode === "picture" && qObj.imageSrc) {
@@ -1090,6 +1396,7 @@ function bindSpeakingAgentEvents(el, containerId) {
           level: isVoice ? 3 : rt.level,
           mode: rt.mode,
           questionObj: qObj,
+          activeQuestionText: inst.plainText,
           userText,
           audioBase64,
           audioMime: rt.audioMime,
@@ -1099,59 +1406,98 @@ function bindSpeakingAgentEvents(el, containerId) {
         const res = await callGeminiWithFallback(payload, key);
         const parsed = parseGeminiJsonSafe(res.text);
         parsed.modelUsed = res.model;
-        rt.lastFeedback = parsed;
+        gradedFb = parsed;
       }
 
-      if (rt.lastFeedback && rt.lastFeedback.notebookNote && typeof addSpeakingNotebookNote === "function") {
-        addSpeakingNotebookNote(rt.lastFeedback.notebookNote);
+      if (gradedFb && gradedFb.notebookNote && typeof addSpeakingNotebookNote === "function") {
+        addSpeakingNotebookNote(gradedFb.notebookNote);
       }
-      if (rt.lastFeedback && rt.lastFeedback.passed && typeof markSpeakingMastered === "function") {
+      if (gradedFb && gradedFb.passed && typeof markSpeakingMastered === "function") {
         markSpeakingMastered(rt.lessonId, qObj.uid);
       }
     } catch (err) {
       const fallback = evaluateOfflineSpeaking(qObj, userText, rt.level);
       fallback.explanationVi = `Không gọi được Gemini API (${err.message}). Đã chuyển sang kiểm tra offline.`;
-      rt.lastFeedback = fallback;
+      gradedFb = fallback;
     } finally {
       rt.isGrading = false;
+      rt.lastFeedback = gradedFb;
+      if (gradedFb) rt.messages.push({ kind: "sensei_grade", fb: gradedFb });
+      rt.composerAction = "followup";
       rerender();
     }
   };
 
-  el.querySelectorAll(".sa-submit-text").forEach(btn => {
-    btn.onclick = () => {
-      const box = document.getElementById(`saTextInput-${containerId}`);
-      runGrade({ userText: box ? box.value : "", isVoice: false });
-    };
+  const runFollowupChat = async (msg) => {
+    const clean = String(msg || "").trim();
+    if (!clean) return;
+    const pool = getSpeakingPool(rt.lessonId, rt.mode);
+    const qObj = pool[rt.index];
+    const inst = instantiateQuestionPrompt(qObj, rt.variantIdx);
+
+    rt.messages.push({ kind: "user_chat", text: clean });
+    const key = getGeminiApiKey();
+    if (!key) {
+      rt.messages.push({ kind: "sensei_chat", text: "Hãy nhập Gemini API Key ở góc trên để Sensei AI trò chuyện giải đáp trực tiếp." });
+      rerender();
+      return;
+    }
+
+    rt.isChatting = true;
+    rt.chatHistory.push({ role: "user", text: clean });
+    rerender();
+
+    try {
+      let imgObj = null;
+      if (qObj && qObj.mode === "picture" && qObj.imageSrc) {
+        imgObj = await fetchImageAsBase64(qObj.imageSrc);
+      }
+      const payload = buildSpeakingChatPayload({
+        lessonId: rt.lessonId,
+        questionObj: qObj,
+        activeQuestionText: inst.plainText,
+        lastFeedback: rt.lastFeedback,
+        chatHistory: rt.chatHistory.slice(0, -1),
+        userMessage: clean,
+        imageBase64: imgObj ? imgObj.data : "",
+        imageMime: imgObj ? imgObj.mimeType : ""
+      });
+      const res = await callGeminiWithFallback(payload, key);
+      const replyText = res.text.trim();
+      rt.chatHistory.push({ role: "assistant", text: replyText });
+      rt.messages.push({ kind: "sensei_chat", text: replyText });
+    } catch (err) {
+      rt.messages.push({ kind: "sensei_chat", text: `Lỗi API: ${err.message}` });
+    } finally {
+      rt.isChatting = false;
+      rerender();
+    }
+  };
+
+  const handleUnifiedSend = () => {
+    const box = document.getElementById(`saUnifiedInput-${containerId}`);
+    const val = box ? box.value.trim() : "";
+    if (!val) return;
+    if (rt.composerAction === "followup") {
+      runFollowupChat(val);
+    } else {
+      runGrade({ userText: val, isVoice: false });
+    }
+  };
+
+  el.querySelectorAll(".sa-send-unified").forEach(btn => {
+    btn.onclick = handleUnifiedSend;
   });
 
-  const textInputBox = document.getElementById(`saTextInput-${containerId}`);
-  if (textInputBox) {
-    textInputBox.addEventListener("keydown", (ev) => {
-      if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
-        ev.preventDefault();
-        runGrade({ userText: textInputBox.value, isVoice: false });
-      }
-    });
-  }
-
-  const chatInputBox = document.getElementById(`saChatInput-${containerId}`);
-  if (chatInputBox) {
-    chatInputBox.addEventListener("keydown", (ev) => {
+  const unifiedBox = document.getElementById(`saUnifiedInput-${containerId}`);
+  if (unifiedBox) {
+    unifiedBox.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" && !ev.shiftKey) {
         ev.preventDefault();
-        const sendBtn = el.querySelector(".sa-send-chat");
-        if (sendBtn && !sendBtn.disabled) sendBtn.click();
+        handleUnifiedSend();
       }
     });
   }
-
-  el.querySelectorAll(".sa-submit-fallback").forEach(btn => {
-    btn.onclick = () => {
-      const box = document.getElementById(`saFallbackText-${containerId}`);
-      runGrade({ userText: box ? box.value : "", isVoice: false });
-    };
-  });
 
   el.querySelectorAll(".sa-submit-voice").forEach(btn => {
     btn.onclick = () => {
@@ -1169,7 +1515,7 @@ function bindSpeakingAgentEvents(el, containerId) {
   el.querySelectorAll(".sa-start-rec").forEach(btn => {
     btn.onclick = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-        if (typeof showToast === "function") showToast("Trình duyệt không hỗ trợ ghi âm trực tiếp — hãy dùng khung gõ thay thế.", "info");
+        if (typeof showToast === "function") showToast("Trình duyệt không hỗ trợ ghi âm — hãy chuyển sang Gõ chữ thay mic.", "info");
         return;
       }
       try {
@@ -1206,9 +1552,7 @@ function bindSpeakingAgentEvents(el, containerId) {
           rt.countdownSec--;
           const lbl = el.querySelector(".sa-countdown-label");
           if (lbl) lbl.textContent = `Dừng ghi âm (${Math.max(0, rt.countdownSec)}s)`;
-          if (rt.countdownSec <= 0) {
-            stopSaRecordingStream(rt);
-          }
+          if (rt.countdownSec <= 0) stopSaRecordingStream(rt);
         }, 1000);
         rerender();
       } catch (err) {
@@ -1220,55 +1564,13 @@ function bindSpeakingAgentEvents(el, containerId) {
   el.querySelectorAll(".sa-stop-rec").forEach(btn => {
     btn.onclick = () => stopSaRecordingStream(rt);
   });
-
-  el.querySelectorAll(".sa-send-chat").forEach(btn => {
-    btn.onclick = async () => {
-      const inp = document.getElementById(`saChatInput-${containerId}`);
-      const msg = inp ? inp.value.trim() : "";
-      if (!msg) return;
-      const key = getGeminiApiKey();
-      if (!key) {
-        rt.chatHistory.push({ role: "user", text: msg });
-        rt.chatHistory.push({ role: "assistant", text: "Hãy nhập Gemini API Key ở góc trên để AI giải đáp trực tiếp câu hỏi này." });
-        rerender();
-        return;
-      }
-
-      const pool = getSpeakingPool(rt.lessonId, rt.mode);
-      const qObj = pool[rt.index];
-      rt.isChatting = true;
-      rt.chatHistory.push({ role: "user", text: msg });
-      rerender();
-
-      try {
-        let imgObj = null;
-        if (qObj && qObj.mode === "picture" && qObj.imageSrc) {
-          imgObj = await fetchImageAsBase64(qObj.imageSrc);
-        }
-        const payload = buildSpeakingChatPayload({
-          lessonId: rt.lessonId,
-          questionObj: qObj,
-          lastFeedback: rt.lastFeedback,
-          chatHistory: rt.chatHistory.slice(0, -1),
-          userMessage: msg,
-          imageBase64: imgObj ? imgObj.data : "",
-          imageMime: imgObj ? imgObj.mimeType : ""
-        });
-        const res = await callGeminiWithFallback(payload, key);
-        rt.chatHistory.push({ role: "assistant", text: res.text.trim() });
-      } catch (err) {
-        rt.chatHistory.push({ role: "assistant", text: `Lỗi API: ${err.message}` });
-      } finally {
-        rt.isChatting = false;
-        rerender();
-      }
-    };
-  });
 }
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     getSpeakingPool,
+    instantiateQuestionPrompt,
+    QUESTION_VARIANTS,
     buildLessonGroundingSlice,
     buildSpeakingSystemInstruction,
     buildSpeakingGraderPayload,
