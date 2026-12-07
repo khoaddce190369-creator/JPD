@@ -214,7 +214,7 @@ function pwRenderImagesHtml(sec) {
     <div class="pw-img-wrap">
       ${imgs.map(src => `
         <button type="button" class="pw-img-btn" data-zoom-src="${pwEscapeHtml(src)}" title="Phóng to hình">
-          <img src="${pwEscapeHtml(src)}" alt="Hình minh họa" loading="lazy" />
+          <img src="${pwEscapeHtml(src)}" alt="Hình minh họa" loading="eager" />
           <span class="pw-img-zoom-badge">${svgIcon("zoom", 13)}</span>
         </button>
       `).join("")}
@@ -227,8 +227,9 @@ function pwRenderChoiceInline(sec, isChecked, isRevealed) {
     <div class="pw-items-list">
       ${sec.items.map((it, idx) => {
         let bIdx = 0;
+        const bracketHtmls = [];
         const raw = String(it.text || "");
-        const rendered = raw.replace(/\[([^\[\]]+)\]/g, (_, inner) => {
+        const tokenized = raw.replace(/\[([^\[\]]+)\]/g, (_, inner) => {
           const curIdx = bIdx++;
           const key = `${sec.id}_i${idx}_b${curIdx}`;
           const saved = pwGetAnswer(key);
@@ -248,15 +249,12 @@ function pwRenderChoiceInline(sec, isChecked, isRevealed) {
             }
             return `<button type="button" class="${cls}" data-pw-choice="${pwEscapeHtml(key)}" data-pw-val="${pwEscapeHtml(plain)}">${pwRenderJp(opt)}</button>`;
           }).join(`<span class="pw-dot-sep">・</span>`);
-          return `<span class="pw-bracket-group">[ ${optHtml} ]</span>`;
+          const ph = `@@BRACKET_${bracketHtmls.length}@@`;
+          bracketHtmls.push(`<span class="pw-bracket-group">[ ${optHtml} ]</span>`);
+          return ph;
         });
 
-        // Parse remaining ruby outside brackets carefully:
-        // Replace each placeholder or process segments around <button>...</button>
-        const finalHtml = rendered.split(/(<span class="pw-bracket-group">.*?<\/span>)/g).map(seg => {
-          if (seg.startsWith('<span class="pw-bracket-group">')) return seg;
-          return pwRenderJp(seg);
-        }).join("");
+        const finalHtml = pwRenderJp(tokenized).replace(/@@BRACKET_(\d+)@@/g, (_, i) => bracketHtmls[Number(i)] || "");
 
         return `
           <div class="pw-item-row ${it.image ? 'has-side-img' : ''}">
@@ -266,7 +264,7 @@ function pwRenderChoiceInline(sec, isChecked, isRevealed) {
             </div>
             ${it.image ? `
               <button type="button" class="pw-img-btn pw-side-img" data-zoom-src="${pwEscapeHtml(it.image)}" title="Phóng to hình">
-                <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="lazy" />
+                <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="eager" />
               </button>
             ` : ""}
           </div>
@@ -344,7 +342,7 @@ function pwRenderFillInline(sec, isChecked, isRevealed) {
         ${it.image ? `
           <div class="pw-sub-img-wrap">
             <button type="button" class="pw-img-btn" data-zoom-src="${pwEscapeHtml(it.image)}" title="Phóng to hình">
-              <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="lazy" />
+              <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="eager" />
             </button>
           </div>
         ` : ""}
@@ -392,7 +390,7 @@ function pwRenderLinesFill(sec, isChecked, isRevealed) {
             ${it.image ? `
               <div class="pw-sub-img-wrap">
                 <button type="button" class="pw-img-btn" data-zoom-src="${pwEscapeHtml(it.image)}" title="Phóng to hình">
-                  <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="lazy" />
+                  <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="eager" />
                 </button>
               </div>
             ` : ""}
@@ -436,7 +434,7 @@ function pwRenderDialogueWrite(sec, isChecked, isRevealed) {
                 <span class="pw-num">${pwEscapeHtml(it.num)}</span>
                 ${it.image ? `
                   <button type="button" class="pw-img-btn pw-inline-thumb" data-zoom-src="${pwEscapeHtml(it.image)}" title="Phóng to hình">
-                    <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="lazy" />
+                    <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="eager" />
                   </button>
                 ` : ""}
               </div>
@@ -578,7 +576,7 @@ function pwRenderPicCardsFill(sec, isChecked, isRevealed) {
           <div class="pw-pic-card ${c.fixed ? "is-example" : ""}">
             <div class="pw-pic-card-head"><span class="pw-num">${pwRenderJp(c.label)}</span></div>
             <button type="button" class="pw-img-btn pw-pic-card-img" data-zoom-src="${pwEscapeHtml(c.image)}" title="Phóng to hình">
-              <img src="${pwEscapeHtml(c.image)}" alt="Minh họa" loading="lazy" />
+              <img src="${pwEscapeHtml(c.image)}" alt="Minh họa" loading="eager" />
             </button>
             <div class="pw-pic-card-body jp">${renderedText}</div>
           </div>
@@ -609,7 +607,7 @@ function pwRenderFreeWrite(sec, isRevealed) {
             ${it.image ? `
               <div class="pw-sub-img-wrap">
                 <button type="button" class="pw-img-btn" data-zoom-src="${pwEscapeHtml(it.image)}" title="Phóng to hình">
-                  <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="lazy" />
+                  <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="eager" />
                 </button>
               </div>
             ` : ""}

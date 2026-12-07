@@ -1,7 +1,7 @@
 /* ============================================================
    print_vocab_data.js
    100% nguyên bản Bài tập Từ vựng (Bài 4–7) — Dekiru Nihongo
-   Nguồn: Tài liệu in / Bài tập từ vựng (4-7) 2.pdf (16 trang)
+   Nguồn: Tài liệu in / Bài tập từ vựng (4-7) 2.pdf (16 trang)
    ============================================================ */
 
 const PRINT_VOCAB_DATA = [
