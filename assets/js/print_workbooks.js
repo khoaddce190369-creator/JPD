@@ -208,16 +208,29 @@ function pwRenderWordBankHtml(wordBank) {
 }
 
 function pwRenderImagesHtml(sec) {
+  if (sec.layout === "side-comic") return "";
   const imgs = sec.images || (sec.image ? [sec.image] : []);
   if (!imgs.length) return "";
   return `
     <div class="pw-img-wrap">
-      ${imgs.map(src => `
-        <button type="button" class="pw-img-btn" data-zoom-src="${pwEscapeHtml(src)}" title="Phóng to hình">
-          <img src="${pwEscapeHtml(src)}" alt="Hình minh họa" loading="eager" />
-          <span class="pw-img-zoom-badge">${svgIcon("zoom", 13)}</span>
-        </button>
-      `).join("")}
+      ${imgs.map((src, idx) => {
+        const sz = (sec.imgSizes && sec.imgSizes[idx]) || sec.imgSize || "";
+        const szCls = sz ? ` pw-img-${sz}` : "";
+        const labels = sec.imageLabels && sec.imageLabels[idx];
+        return `
+          <div class="pw-img-block${szCls}">
+            <button type="button" class="pw-img-btn${szCls}" data-zoom-src="${pwEscapeHtml(src)}" title="Bấm để phóng to">
+              <img src="${pwEscapeHtml(src)}" alt="Hình minh họa" loading="eager" />
+              <span class="pw-img-bar">${svgIcon("zoom", 12)}<span>Phóng to</span></span>
+            </button>
+            ${labels && labels.length ? `
+              <div class="pw-img-labels ${labels.length > 1 ? "is-grid" : ""}" style="${labels.length > 1 ? `grid-template-columns:repeat(${labels.length},1fr)` : ""}">
+                ${labels.map(lb => `<span>${pwEscapeHtml(lb)}</span>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("")}
     </div>
   `;
 }
@@ -334,17 +347,15 @@ function pwRenderFillInline(sec, isChecked, isRevealed) {
   const itemsHtml = (sec.items || []).map((it, idx) => {
     const body = pwRenderFillInlineText(it.text, `${sec.id}_i${idx}`, it.blanks || {}, isChecked, isRevealed, !!it.openEnded);
     return `
-      <div class="pw-item-row">
+      <div class="pw-item-row ${it.image ? "has-side-img" : ""}">
         <div class="pw-item-main">
           ${it.num ? `<span class="pw-num">${pwEscapeHtml(it.num)}</span>` : ""}
           <div class="pw-item-text jp">${body}</div>
         </div>
         ${it.image ? `
-          <div class="pw-sub-img-wrap">
-            <button type="button" class="pw-img-btn" data-zoom-src="${pwEscapeHtml(it.image)}" title="Phóng to hình">
-              <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="eager" />
-            </button>
-          </div>
+          <button type="button" class="pw-img-btn pw-side-img" data-zoom-src="${pwEscapeHtml(it.image)}" title="Bấm để phóng to">
+            <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="eager" />
+          </button>
         ` : ""}
         ${it.note ? `<div class="pw-item-note">${pwEscapeHtml(it.note)}</div>` : ""}
       </div>
@@ -402,8 +413,9 @@ function pwRenderLinesFill(sec, isChecked, isRevealed) {
               <div class="pw-line-input-row jp">
                 ${it.prefix ? `<span class="pw-affix">${pwRenderJp(it.prefix)}</span>` : ""}
                 <input type="text" class="${cls}" data-pw-input="${pwEscapeHtml(key)}" value="${pwEscapeHtml(val)}" autocomplete="off" spellcheck="false" placeholder="Nhập câu tiếng Nhật..." />
-                ${it.suffix ? `<span class="pw-affix">${pwRenderJp(it.suffix)}</span>` : ""}
+                ${it.suffix ? `<span class="pw-affix">${pwRenderJp(String(it.suffix).split("\n")[0])}</span>` : ""}
               </div>
+              ${it.suffix && String(it.suffix).includes("\n") ? `<div class="pw-line-follow jp">${pwRenderJp(String(it.suffix).slice(String(it.suffix).indexOf("\n") + 1))}</div>` : ""}
               ${showAns && ansText ? `<div class="pw-ans-block jp"><span class="pw-ans-lbl">${it.openEnded ? "Đáp án mẫu:" : "Đáp án:"}</span> ${pwEscapeHtml(ansText)}</div>` : ""}
             </div>
           </div>
@@ -603,10 +615,10 @@ function pwRenderFreeWrite(sec, isRevealed) {
         const key = `${sec.id}_fw${idx}`;
         const val = pwGetAnswer(key);
         return `
-          <div class="pw-free-item">
+          <div class="pw-free-item ${it.image ? "has-free-pic" : ""}">
             ${it.image ? `
-              <div class="pw-sub-img-wrap">
-                <button type="button" class="pw-img-btn" data-zoom-src="${pwEscapeHtml(it.image)}" title="Phóng to hình">
+              <div class="pw-free-pic">
+                <button type="button" class="pw-img-btn pw-img-free" data-zoom-src="${pwEscapeHtml(it.image)}" title="Bấm để phóng to">
                   <img src="${pwEscapeHtml(it.image)}" alt="Hình minh họa" loading="eager" />
                 </button>
               </div>
@@ -758,9 +770,23 @@ function renderPrintWorkbooks() {
                 ${pwRenderImagesHtml(sec)}
                 ${pwRenderWordBankHtml(sec.wordBank)}
 
-                <div class="pw-sec-body">
-                  ${pwRenderSectionBody(sec, isChecked, isRevealed)}
-                </div>
+                ${sec.layout === "side-comic" && sec.image ? `
+                  <div class="pw-side-comic-grid">
+                    <div class="pw-side-comic-pic">
+                      <button type="button" class="pw-img-btn pw-img-comic" data-zoom-src="${pwEscapeHtml(sec.image)}" title="Bấm để phóng to">
+                        <img src="${pwEscapeHtml(sec.image)}" alt="Tranh hội thoại" loading="eager" />
+                        <span class="pw-img-bar">${svgIcon("zoom", 12)}<span>Phóng to</span></span>
+                      </button>
+                    </div>
+                    <div class="pw-sec-body">
+                      ${pwRenderSectionBody(sec, isChecked, isRevealed)}
+                    </div>
+                  </div>
+                ` : `
+                  <div class="pw-sec-body">
+                    ${pwRenderSectionBody(sec, isChecked, isRevealed)}
+                  </div>
+                `}
 
                 ${sec.footnote ? `<div class="pw-footnote jp">${pwRenderJp(sec.footnote)}</div>` : ""}
 

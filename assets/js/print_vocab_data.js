@@ -19,6 +19,7 @@ const PRINT_VOCAB_DATA = [
         badge: "みんなで話そう！",
         title: "1. ①～⑧は{何|なん}ですか。□から{選|えら}んで{書|か}きましょう。",
         images: ["assets/print_docs/v4_ex1_row1.png", "assets/print_docs/v4_ex1_row2.png"],
+        imageLabels: [["①", "②", "③", "④"], ["⑤", "⑥", "⑦", "⑧"]],
         wordBank: ["メロン", "ビル", "おてら", "みず", "ひこうき", "バス", "くるま", "こうちゃ"],
         type: "fill_inline",
         items: [
@@ -63,6 +64,8 @@ const PRINT_VOCAB_DATA = [
         badge: "確認しよう！・名詞",
         title: "1. ①～⑩は{何|なん}ですか。",
         images: ["assets/print_docs/v4_ex1b_row1.png", "assets/print_docs/v4_ex1b_row2.png", "assets/print_docs/v4_ex1b_compass.png"],
+        imageLabels: [["①", "②", "③", "④"], ["⑤", "⑥", "⑦", "⑧"], ["⑨ ← 北・南 → ⑩"]],
+        imgSizes: ["", "", "compact"],
         type: "fill_inline",
         items: [
           {
@@ -182,6 +185,7 @@ const PRINT_VOCAB_DATA = [
         badge: "もっと覚えよう！",
         title: "{私|わたし}の{町|まち} — ①～⑧は{何|なん}ですか。",
         image: "assets/print_docs/v4_town_map.png",
+        imgSize: "map",
         type: "fill_inline",
         items: [
           {
@@ -353,6 +357,7 @@ const PRINT_VOCAB_DATA = [
         badge: "もっと覚えよう！",
         title: "いろいろな{場所|ばしょ} — ①～⑦は{何|なん}ですか。",
         image: "assets/print_docs/v5_places_map.png",
+        imgSize: "map",
         type: "fill_inline",
         items: [
           {
@@ -432,6 +437,7 @@ const PRINT_VOCAB_DATA = [
         badge: "確認しよう！・名詞",
         title: "1. ①～④は{何|なん}ですか。",
         image: "assets/print_docs/v6_ex1_pics.png",
+        imageLabels: [["①", "②", "③", "④"]],
         type: "fill_inline",
         items: [
           {
@@ -547,6 +553,7 @@ const PRINT_VOCAB_DATA = [
         badge: "もっと覚えよう！",
         title: "{日本|にほん}の{有名|ゆうめい}なところ — ①～③はどこですか。",
         image: "assets/print_docs/v6_japan_map.png",
+        imgSize: "map",
         footnote: "【ヒント】① {冬|ふゆ}、とても{寒|さむ}いです。　② {人|ひと}が{多|おお}いです。にぎやかです。　③ {古|ふる}いお{寺|てら}が{多|おお}いです。",
         type: "fill_inline",
         items: [
@@ -630,6 +637,7 @@ const PRINT_VOCAB_DATA = [
         badge: "確認しよう！・地図",
         title: "1. ①～⑤は{何|なん}ですか。",
         image: "assets/print_docs/v7_ex1_map.png",
+        imgSize: "map",
         type: "fill_inline",
         items: [
           {
@@ -731,6 +739,7 @@ const PRINT_VOCAB_DATA = [
         badge: "もっと覚えよう！",
         title: "{文房具|ぶんぼうぐ} — ①と②は{何|なん}ですか。",
         image: "assets/print_docs/v7_stationery.png",
+        imgSize: "map",
         type: "fill_inline",
         items: [
           {

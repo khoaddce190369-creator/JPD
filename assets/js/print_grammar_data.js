@@ -133,6 +133,7 @@ const PRINT_GRAMMAR_DATA = [
         badge: "基本練習",
         title: "2. {東京|とうきょう}から{京都|きょうと}まで{新幹線|しんかんせん}で2{時間半|じかんはん}くらいです。",
         image: "assets/print_docs/g4_ex2_map.png",
+        imgSize: "map",
         type: "lines_fill",
         items: [
           {
@@ -569,6 +570,7 @@ const PRINT_GRAMMAR_DATA = [
         title: "4. （　）に助詞などを入れましょう",
         example: "{例|れい}）{私|わたし}（ は ）パクです。",
         image: "assets/print_docs/g4_p4_sun.png",
+        imgSize: "compact",
         footnote: "ローマ ＝ Rome / 罗马 / 로마",
         type: "fill_inline",
         items: [
@@ -690,7 +692,6 @@ const PRINT_GRAMMAR_DATA = [
         pageLabel: "Trang 10 (p.28)",
         badge: "基本練習",
         title: "2. {昨日|きのう}、{私|わたし}はレストランで{食事|しょくじ}をしました。うちで{料理|りょうり}を{作|つく}りませんでした。",
-        images: ["assets/print_docs/g5_ex2_milk.png", "assets/print_docs/g5_ex2_study.png"],
         type: "fill_inline",
         items: [
           {
@@ -710,6 +711,7 @@ const PRINT_GRAMMAR_DATA = [
           },
           {
             num: "③",
+            image: "assets/print_docs/g5_ex2_milk.png",
             text: "A：{今朝|けさ}、{朝|あさ}ごはんを（ {食|た}べます → [[a]] ）か。\nB：いいえ、{何|なに}も（ {食|た}べます → [[b]] ）。\n{牛乳|ぎゅうにゅう}を（ {飲|の}みます → [[c]] ）。",
             blanks: {
               a: ["食べました", "たべました"],
@@ -719,6 +721,7 @@ const PRINT_GRAMMAR_DATA = [
           },
           {
             num: "④",
+            image: "assets/print_docs/g5_ex2_study.png",
             text: "{昨日|きのう}の{夜|よる}、{友達|ともだち}に（ {会|あ}います → [[a]] ）。\n{新宿|しんじゅく}で{映画|えいが}を（ {見|み}ます → [[b]] ）。\n{家|いえ}で（ {勉強|べんきょう}します → [[c]] ）。",
             blanks: {
               a: ["会いました", "あいました"],
@@ -1590,6 +1593,7 @@ const PRINT_GRAMMAR_DATA = [
         subtitle: "{絵|え}を{見|み}て、____ に{会話|かいわ}を{書|か}いてください。□の{中|なか}のことばも{使|つか}いましょう。",
         wordBank: ["ああ", "わあ", "ええ", "じゃ", "いいですね", "そうですか", "そうですねえ", "そうしましょう", "わかりました", "{楽|たの}しみです"],
         image: "assets/print_docs/g6_comic.png",
+        layout: "side-comic",
         type: "free_write",
         items: [
           {
@@ -1801,6 +1805,7 @@ const PRINT_GRAMMAR_DATA = [
         badge: "基本練習",
         title: "4. {私|わたし}のかばんを{取|と}ってください。",
         image: "assets/print_docs/g7_ex4_pic.png",
+        imgSize: "compact",
         wordBank: ["{開|あ}けます", "{洗|あら}います", "{書|か}きます", "{来|き}ます", "{貸|か}します", "{出|だ}します", "{作|つく}ります", "{持|も}って{行|い}きます"],
         type: "fill_inline",
         items: [
@@ -1958,6 +1963,7 @@ const PRINT_GRAMMAR_DATA = [
         badge: "作文",
         title: "{公園|こうえん}で",
         image: "assets/print_docs/g7_park.png",
+        imgSize: "map",
         type: "dialogue_write",
         items: [
           {
