@@ -10243,10 +10243,10 @@ const SPEAKING_DATA = {
         {
           "question": "ねこは どこに いますか？",
           "hint": "Con mèo ở đâu?",
-          "example": "つくえの したに います。",
+          "example": "じどうはんばいきの となりに います。",
           "romaji": {
             "question": "Neko wa doko ni imasu ka?",
-            "example": "Tsukue no shita ni imasu."
+            "example": "Jidouhanbaiki no tonari ni imasu."
           },
           "no": 1
         },
