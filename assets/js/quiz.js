@@ -31,7 +31,7 @@ function makeVocabQuestions(lesson, mode = "all") {
     return shuffle([...contextPool]).slice(0, 20);
   }
 
-  // Meaning & Reading generator from lesson.vocab (For Bài 1-3: ONLY 🟢 green items)
+  // Meaning & Reading generator from lesson.vocab (For Bài 1-3: ONLY green priority items)
   const rawVocab = (lesson.vocab || []).filter(v => v.jp && v.vi && (!lesson.isFoundation || v.priority === "green"));
   const vocab = rawVocab.map(v => ({
     ...v,
@@ -108,7 +108,7 @@ function makeKanjiQuestions(lesson, limit = null) {
     return limit ? list.slice(0, limit) : list;
   }
 
-  // Fallback to mechanical if bank unavailable (For Bài 1-3: ONLY 🟢 green items)
+  // Fallback to mechanical if bank unavailable (For Bài 1-3: ONLY green priority items)
   const pool = (lesson.kanji || []).filter(k => !lesson.isFoundation || k.priority === "green");
   const selected = sample(pool, Math.min(8, pool.length));
   const readingPool = pool.map(x => x.reading).filter(Boolean);

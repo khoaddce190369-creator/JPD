@@ -134,11 +134,11 @@ function renderStudyModal() {
       <div class="study-modal-header">
         <span class="study-modal-title">Học từ vựng — ${_studyVocab.length} từ</span>
         <div class="study-tabs">
-          <button class="study-tab ${_studyMode === 'flashcard-jp' ? 'active' : ''}" data-mode="flashcard-jp">Thẻ (Nhật ➔ Việt)</button>
-          <button class="study-tab ${_studyMode === 'flashcard-vi' ? 'active' : ''}" data-mode="flashcard-vi">Thẻ (Việt ➔ Nhật)</button>
+          <button class="study-tab ${_studyMode === 'flashcard-jp' ? 'active' : ''}" data-mode="flashcard-jp">Thẻ (Nhật → Việt)</button>
+          <button class="study-tab ${_studyMode === 'flashcard-vi' ? 'active' : ''}" data-mode="flashcard-vi">Thẻ (Việt → Nhật)</button>
           <button class="study-tab ${_studyMode === 'quiz' ? 'active' : ''}" data-mode="quiz">Trắc nghiệm</button>
         </div>
-        <button class="study-close" id="closeStudyModal">✕</button>
+        <button class="study-close" id="closeStudyModal" aria-label="Đóng">${typeof svgIcon === "function" ? svgIcon("close", 16) : "X"}</button>
       </div>
       <div class="study-modal-body" id="studyModalBody"></div>
     </div>
@@ -239,8 +239,8 @@ function renderFlashcardMode(body) {
     <div class="study-info-row">
       <span class="study-remaining">${remaining} thẻ còn lại</span>
       <span class="study-legend">
-        <span class="leg-known">✓ ${_studyKnown.size} nhớ</span>
-        <span class="leg-wrong">✗ ${_studyWrong.size} chưa nhớ</span>
+        <span class="leg-known">${svgIcon("check", 12)} ${_studyKnown.size} nhớ</span>
+        <span class="leg-wrong">${svgIcon("close", 12)} ${_studyWrong.size} chưa nhớ</span>
       </span>
     </div>
 
@@ -262,8 +262,8 @@ function renderFlashcardMode(body) {
     </div>
 
     <div class="fc-actions ${_studyFlipped ? '' : 'hidden'}">
-      <button class="btn btn-fc-wrong" id="fcWrong">✗ Chưa nhớ</button>
-      <button class="btn btn-fc-known" id="fcKnown">✓ Đã nhớ</button>
+      <button class="btn btn-fc-wrong" id="fcWrong">${svgIcon("close", 14)} Chưa nhớ</button>
+      <button class="btn btn-fc-known" id="fcKnown">${svgIcon("check", 14)} Đã nhớ</button>
     </div>
 
     ${!_studyFlipped ? `<div class="fc-flip-hint">Nhấn vào thẻ để xem đáp án (Có thể bôi đen chữ để copy)</div>` : ""}
@@ -435,10 +435,10 @@ function renderQuizMode(body) {
         card.quizState.answered = userChoice;
         if (userChoice === correct) {
           _studyKnown.add(card.jp);
-          card.quizState.feedback = `<div class="fill-result fill-correct">✓ Đúng rồi!</div>`;
+          card.quizState.feedback = `<div class="fill-result fill-correct">${svgIcon("check", 14)} Đúng rồi!</div>`;
         } else {
           _studyWrong.add(card.jp);
-          card.quizState.feedback = `<div class="fill-result fill-wrong">✗ Sai rồi! Đáp án đúng: <b class="${!isJpToVi ? 'jp' : ''}">${correct}</b></div>`;
+          card.quizState.feedback = `<div class="fill-result fill-wrong">${svgIcon("close", 14)} Sai rồi! Đáp án đúng: <b class="${!isJpToVi ? 'jp' : ''}">${correct}</b></div>`;
         }
         renderQuizMode(body);
       });
@@ -447,7 +447,7 @@ function renderQuizMode(body) {
     document.getElementById("fillSkip").onclick = () => {
       _studyWrong.add(card.jp);
       card.quizState.answered = "SKIP";
-      card.quizState.feedback = `<div class="fill-result fill-wrong">✗ Đã bỏ qua! Đáp án đúng: <b class="${!isJpToVi ? 'jp' : ''}">${correct}</b></div>`;
+      card.quizState.feedback = `<div class="fill-result fill-wrong">${svgIcon("close", 14)} Đã bỏ qua! Đáp án đúng: <b class="${!isJpToVi ? 'jp' : ''}">${correct}</b></div>`;
       renderQuizMode(body);
     };
   } else {
@@ -482,7 +482,7 @@ function renderStudyDone(body) {
 
   body.innerHTML = `
     <div class="study-done">
-      <div class="study-done-icon">✓</div>
+      <div class="study-done-icon">${svgIcon("check", 26)}</div>
       <div class="study-done-title">Hoàn thành!</div>
       <div class="quiz-result ${cls}" style="margin-top:12px;text-align:center">
         <strong>${known}/${total} từ (${pct}%)</strong>

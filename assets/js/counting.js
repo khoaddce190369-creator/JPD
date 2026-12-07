@@ -263,7 +263,7 @@ const COUNTING_QUIZ_POOL = [
   { cat: "dates", q: "「Tháng 9」đọc là gì?", choices: ["きゅうがつ", "くがつ", "ここのがつ", "きゅがつ"], answer: 1, explain: "Tháng 9 đọc là 九月（くがつ）." },
   { cat: "counters", q: "Đếm「2 người」trong tiếng Nhật là gì?", choices: ["ににん", "ふたつ", "ふたり", "ひとり"], answer: 2, explain: "1 người là ひとり, 2 người là ふたり." },
   { cat: "counters", q: "Đếm「4 người」trong tiếng Nhật là gì?", choices: ["よんにん", "しにん", "よにん", "よっつ"], answer: 2, explain: "4 người đọc là 四人（よにん）." },
-  { cat: "counters", q: "Đếm「3 cây bút / chai nước（三本）」đọc là gì?", choices: ["さんほん", "さんぽん", "さんぼん", "みっほん"], answer: 2, explain: "3 bản biến âm ほん ➔ ぼん: 三本（さんぼん）." },
+  { cat: "counters", q: "Đếm「3 cây bút / chai nước（三本）」đọc là gì?", choices: ["さんほん", "さんぽん", "さんぼん", "みっほん"], answer: 2, explain: "3 bản biến âm ほん → ぼん: 三本（さんぼん）." },
   { cat: "counters", q: "「Mấy cây?（何本）」đọc là gì?", choices: ["なんほん", "なんぼん", "なんぽん", "なにほん"], answer: 1, explain: "何本 đọc là なんぼん." },
   { cat: "counters", q: "Đếm「1 quyển sách（一冊）」đọc là gì?", choices: ["いちさつ", "いっさつ", "ひとつさつ", "いっさい"], answer: 1, explain: "一冊 đọc là いっさつ." },
   { cat: "counters", q: "Đếm「20 tuổi（二十歳）」đọc là gì?", choices: ["にじゅっさい", "はつか", "はたち", "ふたつさい"], answer: 2, explain: "20 tuổi có cách đọc đặc biệt là はたち." },

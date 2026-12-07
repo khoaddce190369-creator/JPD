@@ -11,7 +11,6 @@ function setActiveNav(view) {
 function renderView(view) {
   window.scrollTo({ top: 0, behavior: "instant" });
   if (view === "home") renderHome();
-  else if (view === "roadmap") renderRoadmap();
   else if (view === "counting") renderCounting();
   else if (view === "speaking") renderSpeaking();
   else if (view === "exam") renderExamHome();
@@ -59,7 +58,7 @@ function updateSidebarLessonNav() {
         if (!badge) {
           badge = document.createElement("span");
           badge.className = "nav-check-badge";
-          badge.textContent = "✓";
+          badge.innerHTML = typeof svgIcon === "function" ? svgIcon("check", 12) : "OK";
           btn.appendChild(badge);
         }
       } else {
@@ -76,10 +75,11 @@ function initNav() {
 
   const renderBtn = (l) => {
     const isDone = isLessonDone(l.id);
+    const checkHtml = typeof svgIcon === "function" ? svgIcon("check", 12) : "OK";
     return `
       <button class="nav-btn ${isDone ? 'nav-lesson-done' : ''}" data-view="lesson-${l.id}">
         <span class="nav-btn-text">${l.title}</span>
-        ${isDone ? '<span class="nav-check-badge">✓</span>' : ''}
+        ${isDone ? `<span class="nav-check-badge">${checkHtml}</span>` : ''}
       </button>
     `;
   };

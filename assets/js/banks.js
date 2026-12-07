@@ -1,7 +1,8 @@
 /* ============================================================
    banks.js — Ngân hàng câu hỏi JPD123 chuẩn trường FPT
-   - Bài 1–3: CHỈ xuất hiện câu hỏi thuộc các mục chấm 🟢 Xanh lá
-   - Bài 4–7: Bám sát & trích nguyên đề từ Bài tập từ vựng (4-7), Bài tập Ngữ Pháp (4-7), Slot 30 & Kanji Sheet
+   - Bài 1–3: CHỈ xuất hiện câu hỏi thuộc các mục ưu tiên
+   - Bài 4–7: Ngữ pháp ưu tiên toàn bộ trang đầu ポイントチェック (tr.1, 9, 17, 23) + bài tập PDF Ngữ Pháp (4-7);
+              Từ vựng trích 20/20 từ PDF Bài tập từ vựng (4-7) 2; Kanji chuẩn Kanji Sheet (4-7)
    - READING_EXAM_BANK (Đọc hiểu ngắn Bài 4–7 cho Final Exam)
    ============================================================ */
 
@@ -238,7 +239,7 @@ const VOCAB_CONTEXT_BANK = {
         "何"
       ],
       "answer": 0,
-      "explain": "どこ: Ở đâu (🟢)."
+      "explain": "どこ: Ở đâu (Trọng tâm)."
     },
     {
       "q": "この とけいは（　　）ですか。　→ 5,000円です。",
@@ -249,7 +250,7 @@ const VOCAB_CONTEXT_BANK = {
         "何"
       ],
       "answer": 1,
-      "explain": "いくら: Bao nhiêu tiền (🟢)."
+      "explain": "いくら: Bao nhiêu tiền (Trọng tâm)."
     },
     {
       "q": "お昼に レストランで（　　）を 食べます。",
@@ -260,7 +261,7 @@ const VOCAB_CONTEXT_BANK = {
         "お金"
       ],
       "answer": 0,
-      "explain": "カレー: Cơm cà ri (🟢)."
+      "explain": "カレー: Cơm cà ri (Trọng tâm)."
     },
     {
       "q": "すみません、冷たい（　　）を ください。",
@@ -271,7 +272,7 @@ const VOCAB_CONTEXT_BANK = {
         "ペン"
       ],
       "answer": 1,
-      "explain": "水 (みず): Nước uống (🟢)."
+      "explain": "水 (みず): Nước uống (Trọng tâm)."
     },
     {
       "q": "（　　）で コーヒーを 飲みます。",
@@ -282,7 +283,7 @@ const VOCAB_CONTEXT_BANK = {
         "さいふ"
       ],
       "answer": 0,
-      "explain": "喫茶店 (きっさてん): Quán cà phê (🟢)."
+      "explain": "喫茶店 (きっさてん): Quán cà phê (Trọng tâm)."
     },
     {
       "q": "新しい（　　）が ほしいです。大学で 使います。",
@@ -293,7 +294,7 @@ const VOCAB_CONTEXT_BANK = {
         "野菜"
       ],
       "answer": 0,
-      "explain": "パソコン: Máy tính (🟢)."
+      "explain": "パソコン: Máy tính (Trọng tâm)."
     },
     {
       "q": "スーパーで 牛肉や（　　）を 買います。",
@@ -304,7 +305,7 @@ const VOCAB_CONTEXT_BANK = {
         "ぎんこう"
       ],
       "answer": 0,
-      "explain": "野菜 (やさい): Rau củ (🟢)."
+      "explain": "野菜 (やさい): Rau củ (Trọng tâm)."
     },
     {
       "q": "この 料理は とても（　　）です。",
@@ -315,7 +316,7 @@ const VOCAB_CONTEXT_BANK = {
         "だれ"
       ],
       "answer": 0,
-      "explain": "おいしい: Ngon (🟢)."
+      "explain": "おいしい: Ngon (Trọng tâm)."
     },
     {
       "q": "お会計は（　　）で 払います。",
@@ -326,7 +327,7 @@ const VOCAB_CONTEXT_BANK = {
         "リンゴ"
       ],
       "answer": 0,
-      "explain": "お金 (おかね): Tiền bạc (🟢)."
+      "explain": "お金 (おかね): Tiền bạc (Trọng tâm)."
     },
     {
       "q": "レストランは ショッピングビルの 7（　　）です。",
@@ -337,7 +338,7 @@ const VOCAB_CONTEXT_BANK = {
         "つ"
       ],
       "answer": 0,
-      "explain": "〜階 (かい): Tầng ~ (🟢)."
+      "explain": "〜階 (かい): Tầng ~ (Trọng tâm)."
     },
     {
       "q": "この かばんの（　　）は 3,000円です。",
@@ -348,7 +349,7 @@ const VOCAB_CONTEXT_BANK = {
         "名前"
       ],
       "answer": 0,
-      "explain": "ねだん (ねだん): Giá cả (🟢)."
+      "explain": "ねだん (ねだん): Giá cả (Trọng tâm)."
     },
     {
       "q": "あの（　　）で 魚と 豚肉を 買いました。",
@@ -359,7 +360,7 @@ const VOCAB_CONTEXT_BANK = {
         "ペン"
       ],
       "answer": 0,
-      "explain": "スーパー: Siêu thị (🟢)."
+      "explain": "スーパー: Siêu thị (Trọng tâm)."
     },
     {
       "q": "（　　）は 新しい けいたいでんわです。",
@@ -370,7 +371,7 @@ const VOCAB_CONTEXT_BANK = {
         "いくら"
       ],
       "answer": 0,
-      "explain": "これ: Cái này (🟢)."
+      "explain": "これ: Cái này (Trọng tâm)."
     },
     {
       "q": "わたしの（　　）の 中に 本と ペンが あります。",
@@ -381,7 +382,7 @@ const VOCAB_CONTEXT_BANK = {
         "カレー"
       ],
       "answer": 0,
-      "explain": "かばん: Cái cặp/túi (🟢)."
+      "explain": "かばん: Cái cặp/túi (Trọng tâm)."
     },
     {
       "q": "日本語と（　　）が わかります。",
@@ -392,7 +393,7 @@ const VOCAB_CONTEXT_BANK = {
         "卵"
       ],
       "answer": 0,
-      "explain": "えいご (えいご): Tiếng Anh (🟢)."
+      "explain": "えいご (えいご): Tiếng Anh (Trọng tâm)."
     },
     {
       "q": "たんじょうびに おいしい（　　）を 食べました。",
@@ -403,7 +404,7 @@ const VOCAB_CONTEXT_BANK = {
         "とけい"
       ],
       "answer": 0,
-      "explain": "ケーキ: Bánh ngọt (🟢)."
+      "explain": "ケーキ: Bánh ngọt (Trọng tâm)."
     },
     {
       "q": "ナイフで（　　）を 切ります。",
@@ -414,7 +415,7 @@ const VOCAB_CONTEXT_BANK = {
         "カメラ"
       ],
       "answer": 0,
-      "explain": "リンゴ: Quả táo (🟢)."
+      "explain": "リンゴ: Quả táo (Trọng tâm)."
     },
     {
       "q": "あさごはんに（　　）と 卵を 食べます。",
@@ -425,7 +426,7 @@ const VOCAB_CONTEXT_BANK = {
         "けいたいでんわ"
       ],
       "answer": 0,
-      "explain": "パン: Bánh mì (🟢)."
+      "explain": "パン: Bánh mì (Trọng tâm)."
     },
     {
       "q": "A: あの かばんは（　　）のですか。　B: 先生のです。",
@@ -436,7 +437,7 @@ const VOCAB_CONTEXT_BANK = {
         "何"
       ],
       "answer": 0,
-      "explain": "誰の (だれの): Của ai (🟢)."
+      "explain": "誰の (だれの): Của ai (Trọng tâm)."
     },
     {
       "q": "（　　）で 写真を 撮ります。",
@@ -447,7 +448,7 @@ const VOCAB_CONTEXT_BANK = {
         "ワイン"
       ],
       "answer": 0,
-      "explain": "カメラ: Máy ảnh (🟢)."
+      "explain": "カメラ: Máy ảnh (Trọng tâm)."
     }
   ],
   "3": [
@@ -460,7 +461,7 @@ const VOCAB_CONTEXT_BANK = {
         "買います"
       ],
       "answer": 0,
-      "explain": "おきます (おきます): Thức dậy (🟢)."
+      "explain": "おきます (おきます): Thức dậy (Trọng tâm)."
     },
     {
       "q": "夜は 11時に（　　）。あしたも 大学へ 行きます。",
@@ -471,7 +472,7 @@ const VOCAB_CONTEXT_BANK = {
         "食べます"
       ],
       "answer": 1,
-      "explain": "ねます (ねます): Ngủ (🟢)."
+      "explain": "ねます (ねます): Ngủ (Trọng tâm)."
     },
     {
       "q": "父は 毎日 8時半から 会社で（　　）。",
@@ -482,7 +483,7 @@ const VOCAB_CONTEXT_BANK = {
         "おきます"
       ],
       "answer": 0,
-      "explain": "はたらきます (はたらきます): Làm việc (🟢)."
+      "explain": "はたらきます (はたらきます): Làm việc (Trọng tâm)."
     },
     {
       "q": "夜 としょかんで 日本語を（　　）。",
@@ -493,7 +494,7 @@ const VOCAB_CONTEXT_BANK = {
         "帰ります"
       ],
       "answer": 0,
-      "explain": "勉強します (べんきょうします): Học (🟢)."
+      "explain": "勉強します (べんきょうします): Học (Trọng tâm)."
     },
     {
       "q": "土曜日、学校は（　　）です。アルバイトを します。",
@@ -504,7 +505,7 @@ const VOCAB_CONTEXT_BANK = {
         "午後"
       ],
       "answer": 0,
-      "explain": "休み (やすみ): Ngày nghỉ (🟢)."
+      "explain": "休み (やすみ): Ngày nghỉ (Trọng tâm)."
     },
     {
       "q": "まいあさ 7時に（　　）で 大学へ 行きます。",
@@ -515,7 +516,7 @@ const VOCAB_CONTEXT_BANK = {
         "おべんとう"
       ],
       "answer": 0,
-      "explain": "バス: Xe buýt (🟢)."
+      "explain": "バス: Xe buýt (Trọng tâm)."
     },
     {
       "q": "としょかんで 日本の 本を（　　）。",
@@ -526,7 +527,7 @@ const VOCAB_CONTEXT_BANK = {
         "おきます"
       ],
       "answer": 0,
-      "explain": "読みます (よみます): Đọc (🟢)."
+      "explain": "読みます (よみます): Đọc (Trọng tâm)."
     },
     {
       "q": "（　　）を 食べます。それから しごとを します。",
@@ -537,7 +538,7 @@ const VOCAB_CONTEXT_BANK = {
         "ゆうびんきょく"
       ],
       "answer": 0,
-      "explain": "ひるごはん (ひるごはん): Cơm trưa (🟢)."
+      "explain": "ひるごはん (ひるごはん): Cơm trưa (Trọng tâm)."
     },
     {
       "q": "あしたの（　　）、友達と 公園へ 行きます。",
@@ -548,7 +549,7 @@ const VOCAB_CONTEXT_BANK = {
         "おさけ"
       ],
       "answer": 0,
-      "explain": "朝 (あさ): Buổi sáng (🟢)."
+      "explain": "朝 (あさ): Buổi sáng (Trọng tâm)."
     },
     {
       "q": "はがきを 送りますから、（　　）へ 行きます。",
@@ -559,7 +560,7 @@ const VOCAB_CONTEXT_BANK = {
         "公園"
       ],
       "answer": 0,
-      "explain": "ゆうびんきょく (ゆうびんきょく): Bưu điện (🟢)."
+      "explain": "ゆうびんきょく (ゆうびんきょく): Bưu điện (Trọng tâm)."
     },
     {
       "q": "お金を おろしますから、（　　）へ 行きます。",
@@ -570,7 +571,7 @@ const VOCAB_CONTEXT_BANK = {
         "としょかん"
       ],
       "answer": 0,
-      "explain": "ぎんこう (ぎんこう): Ngân hàng (🟢)."
+      "explain": "ぎんこう (ぎんこう): Ngân hàng (Trọng tâm)."
     },
     {
       "q": "風邪ですから、（　　）へ 行きます。",
@@ -581,7 +582,7 @@ const VOCAB_CONTEXT_BANK = {
         "海"
       ],
       "answer": 0,
-      "explain": "びょういん (びょういん): Bệnh viện (🟢)."
+      "explain": "びょういん (びょういん): Bệnh viện (Trọng tâm)."
     },
     {
       "q": "来週の 月曜日、日本語の（　　）が あります。",
@@ -592,7 +593,7 @@ const VOCAB_CONTEXT_BANK = {
         "おさけ"
       ],
       "answer": 0,
-      "explain": "テスト: Bài kiểm tra (🟢)."
+      "explain": "テスト: Bài kiểm tra (Trọng tâm)."
     },
     {
       "q": "（　　）に 海へ 行きます。とても 暑いです。",
@@ -603,7 +604,7 @@ const VOCAB_CONTEXT_BANK = {
         "夜"
       ],
       "answer": 0,
-      "explain": "夏 (なつ): Mùa hè (🟢)."
+      "explain": "夏 (なつ): Mùa hè (Trọng tâm)."
     },
     {
       "q": "（　　）に 山で スキーを します。とても 寒いです。",
@@ -614,7 +615,7 @@ const VOCAB_CONTEXT_BANK = {
         "秋"
       ],
       "answer": 0,
-      "explain": "冬 (ふゆ): Mùa đông (🟢)."
+      "explain": "冬 (ふゆ): Mùa đông (Trọng tâm)."
     },
     {
       "q": "公園で きれいな（　　）を 見ます。春です。",
@@ -625,7 +626,7 @@ const VOCAB_CONTEXT_BANK = {
         "ぎんこう"
       ],
       "answer": 0,
-      "explain": "桜 (さくら): Hoa anh đào (🟢)."
+      "explain": "桜 (さくら): Hoa anh đào (Trọng tâm)."
     },
     {
       "q": "夏、友達と（　　）を 見ます。夜、とても きれいです。",
@@ -636,7 +637,7 @@ const VOCAB_CONTEXT_BANK = {
         "ゆうびんきょく"
       ],
       "answer": 0,
-      "explain": "花火 (はなび): Pháo hoa (🟢)."
+      "explain": "花火 (はなび): Pháo hoa (Trọng tâm)."
     },
     {
       "q": "（　　）で パンと コーヒーを 買います。",
@@ -647,7 +648,7 @@ const VOCAB_CONTEXT_BANK = {
         "海"
       ],
       "answer": 0,
-      "explain": "コンビニ: Cửa hàng tiện lợi (🟢)."
+      "explain": "コンビニ: Cửa hàng tiện lợi (Trọng tâm)."
     },
     {
       "q": "しゅうまつ、友達と 公園で（　　）を します。肉を 焼きます。",
@@ -658,7 +659,7 @@ const VOCAB_CONTEXT_BANK = {
         "スキー"
       ],
       "answer": 0,
-      "explain": "バーベキュー: Tiệc nướng BBQ (🟢)."
+      "explain": "バーベキュー: Tiệc nướng BBQ (Trọng tâm)."
     },
     {
       "q": "毎日 部屋で おんがくを（　　）。",
@@ -669,155 +670,100 @@ const VOCAB_CONTEXT_BANK = {
         "帰ります"
       ],
       "answer": 0,
-      "explain": "聞きます (ききます): Nghe (🟢)."
+      "explain": "聞きます (ききます): Nghe (Trọng tâm)."
     }
   ],
   "4": [
     {
-      "q": "【Bài tập thầy】ケーキは（　　）です。",
+      "q": "【Bài tập TV 4 (1.2)】Nhóm 「飲み物」(đồ uống) gồm từ nào dưới đây?",
       "choices": [
-        "あまい",
-        "からい",
-        "にがい",
-        "すっぱい"
+        "メロン",
+        "こうちゃ",
+        "おてら",
+        "ひこうき"
       ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 3): Bánh ngọt thì ngọt (あまい)."
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 4 tr.13: みず / こうちゃ thuộc nhóm 飲み物; メロン thuộc 食べ物; おてら thuộc 建物; ひこうき thuộc 乗り物."
     },
     {
-      "q": "【Bài tập thầy】コーヒーは（　　）です。",
+      "q": "【Bài tập TV 4 (1.2)】Nhóm 「乗り物」(phương tiện đi lại) gồm các từ nào?",
       "choices": [
-        "あまい",
-        "からい",
-        "にがい",
-        "すっぱい"
+        "メロン・みず",
+        "ビル・おてら",
+        "ひこうき・バス・くるま",
+        "こうちゃ・ビル"
       ],
       "answer": 2,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 3): Cà phê thì đắng (にがい)."
+      "explain": "Bài tập Từ vựng Bài 4 tr.13: ひこうき (máy bay), バス (xe buýt), くるま (ô tô) là phương tiện (乗り物)."
     },
     {
-      "q": "【Bài tập thầy】カレーは（　　）です。",
+      "q": "【Bài tập TV 4 (2.1)】Mức độ cay nhất trong thang đo [辛い <---> 辛くない] là:",
       "choices": [
-        "あまい",
-        "からい",
-        "にがい",
-        "つめたい"
-      ],
-      "answer": 1,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 3): Cà ri thì cay (からい)."
-    },
-    {
-      "q": "【Bài tập thầy】この ビールは（　　）です。",
-      "choices": [
-        "さむい",
-        "つめたい",
-        "すずしい",
-        "あつい"
-      ],
-      "answer": 1,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 5): Đồ uống lạnh dùng つめたい (không dùng さむい)."
-    },
-    {
-      "q": "【Bài tập thầy】ロシアの 冬は（　　）です。",
-      "choices": [
-        "さむい",
-        "つめたい",
-        "すっぱい",
-        "にがい"
+        "（とても）辛いです",
+        "（すこし）辛いです",
+        "（あまり）辛くないです",
+        "辛くないです"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 5): Thời tiết lạnh dùng さむい."
+      "explain": "Bài tập Từ vựng Bài 4 tr.14: とても = rất (mức cao nhất)."
     },
     {
-      "q": "【Bài tập thầy】タイは 雨が（　　）です。",
+      "q": "【Bài tập TV 4 (2.3)】Phó từ nào đi với thể phủ định để chỉ mức độ 'không cay lắm'?",
       "choices": [
-        "おおきい",
-        "おおい",
-        "たかい",
-        "ひろい"
-      ],
-      "answer": 1,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 5): Lượng mưa nhiều dùng おおい (không dùng おおきい)."
-    },
-    {
-      "q": "【Bài tập thầy】私の 町は（　　）です。",
-      "choices": [
-        "おおきい",
-        "おおい",
-        "すくない",
-        "すこし"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 5): Thành phố lớn dùng おおきい."
-    },
-    {
-      "q": "【Bài tập thầy】この 町は 緑が（　　）です。",
-      "choices": [
-        "すくない",
+        "とても",
         "すこし",
-        "ちいさい",
-        "ひくい"
+        "あまり",
+        "たくさん"
+      ],
+      "answer": 2,
+      "explain": "Bài tập Từ vựng Bài 4 tr.14: あまり ＋ 辛くないです (không cay lắm)."
+    },
+    {
+      "q": "【Bài tập TV 4 (3.1)】ケーキは（　　）。",
+      "choices": [
+        "あまいです",
+        "からいです",
+        "にがいです",
+        "すっぱいです"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 5): Ít cây xanh dùng tính từ すくない (すこし là phó từ)."
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (3. 線): ケーキは あまいです (Bánh ngọt)."
     },
     {
-      "q": "【Bài tập thầy】（　　）寒いです。",
+      "q": "【Bài tập TV 4 (3.2)】コーヒーは（　　）。",
       "choices": [
-        "すくない",
-        "すこし",
-        "おおい",
-        "おおきい"
+        "あまいです",
+        "からいです",
+        "にがいです",
+        "あついです"
       ],
-      "answer": 1,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 5): Phó từ bổ nghĩa tính từ: すこし寒いです (hơi lạnh)."
+      "answer": 2,
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (3. 線): コーヒーは にがいです (Cà phê đắng)."
     },
     {
-      "q": "【Bài tập thầy】「たかい」と 反対の 言葉は（　　）です。",
+      "q": "【Bài tập TV 4 (3.3)】カレーは（　　）。",
       "choices": [
-        "ひくい",
-        "ちいさい",
-        "ふるい",
-        "しずか"
+        "あまいです",
+        "にがいです",
+        "からいです",
+        "つめたいです"
       ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 6): Trái nghĩa với たかい (cao) là ひくい (thấp)."
+      "answer": 2,
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (3. 線): カレーは からいです (Cà ri cay)."
     },
     {
-      "q": "【Bài tập thầy】「にぎやか」と 反対の 言葉は（　　）です。",
+      "q": "【Bài tập TV 4 (4.1)】Chọn từ KHÁC LOẠI với 「ふるい」 (cũ): [ ビル ・ 教会 ・ 人 ・ 車 ]",
       "choices": [
-        "ゆうめい",
-        "しずか",
-        "ふるい",
-        "あつい"
-      ],
-      "answer": 1,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 6): Trái nghĩa với にぎやか (náo nhiệt) là しずか (yên tĩnh)."
-    },
-    {
-      "q": "【Bài tập thầy】「ひとがおおい」と 反対の 言葉は ひとが（　　）です。",
-      "choices": [
-        "すくない",
-        "すこし",
-        "ちいさい",
-        "ひくい"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 6): Trái nghĩa với ひとがおおい là ひとがすくない."
-    },
-    {
-      "q": "【Bài tập thầy】違う ものは どれですか。［たかい］",
-      "choices": [
-        "山",
         "ビル",
-        "お城",
-        "川"
+        "教会",
+        "人",
+        "車"
       ],
-      "answer": 3,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 4): 川 (sông) không dùng với tính từ たかい (cao)."
+      "answer": 2,
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (4.1): ふるい không dùng để mô tả 人 (người)."
     },
     {
-      "q": "【Bài tập thầy】違う ものは どれですか。［おいしい］",
+      "q": "【Bài tập TV 4 (4.2)】Chọn từ KHÁC LOẠI với 「おいしい」 (ngon): [ ケーキ ・ 温泉 ・ イチゴ ・ ワイン ]",
       "choices": [
         "ケーキ",
         "温泉",
@@ -825,78 +771,265 @@ const VOCAB_CONTEXT_BANK = {
         "ワイン"
       ],
       "answer": 1,
-      "explain": "Bài tập từ vựng Bài 4 (Mục 4): 温泉 (suối nước nóng) không phải đồ ăn/uống nên không dùng おいしい."
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (4.2): 温泉 (suối nước nóng) không phải đồ ăn/uống nên không đi với おいしい."
     },
     {
-      "q": "ハノイは ベトナムの（　　）です。",
+      "q": "【Bài tập TV 4 (4.3)】Chọn từ KHÁC LOẠI với 「ちいさい」 (nhỏ): [ 日 ・ リンゴ ・ 国 ・ ビル ]",
       "choices": [
-        "北",
-        "南",
-        "東",
-        "西"
+        "日",
+        "リンゴ",
+        "国",
+        "ビル"
       ],
       "answer": 0,
-      "explain": "Từ vựng Bài 4 ST1: Hà Nội ở phía Bắc (北 - きた) Việt Nam."
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (4.3): 日 (ngày) không đi với kích thước ちいさい."
     },
     {
-      "q": "ホーチミン市は ベトナムの（　　）です。",
+      "q": "【Bài tập TV 4 (4.4)】Chọn từ KHÁC LOẠI với 「にぎやか」 (náo nhiệt): [ 町 ・ お祭り ・ 川 ・ パーティー ]",
       "choices": [
-        "北",
-        "南",
-        "西",
-        "真ん中"
+        "町",
+        "お祭り",
+        "川",
+        "パーティー"
+      ],
+      "answer": 2,
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (4.4): 川 (sông) không mang tính chất náo nhiệt (にぎやか)."
+    },
+    {
+      "q": "【Bài tập TV 4 (5.1)】この ビールは［ さむい ・ つめたい ］です。",
+      "choices": [
+        "さむい",
+        "つめたい",
+        "すずしい",
+        "すくない"
       ],
       "answer": 1,
-      "explain": "Từ vựng Bài 4 ST1: TP.HCM ở phía Nam (南 - みなみ) Việt Nam."
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (5.1): Đồ uống lạnh dùng つめたい (lạnh chạm vào/đồ ăn uống)."
     },
     {
-      "q": "うちから 駅まで（　　）10分です。",
+      "q": "【Bài tập TV 4 (5.2)】ロシアの 冬は［ さむい ・ つめたい ］です。",
       "choices": [
-        "歩いて",
-        "電車",
-        "飛行機",
-        "車"
+        "さむい",
+        "つめたい",
+        "あたたかい",
+        "すこし"
       ],
       "answer": 0,
-      "explain": "Bài 4 ST1: 歩いて (đi bộ) đi thẳng không dùng trợ từ で."
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (5.2): Thời tiết lạnh dùng さむい."
     },
     {
-      "q": "東京から 大阪まで（　　）で 2時間半くらいです。",
+      "q": "【Bài tập TV 4 (5.3)】タイは 雨が［ おおきい ・ おおい ］です。",
       "choices": [
-        "新幹線",
-        "歩いて",
-        "温泉",
-        "教会"
+        "おおきい",
+        "おおい",
+        "すこし",
+        "ちいさい"
       ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 4 ST1: 新幹線 (tàu cao tốc Shinkansen)."
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (5.3): Lượng mưa nhiều dùng おおい (多い)."
     },
     {
-      "q": "この スープは（　　）から、気をつけてください。",
+      "q": "【Bài tập TV 4 (5.5)】この 町は 緑が［ すくない ・ すこし ］です。",
       "choices": [
-        "熱い",
-        "寒い",
-        "涼しい",
-        "甘い"
+        "すくない",
+        "すこし",
+        "おおい",
+        "つめたい"
       ],
       "answer": 0,
-      "explain": "Bài 4 ST3: Đồ ăn/súp nóng dùng 熱い (あつい)."
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (5.5): Ít về số lượng (ít cây xanh) dùng tính từ すくない."
     },
     {
-      "q": "私の 国は（　　）暖かいです。",
+      "q": "【Bài tập TV 4 (5.6)】［ すくない ・ すこし ］寒いです。",
       "choices": [
-        "一年中",
-        "どのくらい",
-        "あまり",
-        "ぜひ"
+        "すくない",
+        "すこし",
+        "おおい",
+        "おおきい"
+      ],
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (5.6): Bổ nghĩa mức độ cho tính từ 寒い dùng phó từ すこし (hơi lạnh)."
+    },
+    {
+      "q": "【Bài tập TV 4 (6.2)】Tìm từ TRÁI NGHĨA với 「あたらしい」 (mới):",
+      "choices": [
+        "ちいさい",
+        "ふるい",
+        "しずか",
+        "ひくい"
+      ],
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (6.2): あたらしい ⇔ ふるい (mới ⇔ cũ)."
+    },
+    {
+      "q": "【Bài tập TV 4 (6.3)】Tìm từ TRÁI NGHĨA với 「にぎやか」 (náo nhiệt):",
+      "choices": [
+        "ゆうめい",
+        "ふるい",
+        "しずか",
+        "すくない"
+      ],
+      "answer": 2,
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (6.3): にぎやか ⇔ しずか (náo nhiệt ⇔ yên tĩnh)."
+    },
+    {
+      "q": "【Bài tập TV 4 (6.4)】Tìm từ TRÁI NGHĨA với 「ひくい」 (thấp):",
+      "choices": [
+        "たかい",
+        "おおきい",
+        "あつい",
+        "おおい"
       ],
       "answer": 0,
-      "explain": "Bài 4 ST3: 一年中 (いちねんじゅう): Cả năm."
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (6.4): ひくい ⇔ たかい (thấp ⇔ cao)."
+    },
+    {
+      "q": "【Bài tập TV 4 (6.5)】「ひとが おおい」 ⇔ ひとが（　　）。",
+      "choices": [
+        "ちいさい",
+        "すこし",
+        "すくない",
+        "ゆうめい"
+      ],
+      "answer": 2,
+      "explain": "Bài tập Từ vựng Bài 4 tr.15 (6.5): ひとがおおい ⇔ ひとがすくない (đông người ⇔ ít người)."
     }
   ],
   "5": [
     {
-      "q": "【Bài tập thầy】毎日、アルバイトを します。（　　）です。",
+      "q": "【Bài tập TV 5 (1.Ví dụ)】（Quần áo phơi trên dây）→ 洗濯（　　）。",
+      "choices": [
+        "します",
+        "作ります",
+        "会います",
+        "登ります"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 5 tr.18 (例): 洗濯します (giặt giũ)."
+    },
+    {
+      "q": "【Bài tập TV 5 (1.1)】（Dùng máy hút bụi dọn phòng）→ （　　）。",
+      "choices": [
+        "洗濯します",
+        "掃除します",
+        "食事します",
+        "買い物します"
+      ],
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 5 tr.18 (1.1): 掃除します (dọn dẹp vệ sinh)."
+    },
+    {
+      "q": "【Bài tập TV 5 (1.2)】料理を（　　）。",
+      "choices": [
+        "作ります",
+        "撮ります",
+        "登ります",
+        "会います"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 5 tr.18 (1.2): 料理を 作ります (nấu món ăn)."
+    },
+    {
+      "q": "【Bài tập TV 5 (1.3)】レストランで（　　）。",
+      "choices": [
+        "洗濯します",
+        "食事します",
+        "掃除します",
+        "登ります"
+      ],
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 5 tr.18 (1.3): レストランで 食事します (dùng bữa ở nhà hàng)."
+    },
+    {
+      "q": "【Bài tập TV 5 (1.5)】恋人に（　　）。",
+      "choices": [
+        "会います",
+        "作ります",
+        "撮ります",
+        "借ります"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 5 tr.18 (1.5): 恋人に 会います (gặp người yêu)."
+    },
+    {
+      "q": "【Bài tập TV 5 (1.6)】山に（　　）。",
+      "choices": [
+        "入ります",
+        "登ります",
+        "撮ります",
+        "借ります"
+      ],
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 5 tr.18 (1.6): 山に 登ります (leo núi)."
+    },
+    {
+      "q": "【Bài tập TV 5 (1.7)】写真を（　　）。",
+      "choices": [
+        "作ります",
+        "会います",
+        "撮ります",
+        "登ります"
+      ],
+      "answer": 2,
+      "explain": "Bài tập Từ vựng Bài 5 tr.18 (1.7): 写真を 撮ります (chụp ảnh)."
+    },
+    {
+      "q": "【Bài tập TV 5 (2.1)】Thứ tự đúng trong ngày: ①（　　） → こんばんは (buổi tối hôm nay).",
+      "choices": [
+        "けさ",
+        "きょう",
+        "きのう",
+        "あした"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 5 tr.18 (2.1): けさ (sáng nay) đối với こんばん (tối nay)."
+    },
+    {
+      "q": "【Bài tập TV 5 (2.2-3)】Thứ tự thời gian: おととい →（ ② ）→ きょう →（ ③ ）→ あさって",
+      "choices": [
+        "② きのう ・ ③ あした",
+        "② あした ・ ③ きのう",
+        "② きょねん ・ ③ らいねん",
+        "② せんしゅう ・ ③ こんしゅう"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 5 tr.18 (2.2-3): hôm kia (おととい) → hôm qua (きのう) → hôm nay (きょう) → ngày mai (あした) → ngày kia (あさって)."
+    },
+    {
+      "q": "【Bài tập TV 5 (2.4-5)】Thứ tự năm:（ ④ năm ngoái ）→（ ⑤ năm nay ）→ らいねん",
+      "choices": [
+        "④ きょねん ・ ⑤ ことし",
+        "④ せんげつ ・ ⑤ こんげつ",
+        "④ きのう ・ ⑤ きょう",
+        "④ けさ ・ ⑤ こんばん"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 5 tr.18 (2.4-5): きょねん (năm ngoái) → ことし (năm nay) → らいねん (sang năm)."
+    },
+    {
+      "q": "【Bài tập TV 5 (3)】Từ nào dưới đây là TÍNH TỪ ĐUÔI ナ (ナ形容詞)?",
+      "choices": [
+        "たかい",
+        "いそがしい",
+        "むずかしい",
+        "かんたん"
+      ],
+      "answer": 3,
+      "explain": "Bài tập Từ vựng Bài 5 tr.19 (3): かんたん（な）, すき, きらい, ひま, たいへん, きれい là ナ形容詞."
+    },
+    {
+      "q": "【Bài tập TV 5 (3)】Nhóm nào sau đây TOÀN BỘ là TÍNH TỪ ĐUÔI イ (イ形容詞)?",
+      "choices": [
+        "たかい・やすい・おもしろい・たのしい",
+        "すき・きらい・ひま・かんたん",
+        "たいへん・きれい・たかい・やすい",
+        "むずかしい・いそがしい・ひま・たのしい"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 5 tr.19 (3): たかい, やすい, おもしろい, たのしい, いそがしい, むずかしい là イ形容詞 (riêng きれい tuy đuôi い nhưng là ナ形容詞)."
+    },
+    {
+      "q": "【Bài tập TV 5 (4.1)】毎日、アルバイトを します。［ むずかしい ・ たいへん ］です。",
       "choices": [
         "むずかしい",
         "たいへん",
@@ -904,10 +1037,10 @@ const VOCAB_CONTEXT_BANK = {
         "かんたん"
       ],
       "answer": 1,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 4): Làm thêm mỗi ngày rất vất vả (たいへん)."
+      "explain": "Bài tập Từ vựng Bài 5 tr.19 (4.1): Ngày nào cũng làm thêm nên たいへん (vất vả)."
     },
     {
-      "q": "【Bài tập thầy】温泉は（　　）です。",
+      "q": "【Bài tập TV 5 (4.2)】温泉は［ きもちがいい ・ かんたん ］です。",
       "choices": [
         "きもちがいい",
         "かんたん",
@@ -915,254 +1048,210 @@ const VOCAB_CONTEXT_BANK = {
         "いそがしい"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 4): Tắm suối nước nóng rất dễ chịu (きもちがいい)."
+      "explain": "Bài tập Từ vựng Bài 5 tr.19 (4.2): Suối nước nóng rất きもちがいい (dễ chịu, thoải mái)."
     },
     {
-      "q": "【Bài tập thầy】日曜日、私は どこへも 行きません。（　　）です。",
+      "q": "【Bài tập TV 5 (4.3)】日曜日、私は どこへも 行きません。［ ひま ・ かんたん ］です。",
       "choices": [
         "ひま",
         "かんたん",
-        "たいへん",
-        "いそがしい"
+        "いそがしい",
+        "たいへん"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 4): Chủ nhật không đi đâu cả -> rảnh rỗi (ひま)."
+      "explain": "Bài tập Từ vựng Bài 5 tr.19 (4.3): Chủ nhật không đi đâu cả vì ひま (rảnh rỗi)."
     },
     {
-      "q": "【Bài tập thầy】朝 7時から 夜 10時まで 働きます。（　　）です。",
+      "q": "【Bài tập TV 5 (4.4)】朝 7時から 夜 10時まで 働きます。［ おもしろい ・ いそがしい ］です。",
       "choices": [
         "おもしろい",
         "いそがしい",
         "ひま",
-        "やすい"
+        "かんたん"
       ],
       "answer": 1,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 4): Làm từ sáng đến tối -> bận rộn (いそがしい)."
+      "explain": "Bài tập Từ vựng Bài 5 tr.19 (4.4): Làm từ 7h sáng tới 10h tối nên rất いそがしい (bận rộn)."
     },
     {
-      "q": "【Bài tập thầy】毎日、恋人と 喫茶店で 勉強します。（　　）です。",
+      "q": "【Bài tập TV 5 (4.5)】毎日、恋人と 喫茶店で 勉強します。［ きもちがいい ・ たのしい ］です。",
       "choices": [
         "きもちがいい",
         "たのしい",
         "むずかしい",
-        "たいへん"
+        "ひま"
       ],
       "answer": 1,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 4): Học cùng người yêu rất vui (たのしい)."
+      "explain": "Bài tập Từ vựng Bài 5 tr.19 (4.5): Học cùng người yêu rất たのしい (vui)."
     },
     {
-      "q": "【Bài tập thầy】毎晩、ゲームを します。ゲームは（　　）です。",
+      "q": "【Bài tập TV 5 (4.6)】毎晩、ゲームを します。ゲームは［ おもしろい ・ たいへん ］です。",
       "choices": [
         "おもしろい",
         "たいへん",
-        "ひま",
-        "やさしい"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 4): Trò chơi thú vị (おもしろい)."
-    },
-    {
-      "q": "【Bài tập thầy】「おととい →（　　）→ きょう → あした」",
-      "choices": [
-        "きのう",
-        "けさ",
-        "あさって",
-        "せんしゅう"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 2): Hôm kia (おととい) → Hôm qua (きのう) → Hôm nay (きょう)."
-    },
-    {
-      "q": "【Bài tập thầy】「（　　）→ ことし → らいねん」",
-      "choices": [
-        "きょねん",
-        "せんげつ",
-        "せんしゅう",
-        "きのう"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 2): Năm ngoái (きょねん) → Năm nay (ことし) → Sang năm (らいねん)."
-    },
-    {
-      "q": "【Bài tập thầy】山に（　　）。",
-      "choices": [
-        "のぼります",
-        "はいります",
-        "かります",
-        "とります"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 1): 山に登ります (leo núi)."
-    },
-    {
-      "q": "【Bài tập thầy】写真を（　　）。",
-      "choices": [
-        "とります",
-        "つくります",
-        "のぼります",
-        "あいます"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 1): 写真を撮ります (chụp ảnh)."
-    },
-    {
-      "q": "【Bài tập thầy】恋人に（　　）。",
-      "choices": [
-        "あいます",
-        "とります",
-        "のぼります",
-        "はいります"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 1): 恋人に会います (gặp người yêu)."
-    },
-    {
-      "q": "【Bài tập thầy】レストランで（　　）。",
-      "choices": [
-        "食事します",
-        "洗濯します",
-        "掃除します",
-        "登ります"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 1): レストランで食事します (dùng bữa ở nhà hàng)."
-    },
-    {
-      "q": "【Bài tập thầy】部屋を（　　）。",
-      "choices": [
-        "掃除します",
-        "登ります",
-        "入ります",
-        "借ります"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 1): 部屋を掃除します (dọn dẹp phòng)."
-    },
-    {
-      "q": "【Bài tập thầy】次の うち、「ナ形容詞」は どれですか。",
-      "choices": [
-        "ひま",
-        "たかい",
-        "たのしい",
+        "きらい",
         "むずかしい"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 5 (Mục 3): ひま（な）là tính từ đuôi な (cùng nhóm với すき, きらい, きれい, たいへん, かんたん)."
+      "explain": "Bài tập Từ vựng Bài 5 tr.19 (4.6): Chơi game mỗi tối vì game おもしろい (thú vị)."
     },
     {
-      "q": "（　　）でしたから、学校を 休みました。",
+      "q": "【Bài tập TV 5 (tr.20)】Địa điểm cắt/làm tóc 「Hair Beauty」 trong bản đồ tr.20 là:",
       "choices": [
-        "風邪",
-        "景色",
-        "絵",
-        "寮"
+        "美容院（びよういん）",
+        "遊園地（ゆうえんち）",
+        "映画館（えいがかん）",
+        "図書館（としょかん）"
       ],
       "answer": 0,
-      "explain": "Từ vựng Bài 5 ST2: 風邪 (かぜ): Bị cảm cúm."
+      "explain": "Bài tập Từ vựng Bài 5 tr.20: Hair Beauty = 美容院 (tiệm làm tóc)."
     },
     {
-      "q": "図書館で 日本語の 本を（　　）。",
+      "q": "【Bài tập TV 5 (tr.20)】Công viên giải trí có vòng đu quay & tàu lượn trên bản đồ tr.20 là:",
       "choices": [
-        "借ります",
-        "撮ります",
-        "登ります",
-        "入ります"
+        "美容院（びよういん）",
+        "遊園地（ゆうえんち）",
+        "銀行（ぎんこう）",
+        "スーパー"
       ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 5 ST3: 借ります (かります): Mượn."
-    },
-    {
-      "q": "箱根の（　　）は とても きれいでした。",
-      "choices": [
-        "景色",
-        "風邪",
-        "洗濯",
-        "掃除"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 5 ST3: 景色 (けしき): Phong cảnh."
-    },
-    {
-      "q": "日曜日、友だちと 買物を しました。（　　）、カフェへ 行きました。",
-      "choices": [
-        "それから",
-        "どうして",
-        "あまり",
-        "ぜひ"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 5 ST1: それから (sau đó)."
-    },
-    {
-      "q": "週末、だれとも 行きませんでした。（　　）映画を 見ました。",
-      "choices": [
-        "1人で",
-        "1日",
-        "今朝",
-        "また"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 5 ST1: 1人で (ひとりで - một mình)."
-    },
-    {
-      "q": "（　　）の 日曜日、友達と 山へ 登りました。",
-      "choices": [
-        "先週",
-        "来週",
-        "明日",
-        "来年"
-      ],
-      "answer": 0,
-      "explain": "Quá khứ 登りました đi với mốc thời gian quá khứ 先週 (tuần trước)."
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 5 tr.20: 遊園地 (công viên giải trí)."
     }
   ],
   "6": [
     {
-      "q": "【Bài tập thầy】この 居酒屋は 駅から（　　）です。",
+      "q": "【Bài tập TV 6 (1)】Nhóm từ nào liên quan đến 「水泳」(bơi lội)? [うみ・ちず・みずぎ・かしゅ]",
+      "choices": [
+        "うみ・みずぎ",
+        "ちず・ドライブ",
+        "かしゅ・コンサート",
+        "ツアー・おんせん"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 6 tr.21 (1): うみ (biển) và みずぎ (đồ bơi) thuộc nhóm 水泳."
+    },
+    {
+      "q": "【Bài tập TV 6 (1)】Nhóm từ nào liên quan đến 「音楽」(âm nhạc)?",
+      "choices": [
+        "ちず・ドライブ・おんせん",
+        "かしゅ・コンサート・カラオケ",
+        "うみ・みずぎ・けしき",
+        "チケット・ツアー・おんせん"
+      ],
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 6 tr.21 (1): かしゅ (ca sĩ), コンサート (hòa nhạc), カラオケ thuộc nhóm 音楽."
+    },
+    {
+      "q": "【Bài tập TV 6 (1.tr22)】Chữ mô tả sân bóng có người cầm gậy đánh bóng là:",
+      "choices": [
+        "やきゅう",
+        "えいがかん",
+        "ちかてつ",
+        "ラーメン"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 6 tr.22 (1.1): やきゅう (bóng chày)."
+    },
+    {
+      "q": "【Bài tập TV 6 (2)】Điền vào bảng thời gian: せんしゅう →（ ① tuần này ）→（ ② tuần sau ）",
+      "choices": [
+        "① こんしゅう ・ ② らいしゅう",
+        "① こんげつ ・ ② らいげつ",
+        "① きょう ・ ② あした",
+        "① ことし ・ ② らいねん"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 6 tr.22 (2): せんしゅう (tuần trước) → こんしゅう (tuần này) → らいしゅう (tuần sau)."
+    },
+    {
+      "q": "【Bài tập TV 6 (2)】Điền vào bảng thời gian: せんげつ →（ ③ tháng này ）→（ ④ tháng sau ）",
+      "choices": [
+        "③ こんしゅう ・ ④ らいしゅう",
+        "③ こんげつ ・ ④ らいげつ",
+        "③ きょう ・ ④ あした",
+        "③ きのう ・ ④ あさって"
+      ],
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 6 tr.22 (2): せんげつ (tháng trước) → こんげつ (tháng này) → らいげつ (tháng sau)."
+    },
+    {
+      "q": "【Bài tập TV 6 (3.1)】Tên nhóm của 「水・ジュース・ワイン」 là gì?",
+      "choices": [
+        "食べ物（たべもの）",
+        "飲み物（のみもの）",
+        "料理（りょうり）",
+        "季節（きせつ）"
+      ],
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 6 tr.22 (3.1): 水・ジュース・ワイン là 飲み物 (đồ uống)."
+    },
+    {
+      "q": "【Bài tập TV 6 (3.2)】Tên nhóm của 「パン・卵・イチゴ」 là gì?",
+      "choices": [
+        "食べ物（たべもの）",
+        "飲み物（のみもの）",
+        "季節（きせつ）",
+        "音楽（おんがく）"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 6 tr.22 (3.2): パン・卵・イチゴ là 食べ物 (đồ ăn)."
+    },
+    {
+      "q": "【Bài tập TV 6 (3.3)】Tên nhóm của 「春・夏・秋・冬」 là gì?",
+      "choices": [
+        "食べ物（たべもの）",
+        "天気（てんき）",
+        "季節（きせつ）",
+        "旅行（りょこう）"
+      ],
+      "answer": 2,
+      "explain": "Bài tập Từ vựng Bài 6 tr.22 (3.3): 春・夏・秋・冬 là 季節 (mùa)."
+    },
+    {
+      "q": "【Bài tập TV 6 (4.1)】この 居酒屋は 駅から［ はやい ・ ちかい ］です。",
       "choices": [
         "はやい",
         "ちかい",
-        "やすい",
-        "ひろい"
+        "とおい",
+        "やすい"
       ],
       "answer": 1,
-      "explain": "Bài tập từ vựng Bài 6 (Mục 4): Gần nhà ga dùng ちかい."
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (4.1): Gần ga dùng ちかい (近い)."
     },
     {
-      "q": "【Bài tập thầy】この 公園は とても（　　）です。",
+      "q": "【Bài tập TV 6 (4.2)】この 公園は とても［ ひろい ・ やすい ］です。",
       "choices": [
         "ひろい",
         "やすい",
         "はやい",
-        "とおい"
+        "ちかい"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 6 (Mục 4): Công viên rộng dùng ひろい."
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (4.2): Công viên rất rộng dùng ひろい (広い)."
     },
     {
-      "q": "【Bài tập thầy】明日、横浜で サッカーの（　　）が あります。",
+      "q": "【Bài tập TV 6 (4.3)】明日、横浜で サッカーの［ ようじ ・ しあい ］が あります。",
       "choices": [
         "ようじ",
         "しあい",
         "やくそく",
-        "ちず"
+        "セール"
       ],
       "answer": 1,
-      "explain": "Bài tập từ vựng Bài 6 (Mục 4): Trận đấu bóng đá là しあい (試合)."
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (4.3): Trận đấu bóng đá là しあい (試合)."
     },
     {
-      "q": "【Bài tập thầy】デパートの（　　）に 行きました。",
+      "q": "【Bài tập TV 6 (4.4)】デパートの［ コース ・ セール ］に 行きました。",
       "choices": [
         "コース",
         "セール",
         "ツアー",
-        "ジャズ"
+        "チケット"
       ],
       "answer": 1,
-      "explain": "Bài tập từ vựng Bài 6 (Mục 4): Đợt giảm giá ở TTTM là セール."
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (4.4): Đi mua sắm đợt giảm giá ở trung tâm thương mại là セール."
     },
     {
-      "q": "【Bài tập thầy】野球を（　　）。",
+      "q": "【Bài tập TV 6 (4.5)】野球を［ します ・ あそびます ］。",
       "choices": [
         "します",
         "あそびます",
@@ -1170,199 +1259,254 @@ const VOCAB_CONTEXT_BANK = {
         "いきます"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 6 (Mục 4): Chơi môn thể thao dùng します."
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (4.5): Chơi môn thể thao luôn dùng します (野球をします)."
     },
     {
-      "q": "【Bài tập thầy】すみません。明日は 友達と（　　）が ありますから……。",
+      "q": "【Bài tập TV 6 (4.6)】すみません。明日は 友達と［ やくそく ・ ようじ ］が ありますから……。",
       "choices": [
         "やくそく",
+        "ようじ",
         "しあい",
-        "セール",
-        "チケット"
+        "セール"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 6 (Mục 4): Có hẹn với bạn dùng やくそく (約束)."
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (4.6): Đi với 友達と (có hẹn với bạn) dùng やくそく (約束)."
     },
     {
-      "q": "【Bài tập thầy】「ぜひ」の 使い方が 正しい ものは どれですか。",
+      "q": "【Bài tập TV 6 (4.7)】A: ご飯と パンと［ どちら ・ どちらも ］が 好きですか。 B: ［ どちら ・ どちらも ］好きです。",
+      "choices": [
+        "A: どちら / B: どちらも",
+        "A: どちらも / B: どちら",
+        "A: どちら / B: どちら",
+        "A: どちらも / B: どちらも"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (4.7): Câu hỏi dùng どちらが, trả lời thích cả hai dùng どちらも."
+    },
+    {
+      "q": "【Bài tập TV 6 (5)】Câu nào dùng từ 「ぜひ」 (nhất định) ĐÚNG ngữ cảnh nhất?",
       "choices": [
         "一緒にお祭りに行きませんか。…ぜひ行きたいです。",
         "タイは今、暑いですか。…はい、ぜひ暑いです。",
         "子どももチケットを買いますか。…はい、ぜひ買います。",
-        "もうご飯を食べましたか。…いいえ、ぜひです。"
+        "昨日のテストは難しかったですか。…はい、ぜひ難しいです。"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 6 (Mục 5): ぜひ (nhất định) dùng khi bày tỏ mong muốn/lời mời."
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (5.a): ぜひ dùng kèm ý muốn/lời mời tích cực (〜たいです / 〜ましょう)."
     },
     {
-      "q": "【Bài tập thầy】パクさんは アルバイトが ありましたから、来ませんでした。（　　）でした。",
+      "q": "【Bài tập TV 6 (6.①)】週末、友達と（ ① ）渋谷へ 遊びに 行きました。",
       "choices": [
+        "いっしょに",
         "ざんねん",
-        "いっしょ",
         "たべほうだい",
         "またこんど"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 6 (Mục 6): Bạn không đến được -> ざんねんでした (thật đáng tiếc)."
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (6.①): 友達と いっしょに (cùng với bạn)."
     },
     {
-      "q": "【Bài tập thầy】私たちは 渋谷で 買い物を しました。それから、（　　）に 行きました。とても おいしかったです。",
+      "q": "【Bài tập TV 6 (6.②)】パクさんは アルバイトが ありましたから、来ませんでした。（ ② ）でした。",
       "choices": [
-        "たべほうだい",
+        "いっしょに",
         "ざんねん",
-        "ようじ",
-        "ちず"
+        "たべほうだい",
+        "またこんど"
       ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 6 (Mục 6): 食べ放題 (ăn buffet thỏa thích)."
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (6.②): ざんねんでした (thật đáng tiếc)."
     },
     {
-      "q": "【Bài tập thầy】「春・夏・秋・冬」の グループの 名前は（　　）です。",
+      "q": "【Bài tập TV 6 (6.③)】私たちは 渋谷で 買い物を しました。それから、（ ③ ）に 行きました。とても おいしかったです。",
       "choices": [
-        "季節",
-        "料理",
-        "食べ物",
-        "飲み物"
+        "いっしょに",
+        "ざんねん",
+        "たべほうだい",
+        "またこんど"
       ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 6 (Mục 3): Xuân, Hạ, Thu, Đông là 季節 (mùa)."
+      "answer": 2,
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (6.③): たべほうだい (tiệc buffet ăn thỏa thích)."
     },
     {
-      "q": "【Bài tập thầy】「水・ジュース・ワイン」の グループの 名前は（　　）です。",
+      "q": "【Bài tập TV 6 (6.④)】とても おいしかったです。（ ④ ）行きたいです。",
       "choices": [
-        "飲み物",
-        "食べ物",
-        "料理",
-        "季節"
+        "いっしょに",
+        "ざんねん",
+        "たべほうだい",
+        "またこんど"
       ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 6 (Mục 3): Nước, nước ép, rượu vang là 飲み物 (đồ uống)."
-    },
-    {
-      "q": "コンサートの（　　）が 2枚 あります。",
-      "choices": [
-        "チケット",
-        "地図",
-        "水着",
-        "ソース"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 6 ST1: Vé xem hòa nhạc là チケット (đếm bằng 枚)."
-    },
-    {
-      "q": "週末、海へ 行きますから、（　　）を 買います。",
-      "choices": [
-        "水着",
-        "地図",
-        "予約",
-        "宿題"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 6 ST1: Đi biển cần 水着 (みずぎ - đồ bơi)."
-    },
-    {
-      "q": "道が わかりませんから、（　　）を 見ます。",
-      "choices": [
-        "地図",
-        "チケット",
-        "歌手",
-        "セール"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 6 ST1: Bản đồ là 地図 (ちず)."
-    },
-    {
-      "q": "日本料理で（　　）と すき焼きが 好きです。",
-      "choices": [
-        "お好み焼き",
-        "コメディー",
-        "ドライブ",
-        "地下鉄"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 6 ST3: お好み焼き (bánh xèo Nhật) & すき焼き (lẩu bò Nhật)."
-    },
-    {
-      "q": "あした、渋谷で（　　）を 食べに行きませんか。",
-      "choices": [
-        "焼き肉",
-        "水着",
-        "試合",
-        "地図"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 6 ST2: 焼き肉 (やきにく - thịt nướng)."
-    },
-    {
-      "q": "来週、日本の 旅行、とても（　　）です。",
-      "choices": [
-        "楽しみ",
-        "残念",
-        "全部",
-        "遠い"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 6 (もう一度聞こう): 楽しみです (rất mong đợi)."
-    },
-    {
-      "q": "A: もう 宿題を しましたか。　B: いいえ、（　　）です。",
-      "choices": [
-        "まだ",
-        "もう",
-        "ぜひ",
-        "全部"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 6 ST3: まだです (vẫn chưa)."
-    },
-    {
-      "q": "A: 土曜日に 一緒に 行きましょうか。　B: はい、（　　）。",
-      "choices": [
-        "そうしましょう",
-        "残念です",
-        "すみません",
-        "また今度"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 6 ST3: そうしましょう (chúng ta làm thế nhé)."
-    },
-    {
-      "q": "駅まで（　　）で 行きます。電車が 速いですから。",
-      "choices": [
-        "地下鉄",
-        "居酒屋",
-        "映画館",
-        "歌手"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 6 ST2: 地下鉄 (ちかてつ - tàu điện ngầm)."
+      "answer": 3,
+      "explain": "Bài tập Từ vựng Bài 6 tr.23 (6.④): またこんど 行きたいです (lần tới tôi muốn đi nữa)."
     }
   ],
   "7": [
     {
-      "q": "【Bài tập thầy】コーヒーに（　　）を 入れます。",
+      "q": "【Bài tập TV 7 (1.tr25)】Trong phòng bếp: 「まど・れいぞうこ・はし・ナイフ」 nghĩa nào là 'tủ lạnh'?",
+      "choices": [
+        "まど",
+        "れいぞうこ",
+        "はし",
+        "コップ"
+      ],
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 7 tr.25 (1): れいぞうこ = tủ lạnh; まど = cửa sổ; はし = đũa; コップ = cốc."
+    },
+    {
+      "q": "【Bài tập TV 7 (1.tr25)】Đồ dùng trên bàn ăn gồm: 「おさら・コップ・ナイフ・はし」. Từ nào là 'đĩa'?",
+      "choices": [
+        "おさら",
+        "コップ",
+        "ナイフ",
+        "テーブル"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 7 tr.25 (1): おさら = cái đĩa."
+    },
+    {
+      "q": "【Bài tập TV 7 (1.tr26)】Cửa soát vé tự động ở nhà ga trên bản đồ tr.26 gọi là gì?",
+      "choices": [
+        "かいさつ",
+        "ポスト",
+        "バスてい",
+        "こうばん"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 7 tr.26 (1.①): かいさつ (改札 - cửa soát vé)."
+    },
+    {
+      "q": "【Bài tập TV 7 (1.tr26)】Đồn cảnh sát nhỏ có chữ 「POLICE」 trên bản đồ tr.26 là:",
+      "choices": [
+        "かいさつ",
+        "ポスト",
+        "こうばん",
+        "じどうはんばいき"
+      ],
+      "answer": 2,
+      "explain": "Bài tập Từ vựng Bài 7 tr.26 (1.④): こうばん (交番 - đồn cảnh sát)."
+    },
+    {
+      "q": "【Bài tập TV 7 (1.tr26)】Máy bán nước tự động trên bản đồ tr.26 là:",
+      "choices": [
+        "バスてい",
+        "じどうはんばいき",
+        "ポスト",
+        "かいさつ"
+      ],
+      "answer": 1,
+      "explain": "Bài tập Từ vựng Bài 7 tr.26 (1.⑤): じどうはんばいき (自動販売機)."
+    },
+    {
+      "q": "【Bài tập TV 7 (2.1)】お皿を（　　）。",
+      "choices": [
+        "あらいます",
+        "かきます",
+        "かけます",
+        "うたいます"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 7 tr.26 (2.1): お皿を あらいます (rửa đĩa)."
+    },
+    {
+      "q": "【Bài tập TV 7 (2.2)】名前を（　　）。",
+      "choices": [
+        "かきます",
+        "あらいます",
+        "ひきます",
+        "すいます"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 7 tr.26 (2.2): 名前を かきます (viết tên)."
+    },
+    {
+      "q": "【Bài tập TV 7 (2.3)】電話を（　　）。",
+      "choices": [
+        "かけます",
+        "ひきます",
+        "うたいます",
+        "あらいます"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 7 tr.26 (2.3): 電話を かけます (gọi điện thoại)."
+    },
+    {
+      "q": "【Bài tập TV 7 (2.4)】歌を（　　）。",
+      "choices": [
+        "うたいます",
+        "ひきます",
+        "すいます",
+        "かきます"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 7 tr.26 (2.4): 歌を うたいます (hát bài hát)."
+    },
+    {
+      "q": "【Bài tập TV 7 (2.5)】ギターを（　　）。",
+      "choices": [
+        "ひきます",
+        "うたいます",
+        "すいます",
+        "かけます"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 7 tr.26 (2.5): ギターを ひきます (chơi đàn guitar)."
+    },
+    {
+      "q": "【Bài tập TV 7 (2.6)】たばこを（　　）。",
+      "choices": [
+        "すいます",
+        "うたいます",
+        "ひきます",
+        "かけます"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 7 tr.26 (2.6): たばこを すいます (hút thuốc lá)."
+    },
+    {
+      "q": "【Bài tập TV 7 (3.1)】Cái bút nằm dưới tờ báo → ペンは 新聞の（　　）に あります。",
+      "choices": [
+        "した",
+        "うえ",
+        "あいだ",
+        "なか"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 7 tr.27 (3.1): Bút nằm dưới tờ báo = 新聞の した (dưới)."
+    },
+    {
+      "q": "【Bài tập TV 7 (3.2)】Cái bút nằm giữa hai cuốn sách → ペンは 本と 本の（　　）に あります。",
+      "choices": [
+        "あいだ",
+        "うえ",
+        "なか",
+        "した"
+      ],
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 7 tr.27 (3.2): Ở giữa hai vật = Aと Bの あいだ (間)."
+    },
+    {
+      "q": "【Bài tập TV 7 (4.1)】コーヒーに［ さとう ・ しお ］を 入れます。",
       "choices": [
         "さとう",
         "しお",
         "しょうゆ",
-        "ピザ"
+        "たばこ"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 4): Cho đường (さとう) vào cà phê (không cho muối しお)."
+      "explain": "Bài tập Từ vựng Bài 7 tr.27 (4.1): Cho đường (さとう) vào cà phê."
     },
     {
-      "q": "【Bài tập thầy】A: パクさん、すみませんが、消しゴムを（　　）ください。　B: はい、どうぞ。",
+      "q": "【Bài tập TV 7 (4.2)】A: パクさん、すみませんが、消しゴムを［ かりて ・ かして ］ください。 B: はい、どうぞ。",
       "choices": [
         "かりて",
         "かして",
-        "あらって",
-        "きって"
+        "とって",
+        "おいて"
       ],
       "answer": 1,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 4): Nhờ bạn cho mượn dùng かして (貸して) ください."
+      "explain": "Bài tập Từ vựng Bài 7 tr.27 (4.2): Nhờ người khác cho mình mượn dùng かして ください (貸す)."
     },
     {
-      "q": "【Bài tập thầy】スープの（　　）を 教えてください。",
+      "q": "【Bài tập TV 7 (4.3)】A: スープの［ つくりかた ・ しかた ］を 教えてください。 B: いいですよ。",
       "choices": [
         "つくりかた",
         "しかた",
@@ -1370,194 +1514,51 @@ const VOCAB_CONTEXT_BANK = {
         "よみかた"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 4): Cách nấu súp là つくりかた (作り方)."
+      "explain": "Bài tập Từ vựng Bài 7 tr.27 (4.3): Cách làm/nấu món súp dùng つくりかた (作り方)."
     },
     {
-      "q": "【Bài tập thầy】暑いですね。窓を（　　）。",
+      "q": "【Bài tập TV 7 (4.4)】A: 暑いですね。窓を［ あけましょうか ・ しめましょうか ］。 B: はい、お願いします。",
       "choices": [
         "あけましょうか",
         "しめましょうか",
         "けしましょうか",
-        "きりましょうか"
+        "とめましょうか"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 4): Trời nóng nên đề nghị mở cửa sổ (あけましょうか)."
+      "explain": "Bài tập Từ vựng Bài 7 tr.27 (4.4): Trời nóng nên đề nghị mở cửa sổ (あけましょうか)."
     },
     {
-      "q": "【Bài tập thầy】「あけます」と 反対の 言葉は（　　）です。",
+      "q": "【Bài tập TV 7 (5.1)】Từ TRÁI NGHĨA với 「いれます」 (cho vào) là:",
       "choices": [
-        "しめます",
         "だします",
-        "もっていきます",
-        "いれます"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 5): Mở (あけます) ⇔ Đóng (しめます)."
-    },
-    {
-      "q": "【Bài tập thầy】「いれます」と 反対の 言葉は（　　）です。",
-      "choices": [
         "しめます",
-        "だします",
         "もっていきます",
         "あけます"
       ],
-      "answer": 1,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 5): Cho vào (いれます) ⇔ Lấy ra (だします)."
+      "answer": 0,
+      "explain": "Bài tập Từ vựng Bài 7 tr.27 (5.1): いれます ⇔ だします (cho vào ⇔ lấy ra)."
     },
     {
-      "q": "【Bài tập thầy】「もってきます」と 反対の 言葉は（　　）です。",
+      "q": "【Bài tập TV 7 (5.2)】Từ TRÁI NGHĨA với 「もってきます」 (mang đến) là:",
       "choices": [
+        "もっていきます",
         "だします",
         "しめます",
-        "もっていきます",
-        "まえ"
-      ],
-      "answer": 2,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 5): Mang đến (もってきます) ⇔ Mang đi (もっていきます)."
-    },
-    {
-      "q": "【Bài tập thầy】「うしろ」と 反対の 言葉は（　　）です。",
-      "choices": [
-        "まえ",
-        "なか",
-        "ひだり",
-        "そと"
+        "かりてきます"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 5): Sau (うしろ) ⇔ Trước (まえ)."
+      "explain": "Bài tập Từ vựng Bài 7 tr.27 (5.2): もってきます ⇔ もっていきます (mang đến ⇔ mang đi)."
     },
     {
-      "q": "【Bài tập thầy】「そと」と 反対の 言葉は（　　）です。",
+      "q": "【Bài tập TV 7 (5.4-5)】Chọn cặp TRÁI NGHĨA đúng: 「そと」 (ngoài) ⇔ （　　） / 「うしろ」 (sau) ⇔ （　　）",
       "choices": [
-        "なか",
-        "まえ",
-        "ひだり",
-        "うえ"
+        "なか / まえ",
+        "まえ / なか",
+        "ひだり / みぎ",
+        "うえ / した"
       ],
       "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 5): Ngoài (そと) ⇔ Trong (なか)."
-    },
-    {
-      "q": "【Bài tập thầy】「みぎ」と 反対の 言葉は（　　）です。",
-      "choices": [
-        "ひだり",
-        "まえ",
-        "なか",
-        "した"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 5): Phải (みぎ) ⇔ Trái (ひだり)."
-    },
-    {
-      "q": "【Bài tập thầy】お皿を（　　）。",
-      "choices": [
-        "あらいます",
-        "うたいます",
-        "ひきます",
-        "すいます"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 2): お皿を洗います (rửa đĩa)."
-    },
-    {
-      "q": "【Bài tập thầy】電話を（　　）。",
-      "choices": [
-        "かけます",
-        "ひきます",
-        "すいます",
-        "かきます"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 2): 電話をかけます (gọi điện thoại)."
-    },
-    {
-      "q": "【Bài tập thầy】ギターを（　　）。",
-      "choices": [
-        "ひきます",
-        "うたいます",
-        "すいます",
-        "あらいます"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 2): ギターを弾きます (chơi đàn guitar)."
-    },
-    {
-      "q": "【Bài tập thầy】歌を（　　）。",
-      "choices": [
-        "うたいます",
-        "ひきます",
-        "かけます",
-        "あらいます"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 2): 歌を歌います (hát bài hát)."
-    },
-    {
-      "q": "【Bài tập thầy】たばこを（　　）。",
-      "choices": [
-        "すいます",
-        "ひきます",
-        "かけます",
-        "あらいます"
-      ],
-      "answer": 0,
-      "explain": "Bài tập từ vựng Bài 7 (Mục 2): たばこを吸います (hút thuốc lá)."
-    },
-    {
-      "q": "駅の（　　）の 前に 私が います。",
-      "choices": [
-        "改札",
-        "電子レンジ",
-        "冷蔵庫",
-        "台所"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 7 ST1: 改札 (かいさつ - cổng soát vé nhà ga)."
-    },
-    {
-      "q": "手紙を（　　）に 入れます。",
-      "choices": [
-        "ポスト",
-        "交番",
-        "改札",
-        "いす"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 7 ST1: ポスト (hòm thư bưu điện)."
-    },
-    {
-      "q": "道が わかりませんから、（　　）で 聞きます。",
-      "choices": [
-        "交番",
-        "冷蔵庫",
-        "台所",
-        "コップ"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 7 ST1: 交番 (こうばん - đồn cảnh sát)."
-    },
-    {
-      "q": "ビールの 隣に（　　）が あります。飲み物を 買います。",
-      "choices": [
-        "自動販売機",
-        "電子レンジ",
-        "テーブル",
-        "はし"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 7 ST1: 自動販売機 (じどうはんばいき - máy bán hàng tự động)."
-    },
-    {
-      "q": "日本人は（　　）で ご飯を 食べます。",
-      "choices": [
-        "はし",
-        "ナイフ",
-        "フォーク",
-        "コップ"
-      ],
-      "answer": 0,
-      "explain": "Từ vựng Bài 7 ST2 & HD thi nói: はし (đũa)."
+      "explain": "Bài tập Từ vựng Bài 7 tr.27 (5.3-4): そと ⇔ なか (ngoài ⇔ trong); うしろ ⇔ まえ (sau ⇔ trước)."
     }
   ]
 };
@@ -1751,7 +1752,7 @@ const KANJI_EXAM_BANK = {
         "一万円"
       ],
       "answer": 0,
-      "explain": "一円 (いちえん): 1 yên (🟢)."
+      "explain": "一円 (いちえん): 1 yên (Trọng tâm)."
     },
     {
       "q": "「ひゃくえん」の 漢字は（　　）です。",
@@ -1762,7 +1763,7 @@ const KANJI_EXAM_BANK = {
         "一万円"
       ],
       "answer": 1,
-      "explain": "百円 (ひゃくえん): 100 yên (🟢)."
+      "explain": "百円 (ひゃくえん): 100 yên (Trọng tâm)."
     },
     {
       "q": "「せんえん」の 漢字は（　　）です。",
@@ -1773,7 +1774,7 @@ const KANJI_EXAM_BANK = {
         "一万円"
       ],
       "answer": 2,
-      "explain": "千円 (せんえん): 1.000 yên (🟢)."
+      "explain": "千円 (せんえん): 1.000 yên (Trọng tâm)."
     },
     {
       "q": "「いちまんえん」の 漢字は（　　）です。",
@@ -1784,7 +1785,7 @@ const KANJI_EXAM_BANK = {
         "一万円"
       ],
       "answer": 3,
-      "explain": "一万円 (いちまんえん): 10.000 yên (🟢)."
+      "explain": "一万円 (いちまんえん): 10.000 yên (Trọng tâm)."
     },
     {
       "q": "「いちがつ」の 漢字は（　　）です。",
@@ -1795,7 +1796,7 @@ const KANJI_EXAM_BANK = {
         "一円"
       ],
       "answer": 0,
-      "explain": "一月 (いちがつ): Tháng 1 (🟢)."
+      "explain": "一月 (いちがつ): Tháng 1 (Trọng tâm)."
     },
     {
       "q": "「しちがつ」の 漢字は（　　）です。",
@@ -1806,7 +1807,7 @@ const KANJI_EXAM_BANK = {
         "千円"
       ],
       "answer": 1,
-      "explain": "七月 (しちがつ): Tháng 7 (🟢)."
+      "explain": "七月 (しちがつ): Tháng 7 (Trọng tâm)."
     },
     {
       "q": "「ふたり」の 漢字は（　　）です。",
@@ -1817,7 +1818,7 @@ const KANJI_EXAM_BANK = {
         "百円"
       ],
       "answer": 2,
-      "explain": "二人 (ふたり): 2 người (🟢)."
+      "explain": "二人 (ふたり): 2 người (Trọng tâm)."
     },
     {
       "q": "「一円」の 読み方は（　　）です。",
@@ -1828,7 +1829,7 @@ const KANJI_EXAM_BANK = {
         "いちまんえん"
       ],
       "answer": 0,
-      "explain": "一円: いちえん (🟢)."
+      "explain": "一円: いちえん (Trọng tâm)."
     },
     {
       "q": "「百円」の 読み方は（　　）です。",
@@ -1839,7 +1840,7 @@ const KANJI_EXAM_BANK = {
         "いちまんえん"
       ],
       "answer": 1,
-      "explain": "百円: ひゃくえん (🟢)."
+      "explain": "百円: ひゃくえん (Trọng tâm)."
     },
     {
       "q": "「千円」の 読み方は（　　）です。",
@@ -1850,7 +1851,7 @@ const KANJI_EXAM_BANK = {
         "いちまんえん"
       ],
       "answer": 2,
-      "explain": "千円: せんえん (🟢)."
+      "explain": "千円: せんえん (Trọng tâm)."
     },
     {
       "q": "「一万円」の 読み方は（　　）です。",
@@ -1861,7 +1862,7 @@ const KANJI_EXAM_BANK = {
         "いちまんえん"
       ],
       "answer": 3,
-      "explain": "一万円: いちまんえん (🟢)."
+      "explain": "一万円: いちまんえん (Trọng tâm)."
     },
     {
       "q": "「一月」の 読み方は（　　）です。",
@@ -1872,7 +1873,7 @@ const KANJI_EXAM_BANK = {
         "いちえん"
       ],
       "answer": 0,
-      "explain": "一月: いちがつ (🟢)."
+      "explain": "一月: いちがつ (Trọng tâm)."
     },
     {
       "q": "「七月」の 読み方は（　　）です。",
@@ -1883,7 +1884,7 @@ const KANJI_EXAM_BANK = {
         "ふたり"
       ],
       "answer": 1,
-      "explain": "七月: しちがつ (bẫy đọc しち, 🟢)."
+      "explain": "七月: しちがつ (bẫy đọc しち, Trọng tâm)."
     },
     {
       "q": "「二人」の 読み方は（　　）です。",
@@ -1894,7 +1895,7 @@ const KANJI_EXAM_BANK = {
         "しちがつ"
       ],
       "answer": 1,
-      "explain": "二人: ふたり (2 người, 🟢)."
+      "explain": "二人: ふたり (2 người, Trọng tâm)."
     },
     {
       "q": "「4,100円」の 「百円」の 読み方は（　　）です。",
@@ -1905,7 +1906,7 @@ const KANJI_EXAM_BANK = {
         "せんえん"
       ],
       "answer": 0,
-      "explain": "百円: ひゃくえん (🟢)."
+      "explain": "百円: ひゃくえん (Trọng tâm)."
     },
     {
       "q": "「1月1日」の 「一月」は どう 読みますか。",
@@ -1916,7 +1917,7 @@ const KANJI_EXAM_BANK = {
         "しちがつ"
       ],
       "answer": 0,
-      "explain": "一月: いちがつ (🟢)."
+      "explain": "一月: いちがつ (Trọng tâm)."
     }
   ],
   "3": [
@@ -3629,7 +3630,7 @@ const GRAMMAR_EXTENDED_BANK = {
         "へ"
       ],
       1,
-      "Mốc thời gian xác định có số đi với に (🟢)."
+      "Mốc thời gian xác định có số đi với に (Trọng tâm)."
     ],
     [
       "毎日 7時間（　　）ねます。",
@@ -3651,7 +3652,7 @@ const GRAMMAR_EXTENDED_BANK = {
         "で"
       ],
       0,
-      "Kết thúc mốc thời gian dùng 〜まで (🟢)."
+      "Kết thúc mốc thời gian dùng 〜まで (Trọng tâm)."
     ],
     [
       "駅の前（　　）友だち（　　）会います。",
@@ -3772,7 +3773,7 @@ const GRAMMAR_EXTENDED_BANK = {
         "だれ"
       ],
       1,
-      "Hỏi giờ dùng 何時 (🟢)."
+      "Hỏi giờ dùng 何時 (Trọng tâm)."
     ],
     [
       "ぎんこうは 何時から 何時（　　）ですか。",
@@ -3788,139 +3789,150 @@ const GRAMMAR_EXTENDED_BANK = {
   ],
   "4": [
     [
-      "【ポイントチェック1】北京（　　）中国の 東です。",
+      "【Trọng tâm ポイントチェック 1a】北京（　　）中国の 東です。",
       [
         "は",
         "の",
-        "に",
-        "で"
+        "で",
+        "に"
       ],
       0,
-      "Chủ đề câu miêu tả vị trí dùng は."
+      "Trợ từ chủ ngữ は: Bắc Kinh là ở phía Đông Trung Quốc."
     ],
     [
-      "【ポイントチェック1】北京は 中国（　　）東です。",
+      "【Trọng tâm ポイントチェック 1b】北京は 中国（　　）東です。",
       [
         "で",
         "の",
-        "に",
-        "を"
+        "は",
+        "に"
       ],
       1,
-      "Vị trí tương đối bên trong nước/khu vực dùng Nの [Phương hướng]."
+      "N1 の N2 (phương hướng): Phía Đông của Trung Quốc."
     ],
     [
-      "【ポイントチェック2】日本（　　）イタリアまで 飛行機で 12時間半くらいです。",
+      "【Trọng tâm ポイントチェック 2a】日本（　　）イタリアまで 飛行機で 12時間半くらいです。",
+      [
+        "から",
+        "まで",
+        "へ",
+        "に"
+      ],
+      0,
+      "Từ Nhật Bản: 日本から."
+    ],
+    [
+      "【Trọng tâm ポイントチェック 2b】日本から イタリア（　　）飛行機で 12時間半くらいです。",
       [
         "から",
         "まで",
         "に",
-        "へ"
-      ],
-      0,
-      "Điểm xuất phát dùng から."
-    ],
-    [
-      "【ポイントチェック2】日本から イタリアまで 飛行機（　　）12時間半くらいです。",
-      [
-        "で",
-        "を",
-        "に",
-        "へ"
-      ],
-      0,
-      "Phương tiện di chuyển dùng trợ từ で."
-    ],
-    [
-      "【ポイントチェック3】私の 町（　　）大きい 公園が あります。",
-      [
-        "で",
-        "に",
-        "を",
-        "へ"
+        "を"
       ],
       1,
-      "Địa điểm tồn tại của sự vật dùng に + あります."
+      "Đến Ý: イタリアまで."
     ],
     [
-      "【ポイントチェック3】私の 町に 大きい 公園（　　）あります。",
+      "【Trọng tâm ポイントチェック 2c】日本から イタリアまで 飛行機（　　）12時間半くらいです。",
+      [
+        "で",
+        "を",
+        "に",
+        "は"
+      ],
+      0,
+      "Trợ từ phương tiện で: bằng máy bay (飛行機で)."
+    ],
+    [
+      "【Trọng tâm ポイントチェック 3a】私の 町（　　）大きい 公園が あります。",
+      [
+        "で",
+        "に",
+        "を",
+        "から"
+      ],
+      1,
+      "Tồn tại tại địa điểm cố định dùng trợ từ に với あります."
+    ],
+    [
+      "【Trọng tâm ポイントチェック 3b】私の 町に 大きい 公園（　　）あります。",
       [
         "は",
         "が",
         "を",
-        "で"
+        "に"
       ],
       1,
-      "Sự vật tồn tại ở nơi nào dùng が + あります."
+      "Câu tồn tại: [Nơi] に [Danh từ] が あります."
     ],
     [
-      "【ポイントチェック4】ここは 有名じゃありません（　　）、いい 町です。",
+      "【Trọng tâm ポイントチェック 4】ここは 有名じゃありません（　　）、いい 町です。",
       [
         "と",
         "が",
         "そして",
-        "で"
+        "から"
       ],
       1,
-      "Hai vế đối lập dùng が."
+      "Vế tương phản: 〜じゃありませんが、〜 (tuy không nổi tiếng nhưng...)."
     ],
     [
-      "【ポイントチェック5】A: 今日は 涼しいですね。　B: そうです（　　）。",
+      "【Trọng tâm ポイントチェック 5】A: 今日は 涼しいですね。　B: そうです（　　）。",
       [
         "ね",
         "よ",
         "か",
-        "を"
+        "（không điền / ×）"
       ],
       0,
-      "Đồng tình với câu cảm nhận có ね dùng そうですね."
+      "Đồng tình với câu hỏi 〜ですね dùng そうですね."
     ],
     [
-      "【ポイントチェック6】私の 国は 4月（　　）、暖かいです。",
+      "【Trọng tâm ポイントチェック 6】私の 国は 4月（　　）、暖かいです。",
       [
         "に",
-        "（không dùng trợ từ）",
         "で",
-        "から"
+        "は",
+        "（không dùng trợ từ / ×）"
       ],
-      1,
-      "Trong mẫu nêu thời tiết theo tháng ở Bài 4 (4月、暖かいです), không dùng trợ từ に."
+      3,
+      "Nói thời tiết theo tháng/mùa trong mẫu 〜は [Tháng]、Aです không dùng trợ từ に."
     ],
     [
-      "【ポイントチェック7】この ビルは あまり（　　）。",
+      "【Trọng tâm ポイントチェック 7】この ビルは あまり（　　）。",
       [
         "きれいじゃありません",
         "きれくないです",
         "きれいです",
-        "きれいなです"
+        "きれいじゃないかった"
       ],
       0,
-      "きれい là tính từ đuôi な nên phủ định là きれいじゃありません."
+      "きれい tuy đuôi い nhưng là Tính từ đuôi な (ナA) → phủ định là きれいじゃありません."
     ],
     [
-      "【ポイントチェック8】この お寺は（　　）。",
+      "【Trọng tâm ポイントチェック 8】この お寺は（　　）。",
       [
         "新しいじゃありません",
         "新しくないです",
-        "新しくじゃありません",
-        "新しいくないです"
+        "新しないです",
+        "新しくじゃありません"
       ],
       1,
-      "新しい là tính từ đuôi い -> phủ định là 新しくないです."
+      "新しい là Tính từ đuôi い (イA) → phủ định bỏ い + くないです = 新しくないです."
     ],
     [
-      "【ポイントチェック9】北海道は（　　）ところです。",
+      "【Trọng tâm ポイントチェック 9】北海道は（　　）ところです。",
       [
         "緑が多い",
         "緑が多いな",
         "緑が多いの",
-        "緑が多く"
+        "緑が多いで"
       ],
       0,
-      "Tính từ đuôi い (多い) đứng trực tiếp trước danh từ ところ."
+      "Bổ nghĩa danh từ bằng イA (多い): giữ nguyên dạng 多い ＋ ところ."
     ],
     [
-      "【ポイントチェック10】渋谷は（　　）町です。",
+      "【Trọng tâm ポイントチェック 10】渋谷は（　　）町です。",
       [
         "にぎやか",
         "にぎやかな",
@@ -3928,199 +3940,188 @@ const GRAMMAR_EXTENDED_BANK = {
         "にぎやかだ"
       ],
       1,
-      "Tính từ đuôi な + な + Danh từ: にぎやかな町."
+      "Bổ nghĩa danh từ bằng ナA (にぎやか): phải có な → にぎやかな 町."
     ],
     [
-      "【ポイントチェック11】東京は 3月、少し（　　）。",
+      "【Trọng tâm ポイントチェック 11】東京は 3月、少し（　　）。",
       [
         "暖かいです",
         "暖かくないです",
         "暖かいじゃありません",
-        "暖かいですか"
+        "暖かです"
       ],
       0,
-      "Phó từ 少し (một chút) đi với thể khẳng định: 少し暖かいです."
+      "Phó từ 少し (một chút/hơi) đi với khẳng định 暖かいです."
     ],
     [
-      "【ポイントチェック12】私の 町は あまり（　　）。",
+      "【Trọng tâm ポイントチェック 12】私の 町は あまり（　　）。",
       [
         "有名です",
         "有名じゃありません",
-        "有名な",
-        "有名ないです"
+        "有めないです",
+        "有名ではないだった"
       ],
       1,
-      "Phó từ あまり đi với thể phủ định: あまり有名じゃありません."
+      "Phó từ あまり luôn đi với thể phủ định → 有名じゃありません."
     ],
     [
-      "【ポイントチェック13】この ケーキは 甘いです。（　　）、おいしいです。",
+      "【Trọng tâm ポイントチェック 13】この ケーキは 甘いです。（　　）、おいしいです。",
       [
         "そして",
         "が",
-        "あまり",
-        "どんな"
+        "から",
+        "でも"
       ],
       0,
-      "Nối hai ý cùng chiều/bổ sung dùng そして."
+      "Hai tính chất cùng chiều tích cực nối bằng そして (và)."
     ],
     [
-      "【ポイントチェック14】私の 国は 小さいです（　　）、人が 多いです。",
+      "【Trọng tâm ポイントチェック 14】私の 国は 小さいです（　　）、人が 多いです。",
       [
         "そして",
         "が",
-        "と",
-        "で"
+        "から",
+        "ね"
       ],
       1,
-      "Nhỏ nhưng đông người -> đối lập dùng が."
+      "Hai vế trái chiều (nhỏ nhưng đông người) nối bằng 〜が、〜."
     ],
     [
-      "【ポイントチェック15】A: 私の 国は 1月、とても 寒いです。パクさんの 国は（　　）。",
+      "【Trọng tâm ポイントチェック 15】A: 私の国は 1月、とても 寒いです。パクさんの 国は（　　）。　B: 私の国も 寒いです。",
       [
         "どうですか",
         "どんなですか",
-        "どこですか",
-        "だれですか"
+        "どれですか",
+        "どこですか"
       ],
       0,
-      "Hỏi thăm tình hình/thời tiết nước bạn dùng どうですか."
+      "Hỏi cảm nhận/tình trạng khí hậu một nơi/thời điểm dùng どうですか."
     ],
     [
-      "【Bài tập thầy】駅（　　）学校まで 歩いて どのくらいですか。",
+      "【Bài tập NP 4 tr.21 (4.6)】A: この コーヒーは 甘いですか。　B: いいえ、（　　）。",
       [
-        "から",
-        "まで",
-        "に",
-        "で"
+        "あまくないです",
+        "あまいじゃありません",
+        "あまくありませんでした",
+        "あまないです"
       ],
       0,
-      "Từ ga đến trường: 駅から 学校まで."
+      "Bài tập Ngữ pháp Bài 4 (4.6): Phủ định của 甘い là あまくないです."
     ],
     [
-      "【Bài tập thầy】うちから 駅まで 歩いて（　　）10分です。",
-      [
-        "（không dùng で）",
-        "で",
-        "に",
-        "を"
-      ],
-      0,
-      "Đi bộ 歩いて tuyệt đối không dùng trợ từ で."
-    ],
-    [
-      "【Bài tập thầy】東京から ローマまで 飛行機（　　）12時間半くらいです。",
-      [
-        "で",
-        "に",
-        "へ",
-        "を"
-      ],
-      0,
-      "Phương tiện dùng で."
-    ],
-    [
-      "【Bài tập thầy】ローマは（　　）町です。",
-      [
-        "にぎやかな",
-        "にぎやか",
-        "にぎやかの",
-        "にぎやかだ"
-      ],
-      0,
-      "にぎやかな町 (bổ nghĩa danh từ)."
-    ],
-    [
-      "【Bài tập thầy】アンナさんの 国は 8月、あまり 暑くないです。雨（　　）多いです。",
-      [
-        "が",
-        "を",
-        "に",
-        "で"
-      ],
-      0,
-      "Mưa nhiều: 雨が 多いです (tính từ đi với が)."
-    ],
-    [
-      "【Bài tập thầy】私の 国は 8月、とても 天気（　　）いいです。",
-      [
-        "が",
-        "を",
-        "に",
-        "は"
-      ],
-      0,
-      "Thời tiết đẹp: 天気が いいです."
-    ],
-    [
-      "【Slot 30】「いい」の 否定形（Thể phủ định）は どれですか。",
+      "【Bài tập NP 4 tr.21 (4.7)】A: その 携帯電話は いいですか。　B: いいえ、（　　）。",
       [
         "よくないです",
         "いくないです",
         "いいじゃありません",
-        "よくじゃありません"
+        "いいくないです"
       ],
       0,
-      "Slot 30: Tính từ bất quy tắc いい ➔ よくないです."
+      "Bài tập Ngữ pháp Bài 4 (4.7): Phủ định đặc biệt của いい là よくないです."
     ],
     [
-      "【Slot 30】「しずか」の 否定形は どれですか。",
+      "【Bài tập NP 4 tr.24 (1.①a)】私の 町は とても（ 静かです → 　　）ところです。",
       [
-        "しずかくないです",
-        "しずかじゃありません",
-        "しずかなじゃありません",
-        "しずかじゃない"
-      ],
-      1,
-      "Slot 30: しずか là tính từ な ➔ しずかじゃありません."
-    ],
-    [
-      "【Slot 30】その ケーキは あまり（　　）。",
-      [
-        "甘いです",
-        "甘くないです",
-        "甘いじゃありません",
-        "甘くです"
-      ],
-      1,
-      "Slot 30 Bài 2: あまり đi với phủ định -> 甘くないです."
-    ],
-    [
-      "【Slot 30】ABEビルは（　　）、そして 新しいです。",
-      [
-        "高いです",
-        "高い",
-        "高くて",
-        "高くない"
+        "静かな",
+        "静か",
+        "静かの",
+        "静かで"
       ],
       0,
-      "Slot 30 Bài 2: ABEビルは 高いです。そして、新しいです。"
+      "Bài tập Ngữ pháp Bài 4 tr.24 (1.①): ナA bổ nghĩa danh từ dùng 静かな."
     ],
     [
-      "【Bài tập thầy】シドニーは オーストラリア（　　）東です。",
+      "【Bài tập NP 4 tr.24 (1.①b)】（ 高いです → 　　）山と（ きれいです → 　　）川が あります。",
       [
-        "の",
+        "高い ・ きれいな",
+        "高いな ・ きれいな",
+        "高い ・ きれい",
+        "高く ・ きれいの"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 4 tr.24 (1.①): イA giữ nguyên 高い; ナA thêm な thành きれいな."
+    ],
+    [
+      "【Bài tập NP 4 tr.24 (1.②)】夏、あまり（ 暑いです → 　　）。",
+      [
+        "暑くないです",
+        "暑いじゃありません",
+        "暑くないでした",
+        "暑いじゃなくないです"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 4 tr.24 (1.②): あまり đi với phủ định → 暑くないです."
+    ],
+    [
+      "【Bài tập NP 4 tr.24 (1.②)】モスクワは（ いいです → 　　）ところです。ぜひ 来てください。",
+      [
+        "いい",
+        "いいな",
+        "よいの",
+        "いいの"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 4 tr.24 (1.②): いい là イA nên bổ nghĩa danh từ giữ nguyên いい ところ."
+    ],
+    [
+      "【Bài tập NP 4 tr.24 (2.③)】 sắp xếp câu đúng: 【 駅 / 学校 / です / どのくらい / 歩いて 】",
+      [
+        "駅から 学校まで 歩いて どのくらいですか。",
+        "学校から 駅で 歩いて どのくらいですか。",
+        "駅は 学校まで どのくらい 歩いてですか。",
+        "駅に 学校まで 歩いて どのくらいですか。"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 4 tr.24 (2.3): [Nơi 1] から [Nơi 2] まで 歩いて どのくらいですか."
+    ],
+    [
+      "【Bài tập NP 4 tr.25 (4.①a)】私の 町（　　）イタリアの ローマです。",
+      [
+        "は",
+        "が",
         "に",
-        "で",
-        "は"
+        "の"
       ],
       0,
-      "Trang 20 PDF: Nの + phương hướng."
+      "Bài tập Ngữ pháp Bài 4 tr.25 (4.①): Chủ ngữ của câu giới thiệu dùng は."
     ],
     [
-      "【Bài tập thầy】Aさんは（　　）人ですか。　→ 親切な 人です。",
+      "【Bài tập NP 4 tr.25 (4.①b)】ローマ（　　）大きい 教会（　　）あります。",
       [
-        "どう",
-        "どんな",
-        "どこ",
-        "どのくらい"
+        "に ・ が",
+        "で ・ が",
+        "に ・ は",
+        "で ・ を"
       ],
-      1,
-      "Hỏi đặc điểm đứng trước danh từ 人 dùng どんな."
+      0,
+      "Bài tập Ngữ pháp Bài 4 tr.25 (4.①): [Địa điểm] に [N] が あります."
+    ],
+    [
+      "【Bài tập NP 4 tr.25 (4.①c)】古いです（　　）、とても きれいです。",
+      [
+        "が",
+        "そして",
+        "から",
+        "ね"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 4 tr.25 (4.①): Cổ kính nhưng (が) rất đẹp."
+    ],
+    [
+      "【Bài tập NP 4 tr.25 (4.②)】私の 国は 8月、とても 天気（　　）いいです。",
+      [
+        "が",
+        "は",
+        "を",
+        "に"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 4 tr.25 (4.②): Cụm cố định 天気がいいです dùng trợ từ が."
     ]
   ],
   "5": [
     [
-      "【ポイントチェック1】去年の 夏休み、家族（　　）旅行を しました。",
+      "【Trọng tâm ポイントチェック 1】去年の 夏休み、家族（　　）旅行を しました。",
       [
         "に",
         "と",
@@ -4128,21 +4129,43 @@ const GRAMMAR_EXTENDED_BANK = {
         "を"
       ],
       1,
-      "Cùng với ai làm gì dùng trợ từ と."
+      "Đi cùng ai thực hiện hành động dùng trợ từ と."
     ],
     [
-      "【ポイントチェック2】日曜日、渋谷へ 服を 買い（　　）行きます。",
+      "【Trọng tâm ポイントチェック 2a】日曜日、渋谷（　　）服を 買いに 行きます。",
+      [
+        "で",
+        "へ",
+        "を",
+        "に"
+      ],
+      1,
+      "Đi đến địa điểm dùng へ (hoặc に)."
+    ],
+    [
+      "【Trọng tâm ポイントチェック 2b】日曜日、渋谷へ 服を 買い（　　）行きます。",
       [
         "に",
         "へ",
-        "で",
-        "を"
+        "を",
+        "で"
       ],
       0,
-      "Mục đích di chuyển: V(bỏ ます) + に 行きます."
+      "Chỉ mục đích: V(bỏ ます) ＋ に ＋ 行きます."
     ],
     [
-      "【ポイントチェック3】私は 新しい パソコン（　　）ほしいです。",
+      "【Trọng tâm ポイントチェック 3】私は 新しい パソコン（　　）ほしいです。",
+      [
+        "を",
+        "が",
+        "は",
+        "に"
+      ],
+      1,
+      "Đối tượng của ほしいです (muốn có) đi với trợ từ が."
+    ],
+    [
+      "【Trọng tâm ポイントチェック 4】ナタポンさんは 日本の アニメ（　　）好きです。",
       [
         "を",
         "が",
@@ -4150,32 +4173,21 @@ const GRAMMAR_EXTENDED_BANK = {
         "で"
       ],
       1,
-      "Muốn có vật gì: Nが ほしいです."
+      "Đối tượng của 好きです / 嫌いです đi với trợ từ が."
     ],
     [
-      "【ポイントチェック4】ナタポンさんは 日本の アニメ（　　）好きです。",
-      [
-        "を",
-        "が",
-        "に",
-        "へ"
-      ],
-      1,
-      "Sở thích 好き/嫌い đi với trợ từ が."
-    ],
-    [
-      "【ポイントチェック5】昨日、雨でした（　　）、うちで ゲームを しました。",
+      "【Trọng tâm ポイントチェック 5】昨日、雨でした（　　）、うちで ゲームを しました。",
       [
         "から",
         "が",
-        "そして",
-        "それで"
+        "と",
+        "まで"
       ],
       0,
-      "Chỉ nguyên nhân, lý do dùng から."
+      "Chỉ nguyên nhân 'vì... nên...' dùng 〜から、〜."
     ],
     [
-      "【ポイントチェック6】昨日の 夜、私は（　　）お酒を 飲みました。",
+      "【Trọng tâm ポイントチェック 6】昨日の 夜、私は（　　）お酒を 飲みました。",
       [
         "1人と",
         "1人で",
@@ -4183,276 +4195,265 @@ const GRAMMAR_EXTENDED_BANK = {
         "1人を"
       ],
       1,
-      "Một mình là 1人で (ひとり + で)."
+      "Làm gì một mình cố định dùng 1人で (không dùng と)."
     ],
     [
-      "【ポイントチェック7】昨日、図書館で 勉強（　　）。",
+      "【Trọng tâm ポイントチェック 7】昨日、図書館で 勉強（　　）。",
       [
         "します",
         "しました",
-        "しません",
-        "しますか"
+        "しています",
+        "した"
       ],
       1,
-      "昨日 (hôm qua) -> động từ chia quá khứ しました."
+      "Có 昨日 (hôm qua) → chia động từ quá khứ しました."
     ],
     [
-      "【ポイントチェック8】A: 今朝、朝ごはんを 食べましたか。　B: いいえ、（　　）。",
+      "【Trọng tâm ポイントチェック 8】A: 今朝、朝ごはんを 食べましたか。　B: いいえ、（　　）。",
       [
         "食べません",
         "食べませんでした",
-        "食べたくないです",
-        "食べました"
+        "食べないです",
+        "食べなかった"
       ],
       1,
-      "Hỏi quá khứ 食べましたか -> phủ định quá khứ 食べませんでした."
+      "Phủ định quá khứ của động từ là Vませんでした."
     ],
     [
-      "【ポイントチェック9】昨日は とても（　　）。",
+      "【Trọng tâm ポイントチェック 9】昨日は とても（　　）。",
       [
         "暑いでした",
         "暑かったです",
-        "暑くなかった",
-        "暑いです"
+        "暑いかった",
+        "暑でした"
       ],
       1,
-      "Quá khứ tính từ い: 暑い ➔ 暑かったです."
+      "Quá khứ khẳng định của イA (暑い) bỏ い thêm かったです = 暑かったです."
     ],
     [
-      "【ポイントチェック10】先週、天気が（　　）。",
+      "【Trọng tâm ポイントチェック 10】先週、天気が（　　）。",
       [
         "いかったです",
         "よかったです",
         "いいでした",
-        "よいでした"
+        "いいかったです"
       ],
       1,
-      "Bất quy tắc: いい quá khứ thành よかったです."
+      "Quá khứ đặc biệt của いいです là よかったです."
     ],
     [
-      "【ポイントチェック11】先月、沖縄へ 行きました。沖縄の 海は とても（　　）。",
+      "【Trọng tâm ポイントチェック 11】先月、沖縄へ 行きました。沖縄の 海は とても（　　）。",
       [
         "きれいでした",
         "きれかったです",
-        "きれいかった",
-        "きれいなでした"
+        "きれいなでした",
+        "きれいです"
       ],
       0,
-      "きれい là tính từ đuôi な -> quá khứ là きれいでした."
+      "きれい là ナA → quá khứ là きれいでした."
     ],
     [
-      "【ポイントチェック12】先週の 仕事は（　　）。",
+      "【Trọng tâm ポイントチェック 12】先週の 仕事は（　　）。",
       [
         "大変じゃありませんでした",
         "大変ませんでした",
-        "大変くなかったです",
-        "大変じゃありません"
+        "大変くないでした",
+        "大変じゃなかった"
       ],
       0,
-      "Phủ định quá khứ của tính từ な: 大変じゃありませんでした."
+      "大変 là ナA → quá khứ phủ định là 大変じゃありませんでした."
     ],
     [
-      "【ポイントチェック13】おととい、美術館へ 行きました。美術館は（　　）。",
+      "【Trọng tâm ポイントチェック 13】おととい、美術館へ 行きました。美術館は（　　）。",
       [
         "休みました",
         "休みでした",
         "休みかったです",
-        "休みます"
+        "休みだった"
       ],
       1,
-      "Danh từ 休み (ngày nghỉ) quá khứ dùng 休みでした."
+      "Danh từ 休み ở thì quá khứ lịch sự là 休みでした."
     ],
     [
-      "【ポイントチェック14】春休み、（　　）。",
+      "【Trọng tâm ポイントチェック 14】春休み、（　　）。",
       [
         "北海道の旅行がほしいです",
         "北海道へ旅行に行きたいです",
-        "北海道へ旅行したいです",
-        "北海道を旅行がほしいです"
+        "北海道を旅行がたいです",
+        "北海道へ旅行をほしいです"
       ],
       1,
-      "Hành động muốn đi du lịch dùng Vたいです (ほしい chỉ dùng cho đồ vật)."
+      "Muốn đi đâu làm gì dùng V(bỏ ます) ＋ たいです; hành động 行く dùng 〜へ 旅行に行きたいです."
     ],
     [
-      "【ポイントチェック15】A: 昨日の パーティーは（　　）。　B: とても 楽しかったです。",
+      "【Trọng tâm ポイントチェック 15】A: 昨日の パーティーは（　　）。　B: とても 楽しかったです。",
       [
         "どうですか",
         "どうでしたか",
         "どんなですか",
-        "どれですか"
+        "どこでしたか"
       ],
       1,
-      "Hỏi cảm nhận về sự việc quá khứ dùng どうでしたか."
+      "Hỏi cảm tưởng sự việc đã qua (昨日のパーティー) dùng どうでしたか."
     ],
     [
-      "【ポイントチェック16】A: 週末、（　　）行きましたか。　B: はい、新宿へ 行きました。",
+      "【Trọng tâm ポイントチェック 16】A: 週末、（　　）行きましたか。　B: はい、新宿へ 行きました。",
       [
         "どこかへ",
+        "どこへ",
         "どこへも",
-        "どこを",
-        "どこで"
+        "どちらへ"
       ],
       0,
-      "Hỏi có đi đâu đó không dùng どこかへ."
+      "Hỏi xác nhận (trả lời はい / いいえ) 'có đi đâu không?' dùng どこか（へ）."
     ],
     [
-      "【ポイントチェック17】A: 日曜日、私は どこへも 行きませんでした。　B: （　　）行きませんでしたか。　A: 風邪でしたから。",
+      "【Trọng tâm ポイントチェック 17】A: 日曜日、私は どこへも 行きませんでした。　B: （　　）行きませんでしたか。　A: 風邪でしたから。",
       [
         "どうして",
         "何",
-        "どこ",
-        "いつ"
+        "いつ",
+        "だれ"
       ],
       0,
-      "Hỏi lý do 'tại sao' dùng どうして."
+      "Hỏi lý do (trả lời 〜から) dùng どうして."
     ],
     [
-      "【ポイントチェック18】週末、私は 恋人に 会います。それから、（　　）。",
+      "【Trọng tâm ポイントチェック 18】週末、私は 恋人に 会います。それから、（　　）。",
       [
         "渋谷で食事をします",
         "楽しいです",
-        "風邪でしたから",
-        "とても忙しかったです"
+        "渋谷へ食事を会います",
+        "昨日でした"
       ],
       0,
-      "それから (sau đó) nối hành động tiếp theo."
+      "それから (sau đó) nối hành động tiếp theo theo trình tự thời gian."
     ],
     [
-      "【Bài tập thầy】昨日、どこへも（　　）。",
+      "【Bài tập NP 5 tr.28 (2.②a)】A: 昨日、どこかへ（行きます → 　　）か。",
       [
         "行きました",
-        "行きませんでした",
         "行きます",
-        "行きません"
-      ],
-      1,
-      "どこへも đi với thể phủ định quá khứ 行きませんでした."
-    ],
-    [
-      "【Bài tập thầy】山の 天気は よかったですか。　→ いいえ、あまり（　　）。",
-      [
-        "よかったです",
-        "よくなかったです",
-        "いくなかったです",
-        "いいじゃありませんでした"
-      ],
-      1,
-      "Trang 29 PDF & Slot 30: Phủ định quá khứ của いい là よくなかったです."
-    ],
-    [
-      "【Bài tập thầy】おとといの 晩の パーティーは あまり 人が（　　）。",
-      [
-        "多かったです",
-        "多くなかったです",
-        "多いじゃありませんでした",
-        "多くないです"
-      ],
-      1,
-      "Lesson 5 All: Quá khứ phủ định tính từ 多い -> 多くなかったです."
-    ],
-    [
-      "【Bài tập thầy】新宿へ 友達（　　）会いに 行きました。",
-      [
-        "を",
-        "に",
-        "へ",
-        "で"
-      ],
-      1,
-      "Động từ 会います đi với trợ từ に (gặp ai)."
-    ],
-    [
-      "【Bài tập thầy】デパートへ 買い物（　　）行きました。",
-      [
-        "を",
-        "に",
-        "で",
-        "へ"
-      ],
-      1,
-      "Danh động từ 買い物 + に 行きます (đi để mua sắm)."
-    ],
-    [
-      "【Bài tập thầy】代々木公園（　　）写真を 撮りました。",
-      [
-        "に",
-        "で",
-        "を",
-        "へ"
-      ],
-      1,
-      "Nơi diễn ra hành động chụp ảnh dùng で."
-    ],
-    [
-      "【Bài tập thầy】マルコさんは 写真（　　）好きですか。",
-      [
-        "を",
-        "が",
-        "に",
-        "で"
-      ],
-      1,
-      "好きです đi với が."
-    ],
-    [
-      "【Slot 30】「いそがしくない」の 過去形（Quá khứ）は どれですか。",
-      [
-        "いそがしくなかったです",
-        "いそがしかったです",
-        "いそがしくないでした",
-        "いそがしくありませんでした"
+        "行きませんでした",
+        "行きたい"
       ],
       0,
-      "Slot 30 Bài 3: いそがしくない ➔ いそがしくなかったです."
+      "Bài tập Ngữ pháp Bài 5 tr.28 (2.②): Quá khứ nghi vấn → 行きましたか."
     ],
     [
-      "【Slot 30】「つくりません」の 過去形は どれですか。",
+      "【Bài tập NP 5 tr.28 (2.②b)】B: いいえ、どこへも（行きます → 　　）。",
       [
-        "つくりました",
-        "つくりませんでした",
-        "つくった",
-        "つくりなかった"
+        "行きませんでした",
+        "行きません",
+        "行きました",
+        "行かなかったです"
       ],
-      1,
-      "Slot 30 Bài 3: つくりません ➔ つくりませんでした."
+      0,
+      "Bài tập Ngữ pháp Bài 5 tr.28 (2.②): どこへも ＋ phủ định quá khứ = 行きませんでした."
     ],
     [
-      "【Slot 30】昨日、何か 食べましたか。　→ いいえ、何も（　　）。",
+      "【Bài tập NP 5 tr.28 (2.③)】B: いいえ、何も（食べます → 　　）。",
       [
         "食べませんでした",
-        "食べました",
         "食べません",
-        "食べます"
+        "食べました",
+        "食べたくない"
       ],
       0,
-      "Slot 30 Bài 4: 何も + phủ định quá khứ 食べませんでした."
+      "Bài tập Ngữ pháp Bài 5 tr.28 (2.③): 何も ＋ 食べませんでした."
     ],
     [
-      "【Slot 30】今、何が ほしいですか。　→ 何も（　　）。",
+      "【Bài tập NP 5 tr.29 (5.②)】A: 山の 天気は よかったですか。　B: いいえ、あまり（　　）。",
       [
-        "ほしいです",
-        "ほしくないです",
-        "ほしかったです",
-        "ほしくなかったです"
+        "よくなかったです",
+        "いくなかったです",
+        "よかったです",
+        "よくじゃありませんでした"
       ],
-      1,
-      "Slot 30 Bài 4: 何も + phủ định ほしくないです."
+      0,
+      "Bài tập Ngữ pháp Bài 5 tr.29 (5.②): Phủ định quá khứ của いい là よくなかったです."
     ],
     [
-      "【Bài tập thầy】来年 国へ（　　）に 帰ります。",
+      "【Bài tập NP 5 tr.31 (9.⑤)】日本へ（日本語を勉強します → 　　）来ました。",
       [
-        "結婚し",
-        "結婚",
-        "結婚して",
-        "結婚した"
+        "日本語を 勉強しに",
+        "日本語を 勉強に",
+        "日本語を 勉強してに",
+        "日本語を 勉強したいに"
       ],
-      1,
-      "Lesson 5 All slide 26: Danh động từ 結婚 bỏ します ghép trực tiếp với に 帰ります."
+      0,
+      "Bài tập Ngữ pháp Bài 5 tr.31 (9.⑤): Mục đích với nhóm động từ ます → 勉強しに 来ました."
+    ],
+    [
+      "【Bài tập NP 5 tr.31 (9.⑥)】国へ（家族に会います → 　　）帰ります。",
+      [
+        "家族に 会いに",
+        "家族に 会うに",
+        "家族に 会いましたに",
+        "家族に 会いへ"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 5 tr.31 (9.⑥): 会います bỏ ます ＋ に = 家族に 会いに."
+    ],
+    [
+      "【Bài tập NP 5 tr.32 (1.①)】新宿は 人が（多いです → quá khứ 　　）。",
+      [
+        "多かったです",
+        "多いでした",
+        "多くなかったです",
+        "多かったでした"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 5 tr.32 (1.①): 多い là イA → 多かったです."
+    ],
+    [
+      "【Bài tập NP 5 tr.32 (1.②)】天気が（いいです → quá khứ phủ định 　　）から、どこへも 行きませんでした。",
+      [
+        "よくなかったです",
+        "よくないでした",
+        "よかった",
+        "いいじゃありませんでした"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 5 tr.32 (1.②): Trời đã không đẹp → よくなかったです."
+    ],
+    [
+      "【Bài tập NP 5 tr.33 (3.①)】新宿（　　）友達（　　）会いました。",
+      [
+        "で ・ に",
+        "に ・ を",
+        "へ ・ と",
+        "で ・ を"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 5 tr.33 (3.①): Gặp ai dùng [Người] に 会います; tại địa điểm dùng で."
+    ],
+    [
+      "【Bài tập NP 5 tr.33 (3.①b)】ハンバーグを 食べ（　　）行きました。レストランは 人（　　）多かったです。",
+      [
+        "に ・ が",
+        "へ ・ が",
+        "に ・ を",
+        "を ・ が"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 5 tr.33 (3.①): 食べに 行きました; 人が 多かったです."
+    ],
+    [
+      "【Bài tập NP 5 tr.33 (3.②)】今度の 休みに、お台場（　　）写真を 撮り（　　）行きたいです。",
+      [
+        "へ ・ に",
+        "で ・ に",
+        "へ ・ を",
+        "に ・ へ"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 5 tr.33 (3.②): お台場へ 写真を 撮りに 行きたいです."
     ]
   ],
   "6": [
     [
-      "【ポイントチェック1】A: 土曜日、一緒に サッカーを しませんか。　B: すみません。土曜日、用事（　　）ありますから。",
+      "【Trọng tâm ポイントチェック 1】A: 土曜日、一緒に サッカーを しませんか。　B: すみません。土曜日、用事（　　）ありますから。",
       [
         "が",
         "は",
@@ -4460,21 +4461,21 @@ const GRAMMAR_EXTENDED_BANK = {
         "に"
       ],
       0,
-      "Có việc bận: 用事が あります."
+      "Trợ từ chủ ngữ với あります (có việc bận) dùng が."
     ],
     [
-      "【ポイントチェック2】今晩、浅草（　　）お祭りが あります。",
+      "【Trọng tâm ポイントチェック 2a】今晩、浅草（　　）お祭りが あります。",
       [
         "に",
         "で",
-        "を",
-        "へ"
+        "へ",
+        "を"
       ],
       1,
-      "Sự kiện/lễ hội diễn ra tại nơi nào dùng trợ từ で."
+      "Sự kiện/lễ hội diễn ra tại đâu dùng trợ từ で."
     ],
     [
-      "【ポイントチェック2】今晩、浅草で お祭り（　　）あります。",
+      "【Trọng tâm ポイントチェック 2b】今晩、浅草で お祭り（　　）あります。",
       [
         "が",
         "は",
@@ -4482,32 +4483,32 @@ const GRAMMAR_EXTENDED_BANK = {
         "に"
       ],
       0,
-      "お祭りが あります."
+      "[Địa điểm] で [Sự kiện] が あります."
     ],
     [
-      "【ポイントチェック3】コンサートの チケット（　　）2枚 あります。",
+      "【Trọng tâm ポイントチェック 3a】コンサートの チケット（　　）2枚 あります。",
       [
         "が",
         "を",
-        "に",
-        "（không dùng trợ từ）"
-      ],
-      0,
-      "Nが [số lượng] あります."
-    ],
-    [
-      "【ポイントチェック3】コンサートの チケットが 2枚（　　）あります。",
-      [
-        "（không dùng trợ từ）",
-        "が",
-        "を",
+        "（không điền / ×）",
         "に"
       ],
       0,
-      "Trợ số từ (2枚) đứng trực tiếp trước động từ, KHÔNG thêm が."
+      "Danh từ chính làm chủ ngữ với あります đi với trợ từ が."
     ],
     [
-      "【ポイントチェック4】スポーツ（　　）サッカーが いちばん 好きです。",
+      "【Trọng tâm ポイントチェック 3b】コンサートの チケットが 2枚（　　）あります。",
+      [
+        "が",
+        "（không dùng trợ từ / ×）",
+        "を",
+        "に"
+      ],
+      1,
+      "Lượng từ (2枚) đặt ngay trước động từ あります KHÔNG có trợ từ sau nó."
+    ],
+    [
+      "【Trọng tâm ポイントチェック 4a】スポーツ（　　）サッカーが いちばん 好きです。",
       [
         "に",
         "で",
@@ -4515,76 +4516,76 @@ const GRAMMAR_EXTENDED_BANK = {
         "が"
       ],
       1,
-      "Phạm vi so sánh nhất dùng trợ từ で."
+      "Trong phạm vi/nhóm (スポーツで) dùng trợ từ で."
     ],
     [
-      "【ポイントチェック4】スポーツで サッカー（　　）いちばん 好きです。",
+      "【Trọng tâm ポイントチェック 4b】スポーツで サッカー（　　）いちばん 好きです。",
       [
         "が",
         "を",
-        "に",
-        "は"
+        "は",
+        "で"
       ],
       0,
-      "いちばん好きです đi với が."
+      "Mẫu so sánh nhất: [Phạm vi] で N が いちばん A です."
     ],
     [
-      "【ポイントチェック5】A: バス（　　）地下鉄と どちらが いいですか。",
+      "【Trọng tâm ポイントチェック 5a】A: バス（　　）地下鉄（　　）どちらが いいですか。",
       [
-        "も",
-        "と",
-        "や",
-        "の"
+        "も ・ も",
+        "と ・ と",
+        "や ・ や",
+        "か ・ か"
       ],
       1,
-      "So sánh 2 đối tượng: N1 と N2 と どちらが〜ですか."
+      "So sánh 2 đối tượng dùng: A と B と どちらが〜ですか."
     ],
     [
-      "【ポイントチェック5】B: 地下鉄（　　）ほうが いいです。",
+      "【Trọng tâm ポイントチェック 5b】B: 地下鉄（　　）ほう（　　）いいです。",
       [
-        "が",
-        "の",
-        "を",
-        "と"
+        "が ・ が",
+        "の ・ が",
+        "の ・ を",
+        "が ・ の"
       ],
       1,
-      "Mẫu câu chọn lựa: N のほうが A です."
+      "Trả lời chọn 1 trong 2 dùng: N の ほうが A です."
     ],
     [
-      "【ポイントチェック6】A: みどり寿司は とても おいしいです（　　）。　B: へえ。そうですか。",
+      "【Trọng tâm ポイントチェック 6】A: みどり寿司は とても おいしいです（　　）。　B: へえ。そうですか。",
+      [
+        "ね",
+        "よ",
+        "か",
+        "が"
+      ],
+      1,
+      "Thông báo thông tin mới cho người nghe dùng 〜よ (người nghe đáp へえ)."
+    ],
+    [
+      "【Trọng tâm ポイントチェック 7】A: 3時に さくら駅で 会いましょう。　B: 3時に さくら駅です（　　）。わかりました。",
       [
         "ね",
         "よ",
         "か",
         "を"
       ],
-      1,
-      "Cung cấp thông tin mới cho người nghe dùng よ."
-    ],
-    [
-      "【ポイントチェック7】A: 3時に さくら駅で 会いましょう。　B: 3時に さくら駅です（　　）。わかりました。",
-      [
-        "ね",
-        "よ",
-        "を",
-        "か"
-      ],
       0,
-      "Xác nhận lại thông tin vừa thống nhất dùng ね."
+      "Nhắc lại để xác nhận cho chắc chắn dùng 〜ね."
     ],
     [
-      "【ポイントチェック8】バスは 電車（　　）安いです。",
+      "【Trọng tâm ポイントチェック 8】バスは 電車（　　）安いです。",
       [
         "より",
         "のほうが",
-        "いちばん",
-        "ほど"
+        "ほど",
+        "と"
       ],
       0,
-      "So sánh hơn: N1 は N2 より Aです."
+      "Mẫu so sánh hơn: A は B より A です."
     ],
     [
-      "【ポイントチェック9】A: パクさん、一緒に 晩ご飯を（　　）。　B: いいですね。食べましょう。",
+      "【Trọng tâm ポイントチェック 9a】A: パクさん、一緒に 晩ご飯を（　　）。",
       [
         "食べますか",
         "食べませんか",
@@ -4592,232 +4593,232 @@ const GRAMMAR_EXTENDED_BANK = {
         "食べましたか"
       ],
       1,
-      "Rủ rê lịch sự dùng Vませんか."
+      "Lời mời lịch sự 'cùng ~ nhé?' dùng Vませんか."
     ],
     [
-      "【ポイントチェック9】A: 何を 食べますか。　B: ラーメンは（　　）。　A: いいですね。",
+      "【Trọng tâm ポイントチェック 9b】B: いいですね。（　　）。",
       [
-        "どうですか",
-        "食べますか",
-        "どちらですか",
-        "なんですか"
+        "食べましょう",
+        "食べませんか",
+        "食べません",
+        "食べました"
       ],
       0,
-      "Đưa ra gợi ý phương án dùng Nはどうですか."
+      "Đồng ý lời rủ: いいですね。Vましょう."
     ],
     [
-      "【ポイントチェック10】A: もう「キングマン」を（　　）。　B: いいえ、まだです。",
+      "【Trọng tâm ポイントチェック 9c】A: 何を 食べますか。　B: （　　）。　A: いいですね。",
+      [
+        "ラーメンを 食べますか",
+        "ラーメンは どうですか",
+        "ラーメンを 食べましたか",
+        "ラーメンは ありません"
+      ],
+      1,
+      "Đề xuất món ăn: Nは どうですか."
+    ],
+    [
+      "【Trọng tâm ポイントチェック 10a】A: もう 「キングマン」を（　　）。",
       [
         "見ますか",
         "見ましたか",
         "見ませんか",
-        "見ましょうか"
+        "見ていますか"
       ],
       1,
-      "Hỏi đã làm việc gì chưa dùng もう Vましたか."
+      "Hỏi đã làm xong việc gì chưa: もう Vましたか."
     ],
     [
-      "【ポイントチェック10】A: もう「キングマン」を 見ましたか。　B: いいえ、（　　）。",
+      "【Trọng tâm ポイントチェック 10b】A: もう 「キングマン」を 見ましたか。　B: いいえ、（　　）。",
       [
         "まだ見ません",
         "まだです",
-        "もうです",
-        "見ませんでした"
+        "もう見ませんでした",
+        "いいえ見ます"
       ],
       1,
-      "Trả lời phủ định ngắn gọn cho もう〜ましたか là いいえ、まだです."
+      "Trả lời chưa làm cho câu hỏi もう Vましたか dùng いいえ、まだです."
     ],
     [
-      "【ポイントチェック11】A: 明日、一緒に 映画を 見に行きませんか。　B: （　　）。約束が ありますから。",
+      "【Trọng tâm ポイントチェック 11】A: 明日、一緒に 映画を 見に行きませんか。　B: （　　）。",
       [
         "いいえ、行きません",
         "すみません、ちょっと……",
-        "はい、見ません",
-        "まだです"
+        "はい、行きません",
+        "もう行きました"
       ],
       1,
-      "Từ chối lời mời lịch sự kiểu Nhật dùng すみません、ちょっと……."
+      "Từ chối khéo léo lời mời dùng すみません、ちょっと……."
     ],
     [
-      "【Bài tập thầy】タイは 韓国（　　）遠いです。",
+      "【Bài tập NP 6 tr.38 (5.①)】タイ > 韓国・遠い → タイは 韓国（　　）遠いです。",
       [
         "より",
         "のほうが",
-        "と",
-        "で"
-      ],
-      0,
-      "Trang 38 PDF: タイ > 韓国・遠い -> タイは 韓国より 遠いです."
-    ],
-    [
-      "【Bài tập thầy】季節（　　）秋が いちばん 好きです。",
-      [
-        "で",
-        "に",
-        "と",
-        "より"
-      ],
-      0,
-      "Trang 38 PDF: 季節で 秋が いちばん 好きです."
-    ],
-    [
-      "【Bài tập thầy】日本のお寺で 法隆寺が（　　）古いです。",
-      [
         "いちばん",
-        "より",
-        "どちら",
-        "ずっと"
-      ],
-      0,
-      "Trang 38 PDF: So sánh nhất dùng いちばん."
-    ],
-    [
-      "【Bài tập thầy】A: お酒で（　　）が いちばん 好きですか。　B: ビールが いちばん 好きです。",
-      [
-        "何",
-        "いつ",
-        "誰",
-        "どこ"
-      ],
-      0,
-      "Trang 39 PDF: Đồ uống dùng từ hỏi 何が."
-    ],
-    [
-      "【Bài tập thầy】A: Bさんの 国は 1年で（　　）が いちばん 寒いですか。　B: 2月が いちばん 寒いです。",
-      [
-        "何月",
-        "誰",
-        "どこ",
-        "どちら"
-      ],
-      0,
-      "Trang 39 PDF: Trả lời là 2月 nên hỏi 何月 (hoặc いつ)."
-    ],
-    [
-      "【Bài tập thầy】A: 日本の 歌手で（　　）が いちばん 好きですか。　B: 田中愛が いちばん 好きです。",
-      [
-        "誰",
-        "何",
-        "どこ",
-        "いつ"
-      ],
-      0,
-      "Trang 39 PDF: Ca sĩ (người) dùng 誰."
-    ],
-    [
-      "【Bài tập thầy】A: 渋谷は（　　）。　B: いいですね。そうしましょう。",
-      [
-        "どうですか",
-        "どこですか",
-        "だれですか",
-        "いくらですか"
-      ],
-      0,
-      "Trang 39 PDF: Đề xuất địa điểm gặp bằng 渋谷はどうですか."
-    ],
-    [
-      "【Bài tập thầy】5時に 新宿駅（　　）会いましょう。",
-      [
-        "で",
-        "に",
-        "へ",
-        "を"
-      ],
-      0,
-      "Trang 39 PDF: Gặp nhau tại ga dùng 新宿駅で 会いましょう."
-    ],
-    [
-      "【Bài tập thầy】来月の 15日、横浜で サッカーの 試合が あります。一緒に 見（　　）行きませんか。",
-      [
-        "に",
-        "へ",
-        "で",
-        "を"
-      ],
-      0,
-      "Trang 39 PDF: 見に行きませんか."
-    ],
-    [
-      "【Bài tập thầy】オレンジは ひまわり（　　）おいしいですから。",
-      [
-        "より",
-        "のほうが",
-        "で",
         "と"
       ],
       0,
-      "Trang 39 PDF: オレンジは ひまわりより おいしいです."
+      "Bài tập Ngữ pháp Bài 6 tr.38 (5.①): タイは 韓国より 遠いです."
     ],
     [
-      "【Lesson 6 Slide】東京は 大阪より（　　）物価が 高いです。",
+      "【Bài tập NP 6 tr.38 (6.①)】季節・秋・好き → 季節（　　）秋が いちばん 好きです。",
       [
-        "ずっと",
+        "で",
+        "に",
+        "は",
+        "より"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 6 tr.38 (6.①): Phạm vi mùa dùng 季節で."
+    ],
+    [
+      "【Bài tập NP 6 tr.38 (6.④)】日本のお寺・法隆寺・古い → 日本のお寺で 法隆寺が（　　）古いです。",
+      [
         "いちばん",
-        "あまり",
-        "ぜんぜん"
+        "より",
+        "とても",
+        "ずっと"
       ],
       0,
-      "Lesson 6 All slide 27: ずっと (hơn hẳn / rất nhiều)."
+      "Bài tập Ngữ pháp Bài 6 tr.38 (6.④): 法隆寺が いちばん 古いです."
     ],
     [
-      "【Lesson 6 Slide】うみと 山と どちらが 好きですか。　→ （　　）好きです。",
+      "【Bài tập NP 6 tr.38 (1.)】A: お台場に おいしい カレー屋が ありますよ。一緒に（食べます → 　　）。",
       [
-        "どちらも",
-        "どちら",
-        "いつも",
-        "なにも"
+        "食べませんか",
+        "食べますか",
+        "食べませんでしたか",
+        "食べてください"
       ],
       0,
-      "Lesson 6 All slide 31: Thích cả hai dùng どちらも 好きです."
+      "Bài tập Ngữ pháp Bài 6 tr.38 (1.): Rủ rê cùng ăn → 食べませんか."
     ],
     [
-      "【Lesson 6 Slide】もう 遅いです。12時です（　　）。",
+      "【Bài tập NP 6 tr.38 (1.)】B: はい。ぜひ（食べます → 　　）です。",
       [
-        "よ",
+        "食べたい",
+        "食べましょう",
+        "食べます",
+        "食べません"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 6 tr.38 (1.): Có chữ です ở cuối → ぜひ 食べたいです."
+    ],
+    [
+      "【Bài tập NP 6 tr.39 (2.①)】A: お酒で（　　）が いちばん 好きですか。　B: ビールが いちばん 好きです。",
+      [
+        "何",
+        "いつ",
+        "だれ",
+        "どこ"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 6 tr.39 (2.①): Đồ vật/đồ uống dùng 何 (なに)."
+    ],
+    [
+      "【Bài tập NP 6 tr.39 (2.②)】A: Bさんの 国は 1年で（　　）が いちばん 寒いですか。　B: 2月が いちばん 寒いです。",
+      [
+        "いつ",
+        "どこ",
+        "だれ",
+        "どう"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 6 tr.39 (2.②): Trả lời thời gian (2月) → câu hỏi dùng いつ."
+    ],
+    [
+      "【Bài tập NP 6 tr.39 (2.④)】A: 日本の 歌手で（　　）が いちばん 好きですか。　B: 田中愛が いちばん 好きです。",
+      [
+        "だれ",
+        "どれ",
+        "どこ",
+        "何"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 6 tr.39 (2.④): Hỏi người (ca sĩ) dùng だれ."
+    ],
+    [
+      "【Bài tập NP 6 tr.39 (3.①)】あさって（ × ）、一緒に 見（　　）行きませんか。",
+      [
+        "に",
+        "へ",
         "を",
-        "が",
-        "に"
+        "で"
       ],
       0,
-      "Lesson 6 All slide 38: Nhắc nhở thông tin mới dùng よ."
+      "Bài tập Ngữ pháp Bài 6 tr.39 (3.①): Xem cái gì đó → 見に 行きませんか."
+    ],
+    [
+      "【Bài tập NP 6 tr.39 (3.①b)】すみません。あさって（は）ちょっと……。約束（　　）あります（　　）。",
+      [
+        "が ・ から",
+        "を ・ から",
+        "が ・ が",
+        "は ・ です"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 6 tr.39 (3.①): 約束が ありますから."
+    ],
+    [
+      "【Bài tập NP 6 tr.39 (3.②)】来月の 15日、横浜（　　）サッカーの 試合が あります。5時に 新宿駅（　　）会いましょう。",
+      [
+        "で ・ で",
+        "に ・ に",
+        "で ・ に",
+        "に ・ で"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 6 tr.39 (3.②): Cả sự kiện (試合があります) và hành động gặp nhau (会いましょう) tại địa điểm đều dùng で."
+    ],
+    [
+      "【Bài tập NP 6 tr.39 (3.③)】オレンジは ひまわり（　　）おいしいですから。",
+      [
+        "より",
+        "のほうが",
+        "ほど",
+        "と"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 6 tr.39 (3.③): So sánh hơn giữa 2 quán ăn dùng より."
     ]
   ],
   "7": [
     [
-      "【ポイントチェック1】西川さんは 公園（　　）います。",
+      "【Trọng tâm ポイントチェック 1】西川さんは 公園（　　）います。",
       [
         "で",
         "に",
-        "を",
-        "へ"
+        "へ",
+        "を"
       ],
       1,
-      "Người ở đâu dùng trợ từ に + います."
+      "Chỉ sự tồn tại của người (います) ở địa điểm dùng trợ từ に."
     ],
     [
-      "【ポイントチェック2】駅の 前に 本屋（　　）あります。",
-      [
-        "は",
-        "が",
-        "を",
-        "で"
-      ],
-      1,
-      "[Địa điểm] に N が あります."
-    ],
-    [
-      "【ポイントチェック3】A: アンナさん（　　）どこに いますか。　B: 隣の 部屋に います。",
+      "【Trọng tâm ポイントチェック 2】駅の 前に 本屋（　　）あります。",
       [
         "は",
         "が",
         "を",
         "に"
       ],
-      0,
-      "Hỏi người đã xác định đang ở đâu dùng Nは どこに いますか."
+      1,
+      "[Địa điểm] に [Vật] が あります."
     ],
     [
-      "【ポイントチェック4】喫茶店は 花屋（　　）上に あります。",
+      "【Trọng tâm ポイントチェック 3】A: アンナさん（　　）どこに いますか。　B: 隣の 部屋に います。",
+      [
+        "は",
+        "が",
+        "に",
+        "で"
+      ],
+      0,
+      "Mẫu hỏi vị trí vật/người đã xác định: [N] は [Địa điểm] に います / あります."
+    ],
+    [
+      "【Trọng tâm ポイントチェック 4】喫茶店は 花屋（　　）上に あります。",
       [
         "の",
         "と",
@@ -4825,32 +4826,32 @@ const GRAMMAR_EXTENDED_BANK = {
         "で"
       ],
       0,
-      "Danh từ + の + từ chỉ vị trí: 花屋の上に."
+      "Cụm danh từ vị trí: [Danh từ] の [上/下/前/後ろ/中/外/隣]."
     ],
     [
-      "【ポイントチェック5】ペン（　　）名前を 書いて ください。",
+      "【Trọng tâm ポイントチェック 5】ペン（　　）名前を 書いてください。",
       [
         "で",
         "を",
         "に",
-        "へ"
+        "と"
       ],
       0,
-      "Công cụ viết dùng trợ từ で."
+      "Chỉ công cụ/dụng cụ thực hiện hành động dùng trợ từ で."
     ],
     [
-      "【ポイントチェック6】ハンバーグ（　　）作り方を 教えて ください。",
+      "【Trọng tâm ポイントチェック 6】ハンバーグ（　　）作り方を 教えてください。",
       [
         "を",
         "の",
-        "に",
-        "が"
+        "が",
+        "で"
       ],
       1,
-      "Mẫu câu cách làm: Nの V(bỏ ます)方."
+      "Mẫu cách làm cái gì: N の V(bỏ ます)方 (cách làm N)."
     ],
     [
-      "【ポイントチェック7】A: この 写真、きれいですね。誰（　　）撮りましたか。　B: パクさんが 撮りました。",
+      "【Trọng tâm ポイントチェック 7a】A: この 写真、きれいですね。誰（　　）撮りましたか。",
       [
         "は",
         "が",
@@ -4858,54 +4859,65 @@ const GRAMMAR_EXTENDED_BANK = {
         "に"
       ],
       1,
-      "Từ để hỏi làm chủ ngữ (誰/何) luôn đi với が."
+      "Từ để hỏi làm chủ ngữ (誰/何) LUÔN dùng trợ từ が (không dùng は)."
     ],
     [
-      "【ポイントチェック8】スーパーは 駅の 前に（　　）。",
+      "【Trọng tâm ポイントチェック 7b】A: 誰が 撮りましたか。　B: パクさん（　　）撮りました。",
       [
-        "あります",
-        "います",
-        "です",
-        "します"
+        "は",
+        "が",
+        "に",
+        "を"
       ],
-      0,
-      "Đồ vật, tòa nhà dùng あります."
+      1,
+      "Trả lời cho câu hỏi 誰が / 何が dùng N が."
     ],
     [
-      "【ポイントチェック9】アンナさんは コンビニに（　　）。",
+      "【Trọng tâm ポイントチェック 8】スーパーは 駅の 前に（　　）。",
       [
         "あります",
         "います",
         "します",
-        "きます"
+        "なります"
+      ],
+      0,
+      "Đồ vật/tòa nhà/cây cối (không tự di chuyển) dùng あります."
+    ],
+    [
+      "【Trọng tâm ポイントチェック 9】アンナさんは コンビニに（　　）。",
+      [
+        "あります",
+        "います",
+        "します",
+        "なります"
       ],
       1,
       "Người và động vật dùng います."
     ],
     [
-      "【ポイントチェック10】りんごを（　　）ください。（cắt）",
+      "【Trọng tâm ポイントチェック 10】りんごを（　　）ください。",
       [
         "きて",
         "きって",
         "きいて",
-        "きいてっ"
+        "きりで"
       ],
       1,
-      "切ります (Nhóm 1 đuôi り) ➔ 切って (きって)."
+      "切ります (cắt - nhóm 1) → thể て là きって (Lưu ý ngoại lệ nhóm 1!)."
     ],
     [
-      "【ポイントチェック11】窓を（　　）ください。（mở）",
+      "【Trọng tâm ポイントチェック 11】窓を（　　）ください。",
       [
         "あけて",
         "あげて",
         "あけって",
-        "あいて"
+        "あきって"
       ],
       0,
-      "開けます (Nhóm 2) ➔ 開けて (あけて)."
+      "開けます (mở - nhóm 2) → thể て bỏ ます thêm て = あけて."
     ],
     [
-      "【ポイントチェック12】A: ナタポンさん、コップを 取って ください。　B: （　　）コップですか。",
+      "【Trọng tâm ポイントチェック 12a】A: ナタポンさん、コップを 取ってください。　B: （　　）コップですか。",
       [
         "どれ",
         "どの",
@@ -4913,205 +4925,194 @@ const GRAMMAR_EXTENDED_BANK = {
         "どこ"
       ],
       1,
-      "Đứng trước danh từ コップ dùng どの."
+      "Đứng ngay trước danh từ (コップ) để hỏi cái nào dùng どの ＋ N."
     ],
     [
-      "【ポイントチェック13】A: ビールは（　　）ありますか。　B: いいえ、もう ありません。",
+      "【Trọng tâm ポイントチェック 12b】B: どの コップですか。　A: （　　）です。",
+      [
+        "それ",
+        "その",
+        "あの",
+        "どの"
+      ],
+      0,
+      "Đứng một mình làm đại từ thay thế trước です dùng それ (không có danh từ theo sau)."
+    ],
+    [
+      "【Trọng tâm ポイントチェック 13a】A: ビールは（　　）ありますか。",
       [
         "まだ",
         "もう",
-        "いちばん",
+        "よく",
         "とても"
       ],
       0,
-      "Hỏi vẫn còn không dùng まだ ありますか."
+      "Hỏi xem vẫn còn không dùng まだ ありますか."
     ],
     [
-      "【ポイントチェック13b】A: ビールは まだ ありますか。　B: いいえ、（　　）ありません。",
+      "【Trọng tâm ポイントチェック 13b】A: ビールは まだ ありますか。　B: いいえ、（　　）ありません。",
       [
         "まだ",
         "もう",
-        "ぜんぜん",
-        "すこし"
+        "とても",
+        "ぜんぜん"
       ],
       1,
-      "Không còn nữa dùng もう ありません."
+      "Trả lời đã hết rồi (không còn nữa) dùng いいえ、もう ありません."
     ],
     [
-      "【ポイントチェック14】A: エレナさん、野菜を（　　）。　B: はい、わかりました。",
+      "【Trọng tâm ポイントチェック 14】A: エレナさん、野菜を（　　）。　B: はい、わかりました。",
       [
         "洗ってください",
         "洗いましょうか",
-        "洗いますか",
-        "洗いました"
+        "洗っています",
+        "洗いません"
       ],
       0,
-      "Nhờ vả người khác làm dùng Vてください."
+      "Người nghe đáp はい、わかりました → lời nhờ vả/sai bảo dùng Vてください."
     ],
     [
-      "【ポイントチェック15】A: イさん、（　　）。　B: はい、ありがとうございます。",
+      "【Trọng tâm ポイントチェック 15】A: イさん、（　　）。　B: はい、ありがとうございます。",
       [
         "手伝ってください",
         "手伝いましょうか",
         "手伝っています",
-        "手伝いました"
+        "手伝いません"
       ],
       1,
-      "Đáp lại bằng 'はい、ありがとうございます' nên câu trước là đề nghị giúp đỡ Vましょうか."
+      "Người nghe đáp はい、ありがとうございます → lời đề nghị giúp đỡ Vましょうか."
     ],
     [
-      "【ポイントチェック16】A: パクさんは どこに いますか。　B: 隣の 部屋で ワンさんと（　　）。",
+      "【Trọng tâm ポイントチェック 16】A: パクさんは どこに いますか。　B: 隣の 部屋で ワンさんと（　　）。",
       [
         "話します",
         "話しています",
-        "話してください",
-        "話しましょう"
+        "話しました",
+        "話してください"
       ],
       1,
-      "Diễn tả hành động đang xảy ra ngay lúc nói dùng Vています."
+      "Hành động đang diễn ra ngay lúc nói dùng Vています (話しています)."
     ],
     [
-      "【Bài tập thầy】「買います」の テ形（Thể て）は どれですか。",
+      "【Bài tập NP 7 tr.43 (3)】Động từ nhóm 1 「急ぎます」 (vội) chuyển sang thể て là:",
       [
-        "買って",
-        "買いて",
-        "買んで",
-        "買て"
-      ],
-      0,
-      "Trang 43 PDF: Nhóm 1 đuôi い ➔ って (買って)."
-    ],
-    [
-      "【Bài tập thầy】「行きます」の テ形は どれですか。",
-      [
-        "行いて",
-        "行って",
-        "行んで",
-        "行て"
-      ],
-      1,
-      "Trang 43 PDF: Ngoại lệ đặc biệt 行きます ➔ 行って."
-    ],
-    [
-      "【Bài tập thầy】「急ぎます（いそぎます）」の テ形は どれですか。",
-      [
-        "急ぎて",
-        "急いて",
         "急いで",
-        "急って"
-      ],
-      2,
-      "Nhóm 1 đuôi ぎ ➔ いで (急いで)."
-    ],
-    [
-      "【Bài tập thầy】「読みます」の テ形は どれですか。",
-      [
-        "読みて",
-        "読んで",
-        "読って",
-        "読いて"
-      ],
-      1,
-      "Trang 43 PDF: Nhóm 1 đuôi み ➔ んで (読んで)."
-    ],
-    [
-      "【Bài tập thầy】「持って来ます（もってきます）」の テ形は どれですか。",
-      [
-        "持ってきて",
-        "持ってきって",
-        "持ってくって",
-        "持ってして"
+        "急いて",
+        "急ぎて",
+        "急んで"
       ],
       0,
-      "Trang 43 PDF: Nhóm 3 来ます ➔ きて (持ってきて)."
+      "Bài tập Ngữ pháp Bài 7 tr.43 (3): Đuôi ぎ đổi thành いで → 急いで."
     ],
     [
-      "【Bài tập thầy】明日 9時半から パーティーです。9時に 学校へ（　　）ください。",
+      "【Bài tập NP 7 tr.43 (3)】Động từ nhóm 3 「持って来ます」 (mang đến) chuyển sang thể て là:",
       [
-        "きて",
-        "いって",
-        "いて",
-        "かいて"
+        "持って来て（もってきて）",
+        "持って来って",
+        "持って来いて",
+        "持ってきていて"
       ],
       0,
-      "Trang 43 PDF: 9時に 学校へ 来てください."
+      "Bài tập Ngữ pháp Bài 7 tr.43 (3): 来ます (きます) đổi thành 来て (きて)."
     ],
     [
-      "【Bài tập thầy】冷蔵庫（　　）ビールを 出して ください。",
+      "【Bài tập NP 7 tr.43 (4.③)】明日 9時半から パーティーです。9時に 学校へ（来ます → 　　）ください。",
+      [
+        "来て（きて）",
+        "来って",
+        "来いて",
+        "来る"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 7 tr.43 (4.③): 9時に 学校へ 来てください."
+    ],
+    [
+      "【Bài tập NP 7 tr.44 (1.①)】A: カルロスさんは どこですか。　B: あそこで CDを（聞きます → 　　）よ。",
+      [
+        "聞いています",
+        "聞いてください",
+        "聞きましょうか",
+        "聞きます"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 7 tr.44 (1.①): Đang nghe CD ở đằng kia → 聞いています."
+    ],
+    [
+      "【Bài tập NP 7 tr.44 (1.③)】パソコンの（使います → 　　）を 教えてください。",
+      [
+        "使い方（つかいかた）",
+        "使って",
+        "使いましょうか",
+        "使う方"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 7 tr.44 (1.③): Cách sử dụng máy tính = 使い方."
+    ],
+    [
+      "【Bài tập NP 7 tr.44 (1.④)】A: パクさん、かばんを（持ちます → 　　）。　B: あ、ありがとうございます。",
+      [
+        "持ちましょうか",
+        "持ってください",
+        "持っています",
+        "持ち方"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 7 tr.44 (1.④): Đáp 'cảm ơn' → đề nghị xách hộ 持ちましょうか."
+    ],
+    [
+      "【Bài tập NP 7 tr.44 (1.⑤)】A: 隣の 部屋から いすを（持って来ます → 　　）。　B: はい、わかりました。",
+      [
+        "持って来てください",
+        "持って来ましょうか",
+        "持って来ています",
+        "持って来方"
+      ],
+      0,
+      "Bài tập Ngữ pháp Bài 7 tr.44 (1.⑤): Đáp 'vâng, hiểu rồi' → nhờ mang đến 持って来てください."
+    ],
+    [
+      "【Bài tập NP 7 tr.45 (4.①)】公園（の）前（に）います。近く（に）スーパー（が）あります。迎え（　　）行きます。",
       [
         "に",
-        "から",
-        "で",
-        "を"
-      ],
-      1,
-      "Trang 45 PDF: Lấy ra từ tủ lạnh dùng から."
-    ],
-    [
-      "【Bài tập thầy】冷蔵庫（　　）この ケーキを 入れて ください。",
-      [
-        "に",
-        "から",
-        "で",
-        "を"
-      ],
-      0,
-      "Trang 45 PDF: Cho vào tủ lạnh dùng に."
-    ],
-    [
-      "【Bài tập thầy】マルコさんの 電話番号（　　）わかりません。ダニエルさんに 聞いて ください。",
-      [
-        "が",
+        "へ",
         "を",
-        "に",
         "で"
       ],
       0,
-      "Trang 45 PDF: Động từ わかります đi với trợ từ が."
+      "Bài tập Ngữ pháp Bài 7 tr.45 (4.①): 迎えに 行きます (đi đón)."
     ],
     [
-      "【Bài tập thầy】A: すみません、フォークを 取って ください。　B: （　　）ですか。　A: その 小さい フォークです。",
+      "【Bài tập NP 7 tr.45 (4.②a)】この ナイフ（　　）パン（　　）切ってください。それから、お皿（　　）パンを 置いてください。",
       [
-        "どれ",
-        "どの",
-        "どこ",
-        "だれ"
+        "で ・ を ・ に",
+        "を ・ で ・ に",
+        "で ・ が ・ で",
+        "に ・ を ・ で"
       ],
       0,
-      "Trang 45 PDF: Đứng trước ですか không có danh từ đi sau dùng どれ."
+      "Bài tập Ngữ pháp Bài 7 tr.45 (4.②): ナイフで パンを 切る; お皿に 置く."
     ],
     [
-      "【Bài tập thầy】メアリーさんは 部屋で 何を（　　）いますか。",
+      "【Bài tập NP 7 tr.45 (4.②b)】カルロスさん、冷蔵庫（　　）この ケーキを 入れてください。それから、冷蔵庫（　　）ビールを 出してください。",
       [
-        "して",
-        "しって",
-        "する",
-        "します"
+        "に ・ から",
+        "から ・ に",
+        "で ・ から",
+        "に ・ を"
       ],
       0,
-      "Trang 44 PDF: します ➔ しています."
+      "Bài tập Ngữ pháp Bài 7 tr.45 (4.②): Cho vào dùng に (冷蔵庫に入れる); lấy ra từ dùng から (冷蔵庫から出す)."
     ],
     [
-      "【Bài tập thầy】カルロスさんは あそこで CDを（　　）。",
+      "【Bài tập NP 7 tr.45 (4.③)】A: マルコさんの 電話番号（が）わかりません。　B: 私（は）わかりませんから、ダニエルさん（　　）聞いてください。",
       [
-        "聞いています",
-        "聞いて",
-        "聞きました",
-        "聞きますか"
+        "に",
+        "を",
+        "で",
+        "から"
       ],
       0,
-      "Trang 44 PDF: Đang nghe CD dùng Vています."
-    ],
-    [
-      "【Bài tập thầy】隣の 部屋から いすを（　　）ください。",
-      [
-        "持ってきて",
-        "持ってって",
-        "持って",
-        "持て"
-      ],
-      0,
-      "Trang 44 PDF: 持って来ます ➔ 持ってきてください."
+      "Bài tập Ngữ pháp Bài 7 tr.45 (4.③): Hỏi ai điều gì dùng [Người] に 聞く."
     ]
   ]
 };

@@ -2933,7 +2933,12 @@ const LESSONS = [
         19,
         20,
         22,
-        28
+        28,
+        64,
+        65,
+        66,
+        67,
+        68
       ],
       "pictureNos": [
         1,
@@ -2947,7 +2952,17 @@ const LESSONS = [
         40,
         41,
         42,
-        43
+        43,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72
       ]
     }
   },
@@ -8738,6 +8753,56 @@ const SPEAKING_DATA = {
         "example": "Naifu de kirimasu."
       },
       "no": 63
+    },
+    {
+      "no": 64,
+      "question": "やまぐちさんの まちは しずかですか。",
+      "hint": "Thành phố của Yamaguchi có yên tĩnh không? (Trả lời khẳng định: はい、…)",
+      "example": "はい、しずかです。",
+      "romaji": {
+        "question": "Yamaguchi-san no machi wa shizuka desu ka.",
+        "example": "Hai, shizuka desu."
+      }
+    },
+    {
+      "no": 65,
+      "question": "すずきさんの まちは にぎやかですか。",
+      "hint": "Thành phố của Suzuki có náo nhiệt không? (Trả lời phủ định: いいえ、…)",
+      "example": "いいえ、にぎやかじゃありません。",
+      "romaji": {
+        "question": "Suzuki-san no machi wa nigiyaka desu ka.",
+        "example": "Iie, nigiyaka ja arimasen."
+      }
+    },
+    {
+      "no": 66,
+      "question": "この コーヒーは あまいですか。",
+      "hint": "Cốc cà phê này có ngọt không? (Trả lời phủ định: いいえ、…)",
+      "example": "いいえ、あまくないです。",
+      "romaji": {
+        "question": "Kono koohii wa amai desu ka.",
+        "example": "Iie, amakunai desu."
+      }
+    },
+    {
+      "no": 67,
+      "question": "この ビルは あたらしいですか。",
+      "hint": "Tòa nhà này có mới không? (Trả lời khẳng định: はい、…)",
+      "example": "はい、あたらしいです。",
+      "romaji": {
+        "question": "Kono biru wa atarashii desu ka.",
+        "example": "Hai, atarashii desu."
+      }
+    },
+    {
+      "no": 68,
+      "question": "その けいたいでんわは いいですか。",
+      "hint": "Chiếc điện thoại đó có tốt không? (Trả lời phủ định của いい: いいえ、…)",
+      "example": "いいえ、よくないです。",
+      "romaji": {
+        "question": "Sono keitaidenwa wa ii desu ka.",
+        "example": "Iie, yokunai desu."
+      }
     }
   ],
   "talking_with_pictures": [
@@ -10788,6 +10853,196 @@ const SPEAKING_DATA = {
         "alt": "Tranh gợi ý JPD123 — bộ câu hỏi 62: Đang làm gì? (Gợi ý: Thái rau, Park)",
         "avif": "Speaking/jpd123/image_p100.avif"
       }
+    },
+    {
+      "no": 63,
+      "questions": [
+        {
+          "no": 1,
+          "question": "〜さんの まちは どんな ところですか。",
+          "hint": "Nhìn tranh (れんしゅう 3/1): Thành phố của bạn là nơi như thế nào? (yên tĩnh)",
+          "example": "わたしの まちは しずかな ところです。",
+          "romaji": {
+            "question": "~-san no machi wa donna tokoro desu ka.",
+            "example": "Watashi no machi wa shizuka na tokoro desu."
+          }
+        }
+      ],
+      "image": {
+        "src": "assets/speaking/l4_renshu_1.png",
+        "alt": "Tranh Bài 4 (れんしゅう 3/1): Khu phố yên tĩnh"
+      }
+    },
+    {
+      "no": 64,
+      "questions": [
+        {
+          "no": 1,
+          "question": "この じんじゃは どうですか。",
+          "hint": "Nhìn tranh (れんしゅう 3/2): Ngôi đền Thần này như thế nào? (cũ/cổ kính)",
+          "example": "この じんじゃは ふるいです。",
+          "romaji": {
+            "question": "Kono jinja wa dou desu ka.",
+            "example": "Kono jinja wa furui desu."
+          }
+        }
+      ],
+      "image": {
+        "src": "assets/speaking/l4_renshu_2.png",
+        "alt": "Tranh Bài 4 (れんしゅう 3/2): Đền Thần cổ"
+      }
+    },
+    {
+      "no": 65,
+      "questions": [
+        {
+          "no": 1,
+          "question": "この こうえんは どうですか。",
+          "hint": "Nhìn tranh (れんしゅう 3/3): Công viên này như thế nào? (nhiều cây xanh / 緑が多い)",
+          "example": "この こうえんは みどりが おおいです。",
+          "romaji": {
+            "question": "Kono kouen wa dou desu ka.",
+            "example": "Kono kouen wa midori ga ooi desu."
+          }
+        }
+      ],
+      "image": {
+        "src": "assets/speaking/l4_renshu_3.png",
+        "alt": "Tranh Bài 4 (れんしゅう 3/3): Công viên nhiều cây xanh"
+      }
+    },
+    {
+      "no": 66,
+      "questions": [
+        {
+          "no": 1,
+          "question": "この カレーは どうですか。",
+          "hint": "Nhìn tranh (れんしゅう 3/4): Món cà ri này thế nào? (cay)",
+          "example": "この カレーは からいです。",
+          "romaji": {
+            "question": "Kono karee wa dou desu ka.",
+            "example": "Kono karee wa karai desu."
+          }
+        }
+      ],
+      "image": {
+        "src": "assets/speaking/l4_renshu_4.png",
+        "alt": "Tranh Bài 4 (れんしゅう 3/4): Cà ri cay"
+      }
+    },
+    {
+      "no": 67,
+      "questions": [
+        {
+          "no": 1,
+          "question": "この スープは どうですか。",
+          "hint": "Nhìn tranh (れんしゅう 3/5): Món súp này thế nào? (nóng)",
+          "example": "この スープは あついです。",
+          "romaji": {
+            "question": "Kono suupu wa dou desu ka.",
+            "example": "Kono suupu wa atsui desu."
+          }
+        }
+      ],
+      "image": {
+        "src": "assets/speaking/l4_renshu_5.png",
+        "alt": "Tranh Bài 4 (れんしゅう 3/5): Bát súp nóng"
+      }
+    },
+    {
+      "no": 68,
+      "questions": [
+        {
+          "no": 1,
+          "question": "〜さんの まちに 何が ありますか。",
+          "hint": "Nhìn tranh (れんしゅう 6/1): Ở thành phố của bạn có gì? (đền Thần cổ)",
+          "example": "わたしの まちに ふるい じんじゃが あります。",
+          "romaji": {
+            "question": "~-san no machi ni nani ga arimasu ka.",
+            "example": "Watashi no machi ni furui jinja ga arimasu."
+          }
+        }
+      ],
+      "image": {
+        "src": "assets/speaking/l4_renshu_6.png",
+        "alt": "Tranh Bài 4 (れんしゅう 6/1): Đền Thần cổ"
+      }
+    },
+    {
+      "no": 69,
+      "questions": [
+        {
+          "no": 1,
+          "question": "はこねに 何が ありますか。",
+          "hint": "Nhìn tranh (れんしゅう 6/2): Ở Hakone có gì? (suối nước nóng nổi tiếng)",
+          "example": "はこねに ゆうめいな おんせんが あります。",
+          "romaji": {
+            "question": "Hakone ni nani ga arimasu ka.",
+            "example": "Hakone ni yuumei na onsen ga arimasu."
+          }
+        }
+      ],
+      "image": {
+        "src": "assets/speaking/l4_renshu_7.png",
+        "alt": "Tranh Bài 4 (れんしゅう 6/2): Suối nước nóng Hakone"
+      }
+    },
+    {
+      "no": 70,
+      "questions": [
+        {
+          "no": 1,
+          "question": "ながさきに 何が ありますか。",
+          "hint": "Nhìn tranh (れんしゅう 6/3): Ở Nagasaki có gì? (nhà thờ đẹp)",
+          "example": "ながさきに きれいな きょうかいが あります。",
+          "romaji": {
+            "question": "Nagasaki ni nani ga arimasu ka.",
+            "example": "Nagasaki ni kirei na kyoukai ga arimasu."
+          }
+        }
+      ],
+      "image": {
+        "src": "assets/speaking/l4_renshu_8.png",
+        "alt": "Tranh Bài 4 (れんしゅう 6/3): Nhà thờ đẹp ở Nagasaki"
+      }
+    },
+    {
+      "no": 71,
+      "questions": [
+        {
+          "no": 1,
+          "question": "パースに 何が ありますか。",
+          "hint": "Nhìn tranh (れんしゅう 6/4): Ở Perth có gì? (con sông lớn)",
+          "example": "パースに おおきい かわが あります。",
+          "romaji": {
+            "question": "Paasu ni nani ga arimasu ka.",
+            "example": "Paasu ni ookii kawa ga arimasu."
+          }
+        }
+      ],
+      "image": {
+        "src": "assets/speaking/l4_renshu_9.png",
+        "alt": "Tranh Bài 4 (れんしゅう 6/4): Sông lớn ở Perth"
+      }
+    },
+    {
+      "no": 72,
+      "questions": [
+        {
+          "no": 1,
+          "question": "〜さんの まちに 何が ありますか。",
+          "hint": "Nhìn tranh (れんしゅう 6/5): Ở thành phố của bạn có gì? (lâu đài lớn)",
+          "example": "わたしの まちに おおきい おしろが あります。",
+          "romaji": {
+            "question": "~-san no machi ni nani ga arimasu ka.",
+            "example": "Watashi no machi ni ookii oshiro ga arimasu."
+          }
+        }
+      ],
+      "image": {
+        "src": "assets/speaking/l4_renshu_10.png",
+        "alt": "Tranh Bài 4 (れんしゅう 6/5): Lâu đài lớn"
+      }
     }
   ],
   "counts": {
@@ -10795,9 +11050,9 @@ const SPEAKING_DATA = {
     "tips": 6,
     "reading": 35,
     "readingWithAudio": 10,
-    "talkingWithoutPictures": 63,
-    "pictureGroups": 62,
-    "pictureGroupsWithImage": 61,
-    "talkingWithPicturesQuestions": 125
+    "talkingWithoutPictures": 68,
+    "pictureGroups": 72,
+    "pictureGroupsWithImage": 71,
+    "talkingWithPicturesQuestions": 135
   }
 };

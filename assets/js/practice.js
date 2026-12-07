@@ -17,7 +17,7 @@ function renderPracticeCardHtml(l) {
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span class="practice-num">Bài ${l.id} ${l.isFoundation ? '<span class="badge-foundation">JPD113</span>' : '<span class="badge-core">JPD123</span>'}</span>
           <button class="status-toggle-btn ${isDone ? 'status-done' : 'status-undone'} toggle-practice-lesson" data-id="${l.id}" title="Bấm để đổi trạng thái">
-            ${isDone ? '✓ Hoàn thành' : '○ Chưa xong'}
+            ${statusBtnHtml(isDone, "Hoàn thành", "Chưa xong")}
           </button>
         </div>
         <span class="practice-title">${l.title}</span>
@@ -88,7 +88,7 @@ function renderPracticeHub() {
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <div class="midterm-num">ST1 • Đề ${setNo}</div>
                 <button class="status-toggle-btn ${isDone ? 'status-done' : 'status-undone'} toggle-st-done" data-type="1" data-set="${setNo}">
-                  ${isDone ? '✓ Xong' : '○ Chưa'}
+                  ${statusBtnHtml(isDone, "Xong", "Chưa")}
                 </button>
               </div>
               <div class="midterm-score">${lbl}</div>
@@ -137,7 +137,7 @@ function renderPracticeHub() {
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <div class="midterm-num">ST2 • Đề ${setNo}</div>
                 <button class="status-toggle-btn ${isDone ? 'status-done' : 'status-undone'} toggle-st-done" data-type="2" data-set="${setNo}">
-                  ${isDone ? '✓ Xong' : '○ Chưa'}
+                  ${statusBtnHtml(isDone, "Xong", "Chưa")}
                 </button>
               </div>
               <div class="midterm-score">${scoreLabel(key)}</div>
@@ -178,7 +178,7 @@ function renderPracticeHub() {
       btn.onclick = () => {
         const isHidden = box.style.display === "none";
         box.style.display = isHidden ? "block" : "none";
-        btn.innerText = isHidden ? "✕ Đóng cẩm nang" : closedLabel;
+        btn.innerHTML = isHidden ? `${svgIcon("close", 13)} Đóng cẩm nang` : closedLabel;
       };
     }
   };
@@ -198,7 +198,7 @@ function renderPracticeHub() {
       const card = btn.closest(".practice-card");
       if (card) card.classList.toggle("practice-done", isDone);
       btn.className = `status-toggle-btn ${isDone ? 'status-done' : 'status-undone'} toggle-practice-lesson`;
-      btn.textContent = isDone ? '✓ Hoàn thành' : '○ Chưa xong';
+      btn.innerHTML = statusBtnHtml(isDone, "Hoàn thành", "Chưa xong");
     };
   });
 
@@ -215,7 +215,7 @@ function renderPracticeHub() {
       const item = btn.closest(".midterm-item");
       if (item) item.classList.toggle("midterm-done", isDone);
       btn.className = `status-toggle-btn ${isDone ? 'status-done' : 'status-undone'} toggle-st-done`;
-      btn.textContent = isDone ? '✓ Xong' : '○ Chưa';
+      btn.innerHTML = statusBtnHtml(isDone, "Xong", "Chưa");
     };
   });
 }

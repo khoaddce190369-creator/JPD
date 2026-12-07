@@ -1,6 +1,40 @@
 /* ============================================================
-   state.js — localStorage, progress, utility helpers
+   state.js — localStorage, SVG icons, progress, utility helpers
    ============================================================ */
+
+const APP_ICONS = {
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  circle: '<circle cx="12" cy="12" r="8"/>',
+  close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  speaker: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+  bot: '<rect width="18" height="12" x="3" y="8" rx="2"/><path d="M12 8V4H8"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M9 13v2"/><path d="M15 13v2"/>',
+  notebook: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+  image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+  chevron: '<path d="m9 18 6-6-6-6"/>'
+};
+
+function svgIcon(name, size = 14, cls = "") {
+  const body = APP_ICONS[name] || "";
+  const extraClass = cls ? ` ${cls}` : "";
+  return `<svg class="ui-svg${extraClass}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+
+function statusBtnHtml(isDone, doneText, undoneText) {
+  return `<span class="btn-icon-inline">${svgIcon(isDone ? "check" : "circle", 13)}<span>${isDone ? doneText : undoneText}</span></span>`;
+}
+
+function prioSvgDot(color) {
+  const map = { green: "#16a34a", yellow: "#eab308", red: "#dc2626" };
+  const fill = map[color] || "#94a3b8";
+  return `<svg class="ui-svg" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="${fill}"/></svg>`;
+}
 
 function loadState() {
   try {
@@ -12,7 +46,9 @@ function loadState() {
       roadmapCheck: (parsed.roadmapCheck && typeof parsed.roadmapCheck === "object") ? parsed.roadmapCheck : {},
       lessonSections: (parsed.lessonSections && typeof parsed.lessonSections === "object") ? parsed.lessonSections : {},
       practiceDone: (parsed.practiceDone && typeof parsed.practiceDone === "object") ? parsed.practiceDone : {},
-      customRoadmap: Array.isArray(parsed.customRoadmap) ? parsed.customRoadmap : null
+      customRoadmap: Array.isArray(parsed.customRoadmap) ? parsed.customRoadmap : null,
+      speakingNotebook: Array.isArray(parsed.speakingNotebook) ? parsed.speakingNotebook : [],
+      speakingMastered: (parsed.speakingMastered && typeof parsed.speakingMastered === "object") ? parsed.speakingMastered : {}
     };
   } catch(e) {
     return {
@@ -21,7 +57,9 @@ function loadState() {
       roadmapCheck: {},
       lessonSections: {},
       practiceDone: {},
-      customRoadmap: null
+      customRoadmap: null,
+      speakingNotebook: [],
+      speakingMastered: {}
     };
   }
 }
@@ -143,41 +181,93 @@ function importStateBackup(jsonString) {
   }
 }
 
-function renderProgress() {
-  const isSprint = (typeof activeRoadmapMode !== "undefined" && activeRoadmapMode === "sprint");
-  const roadmapList = isSprint
-    ? (typeof ROADMAP_SPRINT !== "undefined" ? ROADMAP_SPRINT : [])
-    : (state.customRoadmap || (typeof ROADMAP !== "undefined" ? ROADMAP : []));
-  const totalUnits = (typeof LESSONS !== "undefined" ? LESSONS.length : 7) + (roadmapList.length || 21);
-  const lessonDone = state.doneLessons.length;
-  let roadmapDone = 0;
-  if (isSprint) {
-    roadmapList.forEach(item => { if (state.roadmapCheck[`sprint-${item.day}`]) roadmapDone++; });
-  } else {
-    roadmapList.forEach(item => { if (state.roadmapCheck[item.day]) roadmapDone++; });
+function getLessonProgressPercent(lessonId) {
+  const lid = Number(lessonId);
+  if (isLessonDone(lid)) return 100;
+  const lessonObj = (typeof LESSONS !== "undefined") ? LESSONS.find(x => Number(x.id) === lid) : null;
+  const isFound = lessonObj ? !!lessonObj.isFoundation : (lid <= 3);
+  const sectionKeys = isFound
+    ? ["vocab", "grammar", "kata", "reading", "kanji", "smalltest"]
+    : ["vocab", "grammar", "kata", "reading", "kanji", "speaking", "smalltest"];
+  let doneCount = 0;
+  sectionKeys.forEach(s => {
+    if (isSectionDone(`l${lid}-${s}`)) doneCount++;
+  });
+  return Math.round((doneCount / sectionKeys.length) * 100);
+}
+
+function getOverallProgressPercent() {
+  const list = (typeof LESSONS !== "undefined" && Array.isArray(LESSONS) && LESSONS.length)
+    ? LESSONS
+    : [1, 2, 3, 4, 5, 6, 7].map(id => ({ id }));
+  let sum = 0;
+  list.forEach(l => {
+    sum += getLessonProgressPercent(l.id);
+  });
+  return Math.round(sum / list.length);
+}
+
+function addSpeakingNotebookNote(note) {
+  const clean = String(note || "").trim().replace(/\s+/g, " ").slice(0, 180);
+  if (!clean) return;
+  if (!Array.isArray(state.speakingNotebook)) state.speakingNotebook = [];
+  const exists = state.speakingNotebook.some(n => n.toLowerCase() === clean.toLowerCase());
+  if (exists) return;
+  state.speakingNotebook.unshift(clean);
+  if (state.speakingNotebook.length > 8) {
+    state.speakingNotebook = state.speakingNotebook.slice(0, 8);
   }
-  const percent = Math.round(((lessonDone + roadmapDone) / totalUnits) * 100);
+  saveState();
+}
+
+function removeSpeakingNotebookNote(idx) {
+  if (!Array.isArray(state.speakingNotebook)) return;
+  state.speakingNotebook.splice(Number(idx), 1);
+  saveState();
+}
+
+function markSpeakingMastered(lessonId, qKey) {
+  const lid = String(lessonId);
+  if (!state.speakingMastered || typeof state.speakingMastered !== "object") {
+    state.speakingMastered = {};
+  }
+  if (!Array.isArray(state.speakingMastered[lid])) {
+    state.speakingMastered[lid] = [];
+  }
+  if (!state.speakingMastered[lid].includes(qKey)) {
+    state.speakingMastered[lid].push(qKey);
+    saveState();
+  }
+}
+
+function renderProgress() {
+  const percent = getOverallProgressPercent();
+  const lessonDone = state.doneLessons.length;
 
   const fill = document.getElementById("progressFill");
   const text = document.getElementById("progressText");
   if (fill) {
     fill.style.width = percent + "%";
-    // Color by level
-    if (percent >= 75) fill.style.background = "linear-gradient(90deg, #16a34a, #22c55e)";
-    else if (percent >= 40) fill.style.background = "linear-gradient(90deg, #f59e0b, #fbbf24)";
-    else fill.style.background = "linear-gradient(90deg, #2563eb, #3b82f6)";
+    fill.style.background = "#2563eb";
   }
   if (text) {
     text.textContent = `${percent}%`;
   }
 
+  document.querySelectorAll(".lesson-progress-fill[data-lesson]").forEach(el => {
+    const pct = getLessonProgressPercent(el.dataset.lesson);
+    el.style.width = pct + "%";
+    el.style.background = "#2563eb";
+  });
+  document.querySelectorAll(".lesson-progress-pct[data-lesson]").forEach(el => {
+    el.textContent = getLessonProgressPercent(el.dataset.lesson) + "%";
+  });
+
   // Update header stats
   const hLessonDone = document.getElementById("hdr-lesson-done");
-  const hRoadmapDone = document.getElementById("hdr-roadmap-done");
   const hPercent = document.getElementById("hdr-percent");
   const totalLessons = typeof LESSONS !== "undefined" ? LESSONS.length : 7;
   if (hLessonDone) hLessonDone.textContent = `${lessonDone}/${totalLessons}`;
-  if (hRoadmapDone) hRoadmapDone.textContent = `${roadmapDone}/${roadmapList.length}`;
   if (hPercent) hPercent.textContent = percent + "%";
 }
 
@@ -210,7 +300,7 @@ function showToast(message, type = "success") {
   toast.innerHTML = `
     <div class="toast-content">
       <span class="toast-msg">${message}</span>
-      <button class="toast-close" onclick="this.closest('.toast').remove()">✕</button>
+      <button class="toast-close" aria-label="Đóng" onclick="this.closest('.toast').remove()">${svgIcon("close", 13)}</button>
     </div>
   `;
   container.appendChild(toast);

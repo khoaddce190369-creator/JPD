@@ -1,10 +1,9 @@
 /* ============================================================
-   views.js — JPD123 Study Hub Views (Chuẩn FPT Syllabus ID 14470)
-   - renderHome: Dashboard FPT Syllabus 14470 + Bài 4–7 & Nền tảng 1–3
-   - renderRoadmap: 20 Sessions FPT (60 Tiết) & Lộ trình ôn thi 10 ngày
-   - renderLesson: Bài 1–3 (chấm 🟢🟡🔴 & lọc ưu tiên) + Bài 4–7 (ST, 43 Kanji, CQ)
-   - renderSpeaking: Đề Demo A-0/B-0, 34 câu hỏi FPT, 35 Reading, 63 Talking, 62 Tranh
-   - renderExamHome, startExam, submitExam: Mock Test FE 30 câu / 30 phút (Bài 4–7)
+   views.js — JPD123 Study Hub Views
+   - renderHome: Tiến độ chung + Bài 4–7 trọng tâm & Nền tảng 1–3
+   - renderLesson: Chi tiết bài học + Quiz + Speaking AI Agent (Bài 4–7)
+   - renderSpeaking: Speaking AI Agent (3 Cấp độ) + Kho đề nói FPT
+   - renderExamHome, startExam, submitExam: Mock Test FE 30 câu (Bài 4–7)
    ============================================================ */
 
 function playJapaneseSpeech(text, btn = null) {
@@ -26,112 +25,81 @@ function markLessonDone(id) {
 }
 
 /* ============================================================
-   1. HOME VIEW — DASHBOARD CHUẨN SYLLABUS FPT 14470
+   1. HOME VIEW
    ============================================================ */
+function renderLessonProgressRowHtml(l, isFound) {
+  const isDone = isLessonDone(l.id);
+  const pct = typeof getLessonProgressPercent === "function" ? getLessonProgressPercent(l.id) : (isDone ? 100 : 0);
+  const checkSvg = typeof svgIcon === "function" ? svgIcon("check", 13) : "OK";
+  const gCount = isFound ? (l.vocab || []).filter(v => v.priority === "green").length : 0;
+  const metaText = isFound
+    ? `${l.vnTitle} • ${gCount}/${l.vocab.length} từ trọng tâm • ${l.kanji.length} Kanji`
+    : `${l.vnTitle} • ${l.vocab ? l.vocab.length : 0} từ • ${l.kanji ? l.kanji.length : 0} Kanji`;
+
+  return `
+    <div class="lesson-overview-row ${isDone ? 'is-done' : ''}" data-id="${l.id}">
+      <div class="lesson-row-left">
+        <span class="lesson-badge ${isDone ? 'badge-done' : ''}">${isDone ? checkSvg : l.id}</span>
+        <div>
+          <div class="lesson-row-title">${l.title}</div>
+          <div class="lesson-row-desc text-muted">${metaText}</div>
+          <div class="lesson-mini-progress">
+            <div class="lesson-mini-bar">
+              <div class="lesson-mini-fill" data-lesson="${l.id}" style="width:${pct}%;"></div>
+            </div>
+            <span class="lesson-mini-pct" data-lesson="${l.id}">${pct}%</span>
+          </div>
+        </div>
+      </div>
+      <div class="lesson-row-right">
+        <button class="btn btn-sm ${isDone ? 'btn-secondary' : 'btn-primary'} open-lesson-btn" data-id="${l.id}">
+          ${isDone ? 'Ôn lại' : (isFound ? 'Xem bài' : 'Học ngay')}
+        </button>
+      </div>
+    </div>`;
+}
+
 function renderHome() {
   window.scrollTo({ top: 0, behavior: "instant" });
   setActiveNav("home");
   const main = document.getElementById("main");
   const lessonDone = state.doneLessons.length;
-  const roadmapList = (typeof activeRoadmapMode !== "undefined" && activeRoadmapMode === "sprint")
-    ? (typeof ROADMAP_SPRINT !== "undefined" ? ROADMAP_SPRINT : [])
-    : (typeof ROADMAP !== "undefined" ? ROADMAP : []);
-  const roadmapDone = (typeof activeRoadmapMode !== "undefined" && activeRoadmapMode === "sprint")
-    ? roadmapList.filter(item => !!state.roadmapCheck[`sprint-${item.day}`]).length
-    : roadmapList.filter(item => isRoadmapDayDone(item.day)).length;
-  const totalUnits = LESSONS.length + (roadmapList.length || 20);
-  const totalPercent = Math.min(100, Math.round(((lessonDone + roadmapDone) / totalUnits) * 100));
-  const quizDone = Object.keys(state.scores).length;
+  const overallPercent = typeof getOverallProgressPercent === "function"
+    ? getOverallProgressPercent()
+    : Math.round((lessonDone / LESSONS.length) * 100);
 
   const coreLessons = LESSONS.filter(l => !l.isFoundation);
   const foundLessons = LESSONS.filter(l => l.isFoundation);
-  const syl = typeof SYLLABUS_INFO !== "undefined" ? SYLLABUS_INFO : null;
 
   main.innerHTML = `
     <div class="page">
-      <!-- Stats row -->
-      <div class="stat-row">
-        <div class="stat-card stat-blue">
-          <div class="stat-number" data-target="${lessonDone}">${lessonDone}</div>
-          <div class="stat-label">/ ${LESSONS.length} bài xong</div>
+      <!-- Tiến độ chung -->
+      <section class="overall-progress-card">
+        <div class="overall-progress-head">
+          <span>Tiến độ chung (${lessonDone}/${LESSONS.length} bài hoàn thành)</span>
+          <span class="overall-progress-pct">${overallPercent}%</span>
         </div>
-        <div class="stat-card stat-amber">
-          <div class="stat-number" data-target="${roadmapDone}">${roadmapDone}</div>
-          <div class="stat-label">/ ${roadmapList.length} chặng xong</div>
-        </div>
-        <div class="stat-card stat-green">
-          <div class="stat-number" data-target="${totalPercent}">${totalPercent}</div>
-          <div class="stat-label">% tiến độ</div>
-        </div>
-        <div class="stat-card stat-navy">
-          <div class="stat-number" data-target="${quizDone}">${quizDone}</div>
-          <div class="stat-label">quiz đã làm</div>
-        </div>
-      </div>
-
-      <!-- Quick actions -->
-      <div class="quick-actions" style="margin-bottom:24px;">
-        <button class="btn btn-primary btn-lg" id="goRoadmap">Lộ trình 20 Sessions FPT</button>
-        <button class="btn btn-secondary btn-lg" id="goCounting">Học đếm tiếng Nhật</button>
-        <button class="btn btn-secondary btn-lg" id="goPractice">Small Test 1 &amp; 2</button>
-        <button class="btn btn-secondary btn-lg" id="goSpeaking">Speaking Hub</button>
-        <button class="btn btn-secondary btn-lg" id="goExam">Mock Test FE (30 câu)</button>
-      </div>
-
-      ${syl ? `
-      <!-- FPT Syllabus Summary Card -->
-      <section class="card" style="margin-bottom:20px;">
-        <div class="section-head" style="flex-wrap:wrap; gap:8px;">
-          <div>
-            <h3>Chương trình JPD123 — Đại học FPT (Syllabus ID: ${syl.id})</h3>
-            <span class="text-muted">${syl.name} • ${syl.credits} tín chỉ • Tiên quyết: ${syl.prerequisite} • ${syl.timeAllocation}</span>
-          </div>
-          <span class="badge badge-info">${syl.decision}</span>
-        </div>
-
-        <div class="assessment-grid">
-          ${syl.assessments.map(a => `
-            <div class="assessment-item">
-              <div class="assessment-top">
-                <strong>${a.name}</strong>
-                <span class="assessment-weight">${a.weight}</span>
-              </div>
-              <div class="assessment-meta">${a.type}</div>
-              <div class="assessment-desc">${a.detail}</div>
-            </div>
-          `).join("")}
-        </div>
-        <div class="callout" style="margin-top:12px;">
-          <strong>Điều kiện qua môn:</strong> ${syl.passCondition}
+        <div class="overall-progress-bar">
+          <div class="overall-progress-fill" style="width:${overallPercent}%;"></div>
         </div>
       </section>
-      ` : ""}
+
+      <!-- Quick actions -->
+      <div class="quick-actions" style="margin-bottom:20px;">
+        <button class="btn btn-primary btn-lg" id="goSpeaking">Speaking AI Agent</button>
+        <button class="btn btn-secondary btn-lg" id="goPractice">Small Test 1 &amp; 2</button>
+        <button class="btn btn-secondary btn-lg" id="goExam">Mock Test FE (30 câu)</button>
+        <button class="btn btn-secondary btn-lg" id="goCounting">Học đếm tiếng Nhật</button>
+      </div>
 
       <!-- Core JPD123 Lessons (4-7) -->
       <section class="card" style="margin-bottom:20px;">
         <div class="section-head">
-          <h3>Chính khóa JPD123 — Giáo trình Dekiru Nihongo (Bài 4–7)</h3>
-          <span class="text-muted">${coreLessons.reduce((s, l) => s + (l.vocab ? l.vocab.length : 0), 0)} Từ vựng (giáo trình + slide/bài tập) • ${coreLessons.reduce((s, l) => s + (l.kanji ? l.kanji.length : 0), 0)} Kanji chính thức • ${coreLessons.reduce((s, l) => s + (l.grammar ? l.grammar.length : 0), 0)} Ngữ pháp</span>
+          <h3>Chính khóa JPD123 — Bài 4–7</h3>
+          <span class="text-muted">${coreLessons.reduce((s, l) => s + (l.vocab ? l.vocab.length : 0), 0)} Từ vựng • ${coreLessons.reduce((s, l) => s + (l.kanji ? l.kanji.length : 0), 0)} Kanji • ${coreLessons.reduce((s, l) => s + (l.grammar ? l.grammar.length : 0), 0)} Ngữ pháp</span>
         </div>
         <div class="lesson-overview-list">
-          ${coreLessons.map(l => {
-            const isDone = isLessonDone(l.id);
-            return `
-            <div class="lesson-overview-row ${isDone ? 'is-done' : ''}" data-id="${l.id}">
-              <div class="lesson-row-left">
-                <span class="lesson-badge ${isDone ? 'badge-done' : ''}">${isDone ? '✓' : l.id}</span>
-                <div>
-                  <div class="lesson-row-title">${l.title}</div>
-                  <div class="lesson-row-desc text-muted">${l.vnTitle} • ${l.vocab ? l.vocab.length : 0} từ • ${l.kanji ? l.kanji.length : 0} Kanji</div>
-                </div>
-              </div>
-              <div class="lesson-row-right">
-                <button class="btn btn-sm ${isDone ? 'btn-secondary' : 'btn-primary'} open-lesson-btn" data-id="${l.id}">
-                  ${isDone ? 'Ôn lại' : 'Học ngay'}
-                </button>
-              </div>
-            </div>`;
-          }).join("")}
+          ${coreLessons.map(l => renderLessonProgressRowHtml(l, false)).join("")}
         </div>
       </section>
 
@@ -139,41 +107,22 @@ function renderHome() {
       <section class="card">
         <div class="section-head" style="flex-wrap:wrap; gap:8px;">
           <div>
-            <h3>Ôn tập nền tảng JPD113 (Bài 1–3)</h3>
-            <span class="text-muted">Đã gắn chấm phân loại mức độ cần học cho JPD123</span>
+            <h3>Nền tảng JPD113 — Bài 1–3</h3>
+            <span class="text-muted">Phân loại mức độ ưu tiên cho JPD123</span>
           </div>
           <div class="priority-legend">
             <span><span class="priority-dot dot-green"></span> Quan trọng</span>
             <span><span class="priority-dot dot-yellow"></span> Nên học</span>
-            <span><span class="priority-dot dot-red"></span> Không cần học</span>
+            <span><span class="priority-dot dot-red"></span> Bỏ qua</span>
           </div>
         </div>
         <div class="lesson-overview-list">
-          ${foundLessons.map(l => {
-            const isDone = isLessonDone(l.id);
-            const gCount = (l.vocab || []).filter(v => v.priority === "green").length;
-            return `
-            <div class="lesson-overview-row ${isDone ? 'is-done' : ''}" data-id="${l.id}">
-              <div class="lesson-row-left">
-                <span class="lesson-badge ${isDone ? 'badge-done' : ''}">${isDone ? '✓' : l.id}</span>
-                <div>
-                  <div class="lesson-row-title">${l.title}</div>
-                  <div class="lesson-row-desc text-muted">${l.vnTitle} • ${gCount}/${l.vocab.length} từ trọng tâm 🟢 • ${l.kanji.length} Kanji</div>
-                </div>
-              </div>
-              <div class="lesson-row-right">
-                <button class="btn btn-sm ${isDone ? 'btn-secondary' : 'btn-primary'} open-lesson-btn" data-id="${l.id}">
-                  ${isDone ? 'Ôn lại' : 'Xem phân loại'}
-                </button>
-              </div>
-            </div>`;
-          }).join("")}
+          ${foundLessons.map(l => renderLessonProgressRowHtml(l, true)).join("")}
         </div>
       </section>
     </div>
   `;
 
-  document.getElementById("goRoadmap").onclick = () => renderRoadmap();
   document.getElementById("goCounting").onclick = () => renderCounting();
   document.getElementById("goPractice").onclick = () => renderPracticeHub();
   document.getElementById("goSpeaking").onclick = () => renderSpeaking();
@@ -191,171 +140,13 @@ function renderHome() {
 }
 
 /* ============================================================
-   2. ROADMAP VIEW — 20 SESSIONS FPT (60 TIẾT) & ÔN THI CẤP TỐC
-   ============================================================ */
-let activeRoadmapMode = "fpt"; // 'fpt' | 'sprint'
-
-function renderRoadmap() {
-  window.scrollTo({ top: 0, behavior: "instant" });
-  setActiveNav("roadmap");
-  const main = document.getElementById("main");
-
-  const isSprint = activeRoadmapMode === "sprint";
-  const data = isSprint ? ROADMAP_SPRINT : (state.customRoadmap || ROADMAP);
-
-  let doneCount = 0;
-  data.forEach(item => {
-    const key = isSprint ? `sprint-${item.day}` : item.day;
-    if (isSprint ? state.roadmapCheck[key] : isRoadmapDayDone(item.day)) doneCount++;
-  });
-
-  main.innerHTML = `
-    <div class="page">
-      <div class="page-header" style="flex-wrap:wrap; gap:12px;">
-        <div>
-          <h2>Lộ trình học tập JPD123</h2>
-          <span class="text-muted">${doneCount}/${data.length} chặng đã hoàn thành</span>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn btn-sm ${!isSprint ? "btn-primary" : "btn-secondary"}" id="toggleFptMode">
-            Lộ trình 20 Sessions FPT (60 Tiết)
-          </button>
-          <button class="btn btn-sm ${isSprint ? "btn-primary" : "btn-secondary"}" id="toggleSprintMode">
-            Ôn thi cấp tốc (10 ngày)
-          </button>
-        </div>
-      </div>
-
-      <div class="roadmap-container">
-        ${isSprint ? renderSprintRoadmapHtml(data) : renderStandardRoadmapHtml(data)}
-      </div>
-    </div>
-  `;
-
-  document.getElementById("toggleFptMode").onclick = () => {
-    activeRoadmapMode = "fpt";
-    renderRoadmap();
-  };
-  document.getElementById("toggleSprintMode").onclick = () => {
-    activeRoadmapMode = "sprint";
-    renderRoadmap();
-  };
-
-  document.querySelectorAll(".toggle-sprint-day").forEach(btn => {
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      const day = Number(btn.dataset.day);
-      const key = `sprint-${day}`;
-      state.roadmapCheck[key] = !state.roadmapCheck[key];
-      saveState();
-      const isDone = !!state.roadmapCheck[key];
-      const planDay = btn.closest(".plan-day");
-      if (planDay) planDay.classList.toggle("plan-done", isDone);
-      btn.className = `status-toggle-btn ${isDone ? "status-done" : "status-undone"} toggle-sprint-day`;
-      btn.textContent = isDone ? "✓ Đã xong" : "○ Chưa xong";
-      const countEl = document.querySelector(".page-header .text-muted");
-      if (countEl) {
-        const done = ROADMAP_SPRINT.filter(item => !!state.roadmapCheck[`sprint-${item.day}`]).length;
-        countEl.textContent = `${done}/${ROADMAP_SPRINT.length} chặng đã hoàn thành`;
-      }
-    };
-  });
-
-  document.querySelectorAll(".toggle-standard-day").forEach(btn => {
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      const day = Number(btn.dataset.day);
-      toggleRoadmapDay(day);
-      const isDone = isRoadmapDayDone(day);
-      const planDay = btn.closest(".plan-day");
-      if (planDay) planDay.classList.toggle("plan-done", isDone);
-      btn.className = `status-toggle-btn ${isDone ? "status-done" : "status-undone"} toggle-standard-day`;
-      btn.textContent = isDone ? "✓ Hoàn thành" : "○ Chưa xong";
-      const countEl = document.querySelector(".page-header .text-muted");
-      if (countEl) {
-        const stdData = state.customRoadmap || ROADMAP;
-        const done = stdData.filter(item => isRoadmapDayDone(item.day)).length;
-        countEl.textContent = `${done}/${stdData.length} chặng đã hoàn thành`;
-      }
-    };
-  });
-}
-
-function renderSprintRoadmapHtml(data) {
-  let html = "";
-  let currentPhase = "";
-
-  data.forEach(item => {
-    if (item.phase !== currentPhase) {
-      currentPhase = item.phase;
-      html += `
-        <div class="roadmap-phase-header">
-          <span class="roadmap-phase-title">${currentPhase}</span>
-          <span class="roadmap-phase-badge">${item.phase.includes("Small Test 1") ? "Small Test 1" : item.phase.includes("Final") ? "Về đích" : "Small Test 2"}</span>
-        </div>
-      `;
-    }
-
-    const key = `sprint-${item.day}`;
-    const isDone = !!state.roadmapCheck[key];
-    html += `
-      <div class="plan-day ${isDone ? "plan-done" : ""}" style="margin-bottom:12px;">
-        <div class="plan-top">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="plan-num" style="background:#0284c7; color:#fff; padding:2px 8px; border-radius:4px; font-size:12px;">${item.date}</span>
-            <strong style="font-size:14px; color:#0f172a;">${item.title}</strong>
-          </div>
-          <button class="status-toggle-btn ${isDone ? "status-done" : "status-undone"} toggle-sprint-day" data-day="${item.day}" title="Bấm để đổi trạng thái">
-            ${isDone ? "✓ Đã xong" : "○ Chưa xong"}
-          </button>
-        </div>
-        <ul class="plan-tasks" style="margin-top:8px;">
-          ${item.tasks.map(t => `<li>${t}</li>`).join("")}
-        </ul>
-      </div>
-    `;
-  });
-
-  return html;
-}
-
-function renderStandardRoadmapHtml(data) {
-  return `
-    <div class="roadmap-grid">
-      ${data.map(item => {
-        const isDone = isRoadmapDayDone(item.day);
-        const isTestSession = (item.title || "").includes("SMALL TEST");
-        return `
-        <div class="plan-day ${isDone ? "plan-done" : ""} ${isTestSession ? "plan-highlight" : ""}">
-          <div class="plan-top">
-            <span class="plan-num">${item.session || `Session ${item.day}`}</span>
-            <button class="status-toggle-btn ${isDone ? "status-done" : "status-undone"} toggle-standard-day" data-day="${item.day}" title="Bấm để đổi trạng thái">
-              ${isDone ? "✓ Hoàn thành" : "○ Chưa xong"}
-            </button>
-          </div>
-          <div class="plan-title">${item.title}</div>
-          <ul class="plan-tasks">
-            ${item.tasks.map(t => `<li>${t}</li>`).join("")}
-          </ul>
-        </div>`;
-      }).join("")}
-    </div>
-  `;
-}
-
-function renderRoadmapEdit() {
-  renderRoadmap();
-}
-
-/* ============================================================
-   3. LESSON VIEW — CHI TIẾT BÀI HỌC (HỖ TRỢ CHẤM 🟢🟡🔴 CHO BÀI 1–3)
+   2. LESSON VIEW — CHI TIẾT BÀI HỌC
    ============================================================ */
 function renderPriorityDotHtml(priority) {
   if (!priority) return "";
   const labels = {
-    green: "Quan trọng (Ưu tiên học hàng đầu)",
-    yellow: "Nên học (Bổ trợ giao tiếp & đọc hiểu)",
+    green: "Quan trọng (Ưu tiên học)",
+    yellow: "Nên học (Bổ trợ)",
     red: "Không cần học (Ít dùng trong JPD123)"
   };
   return `<span class="priority-dot dot-${priority}" title="${labels[priority] || ""}"></span>`;
@@ -541,15 +332,20 @@ function renderLesson(id, preserveScroll = false) {
       <div class="lesson-header">
         <div class="lesson-header-left">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-            <span class="badge ${isFound ? "badge-warn" : "badge-info"}">${isFound ? "Nền tảng JPD113" : "Chính khóa JPD123 • FPT"}</span>
-            ${lesson.days ? `<span class="text-muted" style="font-size:12px;">${lesson.days}</span>` : ""}
+            <span class="badge ${isFound ? "badge-warn" : "badge-info"}">${isFound ? "Nền tảng JPD113" : "Chính khóa JPD123"}</span>
+            <div class="lesson-mini-progress" style="margin-top:0;">
+              <div class="lesson-mini-bar">
+                <div class="lesson-mini-fill" data-lesson="${id}" style="width:${typeof getLessonProgressPercent === "function" ? getLessonProgressPercent(id) : (isDone ? 100 : 0)}%;"></div>
+              </div>
+              <span class="lesson-mini-pct" data-lesson="${id}">${typeof getLessonProgressPercent === "function" ? getLessonProgressPercent(id) : (isDone ? 100 : 0)}%</span>
+            </div>
           </div>
           <h2>${lesson.title}</h2>
-          <p class="text-muted">${lesson.objective}</p>
+          <p class="text-muted">${lesson.vnTitle || ""}</p>
         </div>
         <div class="lesson-header-right">
-          <button class="btn ${isDone ? "btn-done" : "btn-secondary"} btn-toggle-lesson" id="doneLessonBtn" title="${isDone ? "Bấm để chuyển về Chưa hoàn thành" : "Bấm để đánh dấu Hoàn thành"}">
-            ${isDone ? "✓ Đã hoàn thành (Bấm để hủy)" : "○ Đánh dấu hoàn thành"}
+          <button class="btn ${isDone ? "btn-done" : "btn-secondary"} btn-toggle-lesson" id="doneLessonBtn" title="Bấm để đổi trạng thái">
+            ${statusBtnHtml(isDone, "Đã hoàn thành", "Đánh dấu hoàn thành")}
           </button>
         </div>
       </div>
@@ -559,32 +355,20 @@ function renderLesson(id, preserveScroll = false) {
       <section class="card priority-banner" style="margin-bottom:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div class="priority-legend">
-            <strong>Phân loại học nhanh cho JPD123:</strong>
-            <span><span class="priority-dot dot-green"></span> Quan trọng (${vPrio.green} từ)</span>
-            <span><span class="priority-dot dot-yellow"></span> Nên học (${vPrio.yellow} từ)</span>
-            <span><span class="priority-dot dot-red"></span> Không cần học (${vPrio.red} từ)</span>
+            <strong>Mức độ ưu tiên:</strong>
+            <span><span class="priority-dot dot-green"></span> Quan trọng (${vPrio.green})</span>
+            <span><span class="priority-dot dot-yellow"></span> Nên học (${vPrio.yellow})</span>
+            <span><span class="priority-dot dot-red"></span> Bỏ qua (${vPrio.red})</span>
           </div>
           <div class="btn-row" style="gap:6px;">
             <button type="button" class="btn btn-xs btn-primary prio-filter-btn" data-prio="all">Tất cả</button>
-            <button type="button" class="btn btn-xs btn-secondary prio-filter-btn" data-prio="green">🟢 Quan trọng</button>
-            <button type="button" class="btn btn-xs btn-secondary prio-filter-btn" data-prio="yellow">🟡 Nên học</button>
-            <button type="button" class="btn btn-xs btn-secondary prio-filter-btn" data-prio="red">🔴 Không cần học</button>
+            <button type="button" class="btn btn-xs btn-secondary prio-filter-btn" data-prio="green">${prioSvgDot("green")} Quan trọng</button>
+            <button type="button" class="btn btn-xs btn-secondary prio-filter-btn" data-prio="yellow">${prioSvgDot("yellow")} Nên học</button>
+            <button type="button" class="btn btn-xs btn-secondary prio-filter-btn" data-prio="red">${prioSvgDot("red")} Bỏ qua</button>
           </div>
         </div>
       </section>
-      ` : (lesson.cqs && lesson.cqs.length ? `
-      <!-- Syllabus Sessions & Constructive Questions (CQ) for Lessons 4-7 -->
-      <section class="card" style="margin-bottom:16px; background:rgba(37,99,235,0.03); border-color:rgba(37,99,235,0.2);">
-        <div class="section-head" style="margin-bottom:8px;">
-          <h3 style="font-size:15px;">Lịch học &amp; Câu hỏi thảo luận (CQ) theo Syllabus FPT</h3>
-          <button type="button" class="btn btn-xs btn-secondary" id="toggleCqBtn">Xem chi tiết</button>
-        </div>
-        <div class="text-muted" style="font-size:13px;">${lesson.sessions || ""}</div>
-        <ul id="cqDetailList" style="display:none; margin:10px 0 0 18px; font-size:13px; color:var(--text); line-height:1.6;">
-          ${lesson.cqs.map(c => `<li>${c}</li>`).join("")}
-        </ul>
-      </section>
-      ` : "")}
+      ` : ""}
 
       <!-- 1. Vocab -->
       <section class="card" id="vocabTableSection">
@@ -592,8 +376,8 @@ function renderLesson(id, preserveScroll = false) {
           <h3>1. Từ vựng <span class="count-badge">${lesson.vocab.length}</span></h3>
           <div class="section-actions">
             ${scoreLabel(`vocab-${id}`)}
-            <button class="status-toggle-btn ${isSectionDone(`l${id}-vocab`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-vocab" title="Đánh dấu đã học xong từ vựng">
-              ${isSectionDone(`l${id}-vocab`) ? "✓ Đã xong" : "○ Chưa xong"}
+            <button class="status-toggle-btn ${isSectionDone(`l${id}-vocab`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-vocab">
+              ${statusBtnHtml(isSectionDone(`l${id}-vocab`), "Đã xong", "Chưa xong")}
             </button>
           </div>
         </div>
@@ -630,8 +414,8 @@ function renderLesson(id, preserveScroll = false) {
 
         <div class="quiz-control-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:20px; margin-bottom:10px; padding:10px 14px; background:rgba(56,189,248,0.05); border:1px solid rgba(56,189,248,0.2); border-radius:10px;">
           <div style="font-weight:600; font-size:0.92rem; color:var(--text-primary); display:flex; align-items:center; gap:6px;">
-            <span>Luyện tập Từ vựng</span>
-            <span class="badge badge-info" style="font-size:0.75rem;">${isFound ? "Chỉ mục 🟢 Xanh lá" : "Bám sát file bài tập thầy"}</span>
+            <span>Bài tập Từ vựng</span>
+            <span class="badge badge-info" style="font-size:0.75rem;">${isFound ? "Chỉ mục ưu tiên" : "Theo tài liệu Bài tập Từ vựng"}</span>
           </div>
           <div class="btn-row" style="gap:6px;">
             <button class="btn btn-xs btn-primary quiz-vmode-btn" data-mode="all">Toàn diện (20 câu)</button>
@@ -648,8 +432,8 @@ function renderLesson(id, preserveScroll = false) {
           <h3>2. Ngữ pháp <span class="count-badge">${lesson.grammar.length}</span></h3>
           <div class="section-actions">
             ${scoreLabel(`grammar-${id}`)}
-            <button class="status-toggle-btn ${isSectionDone(`l${id}-grammar`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-grammar" title="Đánh dấu đã học xong ngữ pháp">
-              ${isSectionDone(`l${id}-grammar`) ? "✓ Đã xong" : "○ Chưa xong"}
+            <button class="status-toggle-btn ${isSectionDone(`l${id}-grammar`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-grammar">
+              ${statusBtnHtml(isSectionDone(`l${id}-grammar`), "Đã xong", "Chưa xong")}
             </button>
           </div>
         </div>
@@ -668,8 +452,8 @@ function renderLesson(id, preserveScroll = false) {
 
         <div class="quiz-control-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:20px; margin-bottom:10px; padding:10px 14px; background:rgba(168,85,247,0.05); border:1px solid rgba(168,85,247,0.2); border-radius:10px;">
           <div style="font-weight:600; font-size:0.92rem; color:var(--text-primary); display:flex; align-items:center; gap:6px;">
-            <span>Luyện tập Ngữ pháp</span>
-            <span class="badge badge-info" style="font-size:0.75rem;">${gTotal} câu ${isFound ? "• Chỉ mục 🟢" : "• Đề trường & bài tập thầy"}</span>
+            <span>Bài tập Ngữ pháp</span>
+            <span class="badge badge-info" style="font-size:0.75rem;">${gTotal} câu ${isFound ? "• Trọng tâm" : "• Theo ポイントチェック & bài tập"}</span>
           </div>
           <div class="btn-row" style="gap:6px;">
             <button class="btn btn-xs btn-primary quiz-gmode-btn" data-limit="all">Toàn bộ (${gTotal} câu)</button>
@@ -685,7 +469,7 @@ function renderLesson(id, preserveScroll = false) {
           <div class="section-head">
             <h3>3. Katakana</h3>
             <button class="status-toggle-btn ${isSectionDone(`l${id}-kata`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-kata">
-              ${isSectionDone(`l${id}-kata`) ? "✓ Đã xong" : "○ Chưa xong"}
+              ${statusBtnHtml(isSectionDone(`l${id}-kata`), "Đã xong", "Chưa xong")}
             </button>
           </div>
           <div class="kata-grid">
@@ -699,16 +483,15 @@ function renderLesson(id, preserveScroll = false) {
               </div>
             `).join("")}
           </div>
-          <div class="note" style="margin-top:12px">Đọc 3 vòng: chậm → vừa → nhanh.</div>
         </section>
 
         <section class="card">
           <div class="section-head">
             <h3>4. Đoạn văn ứng dụng</h3>
             <div style="display:flex; align-items:center; gap:8px;">
-              <button class="btn btn-xs btn-primary play-tts-btn" data-text="${(lesson.reading || "").replace(/"/g, "&quot;")}">Nghe đọc (TTS)</button>
+              <button class="btn btn-xs btn-primary play-tts-btn" data-text="${(lesson.reading || "").replace(/"/g, "&quot;")}">Nghe đọc</button>
               <button class="status-toggle-btn ${isSectionDone(`l${id}-reading`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-reading">
-                ${isSectionDone(`l${id}-reading`) ? "✓ Đã xong" : "○ Chưa xong"}
+                ${statusBtnHtml(isSectionDone(`l${id}-reading`), "Đã xong", "Chưa xong")}
               </button>
             </div>
           </div>
@@ -722,8 +505,8 @@ function renderLesson(id, preserveScroll = false) {
           <h3>5. Kanji <span class="count-badge">${lesson.kanji.length}</span></h3>
           <div class="section-actions">
             ${scoreLabel(`kanji-${id}`)}
-            <button class="status-toggle-btn ${isSectionDone(`l${id}-kanji`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-kanji" title="Đánh dấu đã học xong Kanji">
-              ${isSectionDone(`l${id}-kanji`) ? "✓ Đã xong" : "○ Chưa xong"}
+            <button class="status-toggle-btn ${isSectionDone(`l${id}-kanji`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-kanji">
+              ${statusBtnHtml(isSectionDone(`l${id}-kanji`), "Đã xong", "Chưa xong")}
             </button>
           </div>
         </div>
@@ -760,8 +543,8 @@ function renderLesson(id, preserveScroll = false) {
 
         <div class="quiz-control-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:20px; margin-bottom:10px; padding:10px 14px; background:rgba(34,197,94,0.05); border:1px solid rgba(34,197,94,0.2); border-radius:10px;">
           <div style="font-weight:600; font-size:0.92rem; color:var(--text-primary); display:flex; align-items:center; gap:6px;">
-            <span>Luyện tập Hán tự Kanji</span>
-            <span class="badge badge-info" style="font-size:0.75rem;">${kTotal} câu ${isFound ? "• Chỉ mục 🟢" : "• Chuẩn Kanji FPT"}</span>
+            <span>Bài tập Kanji</span>
+            <span class="badge badge-info" style="font-size:0.75rem;">${kTotal} câu ${isFound ? "• Trọng tâm" : "• Chuẩn Kanji FPT"}</span>
           </div>
           <div class="btn-row" style="gap:6px;">
             <button class="btn btn-xs btn-primary quiz-kmode-btn" data-limit="all">Đề thi đầy đủ (${kTotal} câu)</button>
@@ -772,96 +555,71 @@ function renderLesson(id, preserveScroll = false) {
       </section>
 
       ${!isFound ? `
-      <!-- 6. Speaking (Chỉ hiển thị cho Bài 4–7 để chạy nước rút nhanh ở Bài 1–3) -->
+      <!-- 6. Speaking AI Agent (Bài 4–7) -->
       <section class="card">
         <div class="section-head">
-          <h3>6. Speaking drill &amp; Luyện thi nói theo bài</h3>
+          <h3>6. Luyện Speaking Bài ${id}</h3>
           <button class="status-toggle-btn ${isSectionDone(`l${id}-speaking`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-speaking">
-            ${isSectionDone(`l${id}-speaking`) ? "✓ Đã xong" : "○ Chưa xong"}
+            ${statusBtnHtml(isSectionDone(`l${id}-speaking`), "Đã xong", "Chưa xong")}
           </button>
         </div>
-        <div class="speaking-list">
-          ${lesson.speaking.map((s, i) => `
-            <div class="speaking-item">
-              <div class="speaking-label">Q${i + 1}</div>
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                <div class="speaking-q jp">${s.q}</div>
-                ${typeof renderSpeakerBtnHtml === "function" ? renderSpeakerBtnHtml(s.q, null) : ""}
-              </div>
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-top:6px;">
-                <div class="speaking-a jp">${s.a}</div>
-                ${typeof renderSpeakerBtnHtml === "function" ? renderSpeakerBtnHtml(s.a, null) : ""}
-              </div>
-            </div>
-          `).join("")}
-        </div>
-        <div class="callout" style="margin-top:12px">Trả lời trong 3–6 giây. Đúng mẫu trước, thêm ý sau. Bấm loa để nghe phát âm giọng chuẩn.</div>
 
-        ${(() => {
-          const cur = getLessonCuratedSpeaking(lesson);
-          const fptQs = (typeof FPT_SPEAKING_GUIDE !== "undefined" && FPT_SPEAKING_GUIDE.referenceQuestions && FPT_SPEAKING_GUIDE.referenceQuestions[id]) || [];
-          const totalCur = fptQs.length + cur.readings.length + cur.talkings.length + cur.pictures.length;
-          if (!totalCur) return "";
-          return `
-            <div class="lesson-speaking-curated" style="margin-top:20px; padding-top:16px; border-top:1px solid var(--line);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-                <div>
-                  <strong style="font-size:15px; color:var(--header-from);">Kho đề Speaking đúng năng lực Bài ${id} (File HD thi nói thầy + Kho đề)</strong>
-                  <div class="text-muted" style="font-size:12.5px;">Bám sát file HD thi nói FPT &amp; đã lọc bỏ bài vượt cấp — luyện Speaking song song ngay khi học Bài ${id}</div>
-                </div>
-              </div>
-              <div class="spk-tabs" style="margin-bottom:14px;">
-                <button type="button" class="spk-tab-btn lesson-spk-tab active" data-ltab="fpt">Câu hỏi thi nói FPT (${fptQs.length})</button>
-                <button type="button" class="spk-tab-btn lesson-spk-tab" data-ltab="reading">Bài đọc Reading (${cur.readings.length})</button>
-                <button type="button" class="spk-tab-btn lesson-spk-tab" data-ltab="talking">Câu hỏi phản xạ (${cur.talkings.length})</button>
-                <button type="button" class="spk-tab-btn lesson-spk-tab" data-ltab="pictures">Tranh thi nói (${cur.pictures.length})</button>
-              </div>
-              <div id="lessonSpkPanel-fpt" class="lesson-spk-panel">
-                ${fptQs.map((rq, idx) => `
-                  <div class="spk-qa-box">
-                    <div class="spk-qa-q">
-                      <span class="spk-badge" style="background:#dbeafe; color:#1d4ed8;">HD Bài ${id}.${idx + 1}</span>
-                      <span class="jp">${rq.q}</span>
-                      <button type="button" class="btn btn-sm btn-secondary play-tts-btn" style="padding:2px 8px; font-size:11px; margin-left:auto;" data-text="${rq.q.replace(/"/g, "&quot;")}">Nghe</button>
-                    </div>
-                    <details class="spk-details">
-                      <summary>Xem đáp án gợi ý 8.5+</summary>
-                      <div class="spk-details-content">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                          <strong class="jp" style="font-size:15px; color:#15803d;">${rq.sample}</strong>
-                          <button type="button" class="btn btn-sm btn-secondary play-tts-btn" style="padding:2px 8px; font-size:11px;" data-text="${rq.sample.replace(/"/g, "&quot;")}">Nghe mẫu</button>
-                        </div>
-                      </div>
-                    </details>
+        <div class="spk-tabs" style="margin-bottom:12px;">
+          <button type="button" class="spk-tab-btn lesson-spk-tab active" data-ltab="agent">Luyện với AI Agent (3 Cấp độ)</button>
+          <button type="button" class="spk-tab-btn lesson-spk-tab" data-ltab="ref">Kho đề đối chiếu &amp; Reading</button>
+        </div>
+
+        <div id="lessonSpkPanel-agent" class="lesson-spk-panel">
+          <div id="lessonSpkAgentMount-${id}"></div>
+        </div>
+
+        <div id="lessonSpkPanel-ref" class="lesson-spk-panel" style="display:none;">
+          ${(() => {
+            const cur = getLessonCuratedSpeaking(lesson);
+            const fptQs = (typeof FPT_SPEAKING_GUIDE !== "undefined" && FPT_SPEAKING_GUIDE.referenceQuestions && FPT_SPEAKING_GUIDE.referenceQuestions[id]) || [];
+            return `
+              ${cur.readings.length ? `<h4 style="margin:10px 0 8px;">Bài đọc Reading (${cur.readings.length})</h4>` : ""}
+              ${cur.readings.map(r => renderSpeakingReadingCardHtml(r, `l${id}`)).join("")}
+              ${fptQs.length ? `<h4 style="margin:14px 0 8px;">Câu hỏi HD thi nói (${fptQs.length})</h4>` : ""}
+              ${fptQs.map((rq, idx) => `
+                <div class="spk-qa-box">
+                  <div class="spk-qa-q">
+                    <span class="spk-badge" style="background:#dbeafe; color:#1d4ed8;">HD ${id}.${idx + 1}</span>
+                    <span class="jp">${rq.q}</span>
+                    <button type="button" class="btn btn-sm btn-secondary play-tts-btn" style="padding:2px 8px; font-size:11px; margin-left:auto;" data-text="${rq.q.replace(/"/g, "&quot;")}">Nghe</button>
                   </div>
-                `).join("")}
-              </div>
-              <div id="lessonSpkPanel-reading" class="lesson-spk-panel" style="display:none;">
-                ${cur.readings.map(r => renderSpeakingReadingCardHtml(r, `l${id}`)).join("")}
-              </div>
-              <div id="lessonSpkPanel-talking" class="lesson-spk-panel" style="display:none;">
-                ${cur.talkings.map(t => renderSpeakingTalkingCardHtml(t)).join("")}
-              </div>
-              <div id="lessonSpkPanel-pictures" class="lesson-spk-panel" style="display:none;">
-                ${cur.pictures.map(p => renderSpeakingPictureCardHtml(p)).join("")}
-              </div>
-            </div>
-          `;
-        })()}
+                  <details class="spk-details">
+                    <summary>Đáp án gợi ý</summary>
+                    <div class="spk-details-content">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <strong class="jp" style="font-size:15px; color:#15803d;">${rq.sample}</strong>
+                        <button type="button" class="btn btn-sm btn-secondary play-tts-btn" style="padding:2px 8px; font-size:11px;" data-text="${rq.sample.replace(/"/g, "&quot;")}">Nghe mẫu</button>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              `).join("")}
+              ${cur.talkings.length ? `<h4 style="margin:14px 0 8px;">Câu hỏi phản xạ (${cur.talkings.length})</h4>` : ""}
+              ${cur.talkings.map(t => renderSpeakingTalkingCardHtml(t)).join("")}
+              ${cur.pictures.length ? `<h4 style="margin:14px 0 8px;">Hỏi theo tranh (${cur.pictures.length})</h4>` : ""}
+              ${cur.pictures.map(p => renderSpeakingPictureCardHtml(p)).join("")}
+            `;
+          })()}
+        </div>
       </section>
       ` : ""}
 
-      <!-- Small Test Tổng Hợp Chuẩn FPT -->
+      <!-- Small Test Tổng Hợp -->
       <section class="card" id="smallTestSection" style="border: 1px solid rgba(245,158,11,0.3); background: rgba(245,158,11,0.02);">
         <div class="section-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
             <h3 style="color:#d97706;">${isFound ? "6" : "7"}. Kiểm tra tổng hợp Bài ${id}</h3>
-            <span class="text-muted">15 câu • 5 Từ vựng ngữ cảnh + 4 Kanji đề thi + 6 Ngữ pháp • Đạt 80%+ trước khi qua bài mới</span>
+            <span class="text-muted">15 câu • 5 Từ vựng + 4 Kanji + 6 Ngữ pháp</span>
           </div>
           <div class="section-actions">
             ${scoreLabel(`smalltest-${id}`)}
-            <button class="status-toggle-btn ${isSectionDone(`l${id}-smalltest`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-smalltest" title="Đánh dấu đã hoàn thành">
-              ${isSectionDone(`l${id}-smalltest`) ? "✓ Đã xong" : "○ Chưa xong"}
+            <button class="status-toggle-btn ${isSectionDone(`l${id}-smalltest`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-smalltest">
+              ${statusBtnHtml(isSectionDone(`l${id}-smalltest`), "Đã xong", "Chưa xong")}
             </button>
           </div>
         </div>
@@ -870,17 +628,6 @@ function renderLesson(id, preserveScroll = false) {
 
     </div>
   `;
-
-  // CQ toggle
-  const cqBtn = document.getElementById("toggleCqBtn");
-  const cqList = document.getElementById("cqDetailList");
-  if (cqBtn && cqList) {
-    cqBtn.onclick = () => {
-      const hidden = cqList.style.display === "none";
-      cqList.style.display = hidden ? "block" : "none";
-      cqBtn.textContent = hidden ? "Thu gọn" : "Xem chi tiết";
-    };
-  }
 
   // Priority filter for Lessons 1-3
   if (isFound) {
@@ -905,8 +652,7 @@ function renderLesson(id, preserveScroll = false) {
       e.preventDefault();
       const nowDone = toggleLessonDone(id);
       doneBtn.className = `btn ${nowDone ? "btn-done" : "btn-secondary"} btn-toggle-lesson`;
-      doneBtn.title = nowDone ? "Bấm để chuyển về Chưa hoàn thành" : "Bấm để đánh dấu Hoàn thành";
-      doneBtn.textContent = nowDone ? "✓ Đã hoàn thành (Bấm để hủy)" : "○ Đánh dấu hoàn thành";
+      doneBtn.innerHTML = statusBtnHtml(nowDone, "Đã hoàn thành", "Đánh dấu hoàn thành");
     };
   }
   document.querySelectorAll(".toggle-section-btn").forEach(btn => {
@@ -915,13 +661,17 @@ function renderLesson(id, preserveScroll = false) {
       const key = btn.dataset.key;
       const nowDone = toggleSectionDone(key);
       btn.className = `status-toggle-btn ${nowDone ? "status-done" : "status-undone"} toggle-section-btn`;
-      btn.textContent = nowDone ? "✓ Đã xong" : "○ Chưa xong";
+      btn.innerHTML = statusBtnHtml(nowDone, "Đã xong", "Chưa xong");
     };
   });
 
   ensureSpeakingDelegation();
 
-  // Curated Speaking sub-tabs inside Lesson 4-7
+  if (!isFound && typeof renderSpeakingAgentMount === "function") {
+    renderSpeakingAgentMount(`lessonSpkAgentMount-${id}`, id);
+  }
+
+  // Speaking sub-tabs inside Lesson 4-7
   document.querySelectorAll(".lesson-spk-tab").forEach(btn => {
     btn.onclick = () => {
       const target = btn.dataset.ltab;
@@ -1014,7 +764,7 @@ function renderLesson(id, preserveScroll = false) {
 /* ============================================================
    4. SPEAKING HUB VIEW — CHUẨN HƯỚNG DẪN THI NÓI FPT + DEMO A-0/B-0
    ============================================================ */
-let activeSpeakingTab = "fpt_demo"; // 'fpt_demo' | 'reading' | 'talking' | 'pictures' | 'tips'
+let activeSpeakingTab = "agent"; // 'agent' | 'fpt_demo' | 'reading' | 'talking' | 'pictures' | 'tips'
 let speakingRefFilter = "all";
 
 function renderSpeaking() {
@@ -1032,26 +782,29 @@ function renderSpeaking() {
     <div class="page">
       <div class="page-header" style="flex-wrap:wrap; gap:12px;">
         <div>
-          <h2>Speaking Hub — Luyện thi Nói JPD123 (FPT University)</h2>
-          <span class="text-muted">Đề Demo A-0/B-0 • 34 câu ôn trường • 35 bài đọc • 63 câu Talking • 62 bộ tranh (30% điểm môn)</span>
+          <h2>Speaking AI Agent &amp; Kho đề JPD123</h2>
+          <span class="text-muted">${readings.length} Bài đọc • ${talkings.length} Câu phản xạ • ${pictures.length} Bộ tranh</span>
         </div>
       </div>
 
       <div class="spk-tabs">
+        <button class="spk-tab-btn ${activeSpeakingTab === "agent" ? "active" : ""}" data-tab="agent">
+          AI Speaking Agent (3 Cấp độ)
+        </button>
         <button class="spk-tab-btn ${activeSpeakingTab === "fpt_demo" ? "active" : ""}" data-tab="fpt_demo">
           Đề Demo &amp; Câu hỏi FPT
         </button>
         <button class="spk-tab-btn ${activeSpeakingTab === "reading" ? "active" : ""}" data-tab="reading">
-          35 Bài đọc (Reading)
+          ${readings.length} Bài đọc (Reading)
         </button>
         <button class="spk-tab-btn ${activeSpeakingTab === "talking" ? "active" : ""}" data-tab="talking">
-          63 Câu phản xạ (Talking)
+          ${talkings.length} Câu phản xạ
         </button>
         <button class="spk-tab-btn ${activeSpeakingTab === "pictures" ? "active" : ""}" data-tab="pictures">
-          62 Bộ tranh thi nói (Pictures)
+          ${pictures.length} Bộ tranh
         </button>
         <button class="spk-tab-btn ${activeSpeakingTab === "tips" ? "active" : ""}" data-tab="tips">
-          Thang điểm 45/45/10 &amp; Bí kíp
+          Thang điểm &amp; Bí kíp
         </button>
       </div>
 
@@ -1075,10 +828,17 @@ function renderSpeaking() {
     };
   });
 
+  if (activeSpeakingTab === "agent" && typeof renderSpeakingAgentMount === "function") {
+    renderSpeakingAgentMount("spkHubAgentMount", null);
+  }
+
   ensureSpeakingDelegation();
 }
 
 function renderSpeakingTabContent(tab, readings, talkings, pictures, tips) {
+  if (tab === "agent") {
+    return `<div id="spkHubAgentMount"></div>`;
+  }
   if (tab === "fpt_demo") {
     const g = typeof FPT_SPEAKING_GUIDE !== "undefined" ? FPT_SPEAKING_GUIDE : null;
     if (!g) return "";
@@ -1387,7 +1147,7 @@ function submitExam() {
     if (explainBox) {
       explainBox.style.display = "block";
       explainBox.innerHTML = `
-        <strong>${isCorrect ? "✓ Đúng!" : "✗ Sai!"}</strong> Đáp án đúng là: <strong>${q.choices[q.answer]}</strong>.
+        <strong>${isCorrect ? `${svgIcon("check", 14)} Đúng!` : `${svgIcon("close", 14)} Sai!`}</strong> Đáp án đúng là: <strong>${q.choices[q.answer]}</strong>.
         ${q.explain ? `<div><em>${q.explain}</em></div>` : ""}
       `;
     }
