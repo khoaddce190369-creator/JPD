@@ -2916,6 +2916,7 @@ const LESSONS = [
       "readingNos": [
         4,
         5,
+        6,
         8,
         11,
         12,
@@ -2932,6 +2933,7 @@ const LESSONS = [
         18,
         19,
         20,
+        21,
         22,
         28,
         64,
@@ -3815,13 +3817,17 @@ const LESSONS = [
     "speakingCurated": {
       "readingNos": [
         3,
+        7,
+        10,
         15,
         16,
         17,
         18,
         19,
         20,
+        27,
         29,
+        30,
         32,
         33
       ],
@@ -3830,6 +3836,7 @@ const LESSONS = [
         6,
         9,
         12,
+        13,
         23,
         24,
         25,
@@ -3841,7 +3848,8 @@ const LESSONS = [
         32,
         33,
         35,
-        36
+        36,
+        38
       ],
       "pictureNos": [
         9,
@@ -3855,6 +3863,8 @@ const LESSONS = [
         17,
         18,
         19,
+        21,
+        22,
         23,
         24,
         25,
@@ -4794,6 +4804,7 @@ const LESSONS = [
     ],
     "speakingCurated": {
       "readingNos": [
+        21,
         23
       ],
       "talkingNos": [
@@ -4801,6 +4812,7 @@ const LESSONS = [
         4,
         7,
         10,
+        11,
         34,
         37,
         39,
@@ -4813,6 +4825,7 @@ const LESSONS = [
         46,
         47,
         48,
+        49,
         50,
         51,
         52,
@@ -5664,8 +5677,13 @@ const LESSONS = [
     "speakingCurated": {
       "readingNos": [
         1,
+        22,
+        24,
         25,
-        28
+        26,
+        28,
+        31,
+        35
       ],
       "talkingNos": [
         5,
@@ -10276,20 +10294,20 @@ const SPEAKING_DATA = {
         {
           "question": "たなかさんは どこに いますか？",
           "hint": "Anh/Chị Tanaka ở đâu?",
-          "example": "かいぎしつに います。",
+          "example": "きの した（いすの うえ）に います。",
           "romaji": {
             "question": "Tanaka-san wa doko ni imasu ka?",
-            "example": "Kaigishitsu ni imasu."
+            "example": "Ki no shita (isu no ue) ni imasu."
           },
           "no": 1
         },
         {
-          "question": "じどはんばいきは どこに ありますか？",
+          "question": "じどうはんばいきは どこに ありますか？",
           "hint": "Máy bán hàng tự động ở đâu?",
-          "example": "ビルの そとに あります。",
+          "example": "きの となりに あります。",
           "romaji": {
             "question": "Jidouhanbaiki wa doko ni arimasu ka?",
-            "example": "Biru no soto ni arimasu."
+            "example": "Ki no tonari ni arimasu."
           },
           "no": 2
         }
@@ -10307,22 +10325,22 @@ const SPEAKING_DATA = {
       "no": 46,
       "questions": [
         {
-          "question": "いぬ／ねこは どこに いますか？",
-          "hint": "Con chó/mèo ở đâu?",
-          "example": "いぬは いすの うえに います。",
+          "question": "ねこ／いぬは どこに いますか？",
+          "hint": "Con mèo/con chó ở đâu?",
+          "example": "ねこは ポストの うえに います。（いぬは ポストの となりに います。）",
           "romaji": {
-            "question": "Inu/neko wa doko ni imasu ka?",
-            "example": "Inu wa isu no ue ni imasu."
+            "question": "Neko/inu wa doko ni imasu ka?",
+            "example": "Neko wa posuto no ue ni imasu. (Inu wa posuto no tonari ni imasu.)"
           },
           "no": 1
         },
         {
           "question": "かばんは どこに ありますか？",
           "hint": "Cái cặp ở đâu?",
-          "example": "つくえの よこに あります。",
+          "example": "ポストの ひだり（となり）に あります。",
           "romaji": {
             "question": "Kaban wa doko ni arimasu ka?",
-            "example": "Tsukue no yoko ni arimasu."
+            "example": "Posuto no hidari (tonari) ni arimasu."
           },
           "no": 2
         }
