@@ -404,7 +404,6 @@ function renderLesson(id, preserveScroll = false) {
                       ${renderPriorityDotHtml(v.priority)}
                       <strong>${v.jp}</strong>
                       ${typeof renderSpeakerBtnHtml === "function" ? renderSpeakerBtnHtml(v.jp, v.reading) : ""}
-                      ${v.topic ? `<span class="topic-pill">${v.topic}</span>` : ""}
                     </div>
                   </td>
                   <td class="jp">${v.reading || "—"}</td>

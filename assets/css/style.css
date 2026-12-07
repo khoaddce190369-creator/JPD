@@ -2603,19 +2603,7 @@ table tbody tr:has(.vocab-check:checked) td:first-child {
   border-left: 3px solid #dc2626 !important;
 }
 
-/* Badges & Topic Pills */
-.topic-pill {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
-  margin-left: 4px;
-  white-space: nowrap;
-}
+/* Badges */
 .badge-core {
   display: inline-block;
   font-size: 10px;
