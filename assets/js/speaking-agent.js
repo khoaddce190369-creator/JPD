@@ -9,7 +9,9 @@
 
 const GEMINI_KEY_STORAGE = "jpd123_gemini_key";
 const GEMINI_MODEL_PREF_STORAGE = "jpd123_gemini_model";
-const DEFAULT_GEMINI_API_KEY = "AIzaSyCobni8V6HV9VrHttZvQzJGhIqVZfney_w";
+// Không lưu cứng API key AIza... lên Git vì Google/GitHub tự động quét và thu hồi key ("reported as leaked").
+// Người dùng dán key 1 lần vào ô API Key (lưu localStorage) hoặc mở URL kèm #<hash> key=.
+const DEFAULT_GEMINI_API_KEY = "";
 const DEFAULT_GEMINI_MODELS = [
   "gemini-3.5-flash-lite",
   "gemini-flash-lite-latest",
