@@ -87,6 +87,7 @@ function renderHome() {
       <!-- Quick actions -->
       <div class="quick-actions" style="margin-bottom:20px;">
         <button class="btn btn-primary btn-lg" id="goSpeaking">Speaking AI Agent</button>
+        <button class="btn btn-secondary btn-lg" id="goDrillAgent">AI Ôn Ngữ pháp &amp; Từ vựng</button>
         <button class="btn btn-secondary btn-lg" id="goPractice">Small Test 1 &amp; 2</button>
         <button class="btn btn-secondary btn-lg" id="goExam">Mock Test FE (30 câu)</button>
         <button class="btn btn-secondary btn-lg" id="goCounting">Học đếm tiếng Nhật</button>
@@ -127,6 +128,8 @@ function renderHome() {
   document.getElementById("goCounting").onclick = () => renderCounting();
   document.getElementById("goPractice").onclick = () => renderPracticeHub();
   document.getElementById("goSpeaking").onclick = () => renderSpeaking();
+  const goDrillAgent = document.getElementById("goDrillAgent");
+  if (goDrillAgent && typeof renderDrillAgent === "function") goDrillAgent.onclick = () => renderDrillAgent();
   document.getElementById("goExam").onclick = () => renderExamHome();
   const goPrintDocs = document.getElementById("goPrintDocs");
   if (goPrintDocs) goPrintDocs.onclick = () => renderPrintWorkbooks();

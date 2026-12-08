@@ -13,6 +13,7 @@ function renderView(view) {
   if (view === "home") renderHome();
   else if (view === "counting") renderCounting();
   else if (view === "speaking") renderSpeaking();
+  else if (view === "drill-agent" && typeof renderDrillAgent === "function") renderDrillAgent();
   else if (view === "exam") renderExamHome();
   else if (view === "practice") renderPracticeHub();
   else if (view === "print-docs") renderPrintWorkbooks();

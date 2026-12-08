@@ -10,10 +10,10 @@
 const GEMINI_KEY_STORAGE = "jpd123_gemini_key";
 const GEMINI_MODEL_PREF_STORAGE = "jpd123_gemini_model";
 const DEFAULT_GEMINI_MODELS = [
-  "gemini-3.5-flash",
   "gemini-3.5-flash-lite",
-  "gemini-flash-latest",
   "gemini-flash-lite-latest",
+  "gemini-3.5-flash",
+  "gemini-flash-latest",
   "gemini-3.8-flash"
 ];
 
@@ -814,15 +814,29 @@ async function fetchImageAsBase64(imgSrc) {
   }
 }
 
-async function callGeminiWithFallback(payload, apiKey) {
-  const preferred = getPreferredGeminiModel();
-  const order = [preferred, ...DEFAULT_GEMINI_MODELS.filter(m => m !== preferred)];
+async function callGeminiWithFallback(payload, apiKey, opts = {}) {
+  let savedPref = "";
+  try {
+    savedPref = (localStorage.getItem(GEMINI_MODEL_PREF_STORAGE) || "").trim();
+  } catch (e) {
+    savedPref = "";
+  }
+  const hasAudio = !!(payload && Array.isArray(payload.contents) && payload.contents.some(c =>
+    Array.isArray(c.parts) && c.parts.some(p => p.inlineData && String(p.inlineData.mimeType || "").startsWith("audio/"))
+  ));
+  const fastOrder = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"];
+  const voiceOrder = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"];
+  const baseOrder = hasAudio ? voiceOrder : fastOrder;
+  const order = savedPref && baseOrder.includes(savedPref)
+    ? [savedPref, ...baseOrder.filter(m => m !== savedPref)]
+    : baseOrder;
+  const timeoutMs = hasAudio ? 22000 : 12000;
   let lastError = null;
 
   for (const model of order) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 30000) : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
       const res = await fetch(url, {
         method: "POST",
