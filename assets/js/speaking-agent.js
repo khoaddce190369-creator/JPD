@@ -13,11 +13,11 @@ const GEMINI_MODEL_PREF_STORAGE = "jpd123_gemini_model";
 // Người dùng dán key 1 lần vào ô API Key (lưu localStorage) hoặc mở URL kèm #<hash> key=.
 const DEFAULT_GEMINI_API_KEY = "";
 const DEFAULT_GEMINI_MODELS = [
-  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
   "gemini-flash-lite-latest",
-  "gemini-3.5-flash",
+  "gemini-3.5-flash-lite",
   "gemini-flash-latest",
-  "gemini-3.8-flash"
+  "gemini-3.5-flash"
 ];
 
 function saEscapeHtml(str) {
@@ -828,13 +828,13 @@ async function callGeminiWithFallback(payload, apiKey, opts = {}) {
   const hasAudio = !!(payload && Array.isArray(payload.contents) && payload.contents.some(c =>
     Array.isArray(c.parts) && c.parts.some(p => p.inlineData && String(p.inlineData.mimeType || "").startsWith("audio/"))
   ));
-  const fastOrder = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"];
-  const voiceOrder = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"];
+  const fastOrder = ["gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.5-flash"];
+  const voiceOrder = ["gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-flash-latest"];
   const baseOrder = hasAudio ? voiceOrder : fastOrder;
   const order = savedPref && baseOrder.includes(savedPref)
     ? [savedPref, ...baseOrder.filter(m => m !== savedPref)]
     : baseOrder;
-  const timeoutMs = hasAudio ? 22000 : 12000;
+  const timeoutMs = hasAudio ? 28000 : 22000;
   let lastError = null;
 
   for (const model of order) {
@@ -870,7 +870,7 @@ async function callGeminiWithFallback(payload, apiKey, opts = {}) {
     } catch (err) {
       if (timer) clearTimeout(timer);
       lastError = err && err.name === "AbortError"
-        ? new Error(`[${model}] Hết thời gian chờ phản hồi (30s).`)
+        ? new Error(`[${model}] Hết thời gian chờ phản hồi (${Math.round(timeoutMs / 1000)}s).`)
         : err;
     }
   }
