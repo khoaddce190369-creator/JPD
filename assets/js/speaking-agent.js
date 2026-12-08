@@ -9,6 +9,7 @@
 
 const GEMINI_KEY_STORAGE = "jpd123_gemini_key";
 const GEMINI_MODEL_PREF_STORAGE = "jpd123_gemini_model";
+const DEFAULT_GEMINI_API_KEY = "AIzaSyCobni8V6HV9VrHttZvQzJGhIqVZfney_w";
 const DEFAULT_GEMINI_MODELS = [
   "gemini-3.5-flash-lite",
   "gemini-flash-lite-latest",
@@ -47,9 +48,10 @@ function stripCodecFromMime(mime) {
 
 function getGeminiApiKey() {
   try {
-    return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+    const saved = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+    return saved || DEFAULT_GEMINI_API_KEY;
   } catch (e) {
-    return "";
+    return DEFAULT_GEMINI_API_KEY;
   }
 }
 
