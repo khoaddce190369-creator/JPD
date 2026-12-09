@@ -186,7 +186,8 @@ function getCachedDrillSet(cacheKey) {
 function upsertCachedDrillSet(entry) {
   if (!entry || !entry.key) return;
   const map = loadDrillCacheMap();
-  map[entry.key] = { ...entry, updatedAt: Date.now() };
+  const maxExistingTs = Object.values(map).reduce((m, x) => Math.max(m, Number(x?.updatedAt) || 0), 0);
+  map[entry.key] = { ...entry, updatedAt: Math.max(Date.now(), maxExistingTs + 1) };
   saveDrillCacheMap(map);
 }
 

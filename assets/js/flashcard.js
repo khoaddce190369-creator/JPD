@@ -8,6 +8,8 @@
 
 /* ---- State ---- */
 let _studyVocab = [];
+let _studyFullPool = [];
+let _studyCardFormat = "standard"; // "standard" | "raw_kanji"
 let _studyIndex = 0;
 let _studyFlipped = false;
 let _studyMode = "flashcard-jp"; // "flashcard-jp" | "flashcard-vi" | "quiz"
@@ -17,6 +19,22 @@ let _studyModalTitle = "Học từ vựng";
 let _studyKnown = new Set();
 let _studyWrong = new Set();
 let _studyShuffled = [];
+let _rawKanjiMap = new Map();
+
+function cloneStudyCard(c) {
+  return { ...c, quizState: null };
+}
+
+function rawHvLabel(c) {
+  return c.hanviet ? `${c.hanviet} — ${c.vi}` : (c.vi || "");
+}
+
+function rawOnKunLabel(c) {
+  const parts = [];
+  if (c.kun && c.kun !== "—") parts.push(`Kun: ${c.kun}`);
+  if (c.on && c.on !== "—") parts.push(`On: ${c.on}`);
+  return parts.length ? parts.join(" / ") : (c.reading || "");
+}
 
 /* ============================================================
    KANJI VOCAB EXTRACTION (Chữ ghép & Kanji + Kana)
@@ -62,6 +80,24 @@ function getKanjiVocabList(lesson) {
   });
 
   return [...byWord.values()];
+}
+
+function getRawKanjiList(lesson) {
+  if (!lesson) return [];
+  const isFound = !!lesson.isFoundation;
+  return (lesson.kanji || [])
+    .filter(k => !isFound || k.priority === "green")
+    .map(k => ({
+      jp: String(k.word || "").trim(),
+      hanviet: String(k.hanviet || "").trim(),
+      kun: String(k.kun || "").trim(),
+      on: String(k.on || "").trim(),
+      reading: String(k.reading || "").trim(),
+      vi: String(k.meaning || "").trim(),
+      compounds: Array.isArray(k.compounds) ? k.compounds : [],
+      priority: k.priority || "core"
+    }))
+    .filter(k => k.jp);
 }
 
 /* ============================================================
@@ -186,6 +222,30 @@ function updateKanjiSelectionBar() {
   updateSelectionBarFor({ checkClass: "kanji-vocab-check", barId: "kanjiSelectionBar", unitLabel: "từ Kanji" });
 }
 
+function updateRawKanjiSelectionBar() {
+  updateSelectionBarFor({ checkClass: "raw-kanji-check", barId: "rawKanjiSelectionBar", unitLabel: "chữ Kanji" });
+}
+
+function initRawKanjiSelection(lesson, rawRows = null) {
+  const list = Array.isArray(rawRows) ? rawRows : getRawKanjiList(lesson);
+  _rawKanjiMap = new Map(list.map(k => [k.jp, k]));
+  const grid = document.getElementById("rawKanjiGrid");
+  if (!grid) return;
+
+  grid.addEventListener("change", e => {
+    if (!e.target.classList.contains("raw-kanji-check")) return;
+    updateRawKanjiSelectionBar();
+  });
+  updateRawKanjiSelectionBar();
+}
+
+function getSelectedRawKanji(lesson = null) {
+  const map = lesson ? new Map(getRawKanjiList(lesson).map(k => [k.jp, k])) : _rawKanjiMap;
+  return [...document.querySelectorAll(".raw-kanji-check:checked")]
+    .map(cb => map.get(cb.dataset.jp) || { jp: cb.dataset.jp, hanviet: "", kun: "", on: "", reading: "", vi: "", compounds: [] })
+    .filter(k => k && k.jp);
+}
+
 /* ============================================================
    STUDY MODAL ENTRY POINTS
    ============================================================ */
@@ -194,7 +254,11 @@ function openVocabStudy(vocabList, opts = {}) {
     if (typeof showToast === "function") showToast("Chọn ít nhất 1 từ để học.", "error");
     return;
   }
-  _studyVocab = vocabList;
+  _studyVocab = vocabList.map(cloneStudyCard);
+  _studyFullPool = Array.isArray(opts.fullPool) && opts.fullPool.length
+    ? opts.fullPool.map(cloneStudyCard)
+    : _studyVocab;
+  _studyCardFormat = opts.cardFormat || "standard";
   _studyMode = "flashcard-jp";
   _studyHideReading = !!opts.hideReading;
   _studyReadingRevealed = false;
@@ -208,16 +272,38 @@ function openVocabStudy(vocabList, opts = {}) {
   renderStudyModal();
 }
 
-function openKanjiStudy(kanjiList) {
+function openKanjiStudy(kanjiList, opts = {}) {
   openVocabStudy(kanjiList, {
     hideReading: true,
-    title: "Flashcard Từ vựng Kanji"
+    cardFormat: "standard",
+    title: opts.title || "Flashcard Từ vựng Kanji",
+    fullPool: opts.fullPool || kanjiList
+  });
+}
+
+function openRawKanjiStudy(rawList, opts = {}) {
+  openVocabStudy(rawList, {
+    hideReading: true,
+    cardFormat: "raw_kanji",
+    title: opts.title || "Flashcard Kanji lẻ (Hán Việt & On/Kun)",
+    fullPool: opts.fullPool || rawList
   });
 }
 
 /* ============================================================
    MODAL SHELL
    ============================================================ */
+function studyUnitLabel() {
+  return _studyCardFormat === "raw_kanji" ? "chữ Kanji" : "từ";
+}
+
+function studyHidePillText() {
+  if (_studyCardFormat === "raw_kanji") {
+    return _studyHideReading ? "Che On/Kun 2 chiều: BẬT" : "Che On/Kun: TẮT";
+  }
+  return _studyHideReading ? "Che Hiragana 2 chiều: BẬT" : "Che Hiragana: TẮT";
+}
+
 function renderStudyModal() {
   let modal = document.getElementById("studyModal");
   if (!modal) {
@@ -227,19 +313,28 @@ function renderStudyModal() {
     document.body.appendChild(modal);
   }
 
+  const isRaw = _studyCardFormat === "raw_kanji";
+  const tabJpLabel = isRaw ? "Thẻ (Kanji → Nghĩa/Âm)" : "Thẻ (Nhật → Việt)";
+  const tabViLabel = isRaw ? "Thẻ (Nghĩa → Kanji/Âm)" : "Thẻ (Việt → Nhật)";
+  const pillTitle = isRaw
+    ? "Bắt buộc đoán âm Hán Việt & phát âm Kun/On ở cả 2 chiều"
+    : "Bắt buộc đoán cách đọc Hiragana ở cả 2 chiều";
+
   modal.innerHTML = `
     <div class="study-modal">
       <div class="study-modal-header">
-        <span class="study-modal-title">${_studyModalTitle} — ${_studyVocab.length} từ</span>
+        <div class="study-modal-top">
+          <span class="study-modal-title">${_studyModalTitle} — ${_studyVocab.length} ${studyUnitLabel()}</span>
+          <button class="study-close" id="closeStudyModal" aria-label="Đóng">${typeof svgIcon === "function" ? svgIcon("close", 16) : "X"}</button>
+        </div>
         <div class="study-tabs">
-          <button class="study-tab ${_studyMode === "flashcard-jp" ? "active" : ""}" data-mode="flashcard-jp">Thẻ (Nhật → Việt)</button>
-          <button class="study-tab ${_studyMode === "flashcard-vi" ? "active" : ""}" data-mode="flashcard-vi">Thẻ (Việt → Nhật)</button>
+          <button class="study-tab ${_studyMode === "flashcard-jp" ? "active" : ""}" data-mode="flashcard-jp">${tabJpLabel}</button>
+          <button class="study-tab ${_studyMode === "flashcard-vi" ? "active" : ""}" data-mode="flashcard-vi">${tabViLabel}</button>
           <button class="study-tab ${_studyMode === "quiz" ? "active" : ""}" data-mode="quiz">Trắc nghiệm</button>
-          <button type="button" class="fc-hide-pill ${_studyHideReading ? "active" : ""}" id="toggleHideReadingBtn" title="Bắt buộc đoán cách đọc Hiragana ở cả 2 chiều">
-            ${_studyHideReading ? "Che Hiragana 2 chiều: BẬT" : "Che Hiragana: TẮT"}
+          <button type="button" class="fc-hide-pill ${_studyHideReading ? "active" : ""}" id="toggleHideReadingBtn" title="${pillTitle}">
+            ${studyHidePillText()}
           </button>
         </div>
-        <button class="study-close" id="closeStudyModal" aria-label="Đóng">${typeof svgIcon === "function" ? svgIcon("close", 16) : "X"}</button>
       </div>
       <div class="study-modal-body" id="studyModalBody"></div>
     </div>
@@ -253,7 +348,7 @@ function renderStudyModal() {
       _studyReadingRevealed = false;
       _studyKnown = new Set();
       _studyWrong = new Set();
-      _studyShuffled = shuffle([..._studyVocab]).map(c => ({ jp: c.jp, reading: c.reading, vi: c.vi }));
+      _studyShuffled = shuffle([..._studyVocab]).map(cloneStudyCard);
       modal.querySelectorAll(".study-tab").forEach(t => t.classList.toggle("active", t === btn));
       renderStudyBody();
     });
@@ -265,9 +360,9 @@ function renderStudyModal() {
       _studyHideReading = !_studyHideReading;
       _studyReadingRevealed = false;
       hideBtn.classList.toggle("active", _studyHideReading);
-      hideBtn.textContent = _studyHideReading ? "Che Hiragana 2 chiều: BẬT" : "Che Hiragana: TẮT";
+      hideBtn.textContent = studyHidePillText();
       if (_studyMode === "quiz") {
-        _studyShuffled = shuffle([..._studyVocab]).map(c => ({ jp: c.jp, reading: c.reading, vi: c.vi }));
+        _studyShuffled = shuffle([..._studyVocab]).map(cloneStudyCard);
         _studyIndex = 0;
       }
       renderStudyBody();
@@ -332,38 +427,105 @@ function renderFlashcardMode(body) {
   const copyBtnHtml = (txt) => `<button type="button" class="fc-copy-btn flashcard-copy" data-copy="${escAttr(txt)}" title="Sao chép từ này">${copySvg}</button>`;
 
   const isViMode = _studyMode === "flashcard-vi";
+  const isRaw = _studyCardFormat === "raw_kanji";
 
-  // Mặt trước:
-  // - Việt -> Nhật: hiện nghĩa Việt
-  // - Nhật -> Việt (thường): hiện jp + reading + nghe
-  // - Nhật -> Việt (Kanji che 2 chiều): CHỈ hiện jp (giấu reading + nghe sang mặt sau bên thẻ Việt!)
-  const frontHtml = isViMode ? `
-    <div class="fc-word" style="font-size:24px; font-weight:700;">
-      <span>${card.vi}</span>
-      <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${copyBtnHtml(card.vi)}</span>
-    </div>
-    <div class="fc-hint">${_studyHideReading ? "Đoán chữ Kanji & cách đọc Hiragana rồi nhấn để lật" : "Nhấn để lật"}</div>
-  ` : `
-    <div class="fc-word jp">
-      <span>${card.jp}</span>
-      <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${_studyHideReading ? "" : speakBtnHtml}${copyBtnHtml(card.jp)}</span>
-    </div>
-    ${!_studyHideReading && card.reading ? `<div class="fc-reading jp">${card.reading}</div>` : ""}
-    <div class="fc-hint">${_studyHideReading ? "Đoán cách đọc Hiragana & nghĩa rồi nhấn để lật" : "Nhấn để lật"}</div>
-  `;
+  let frontHtml = "";
+  let backHtml = "";
 
-  // Mặt sau:
-  // - Nhật -> Việt: hiện đầy đủ nghĩa Việt + cách đọc Hiragana (đã giấu ở mặt trước!) + nút Nghe
-  // - Việt -> Nhật (Kanji che 2 chiều): hiện Kanji, còn Hiragana bị che cho tới khi bấm "Hiện cách đọc" (hoặc phím H)
-  const backReadingHtml = card.reading ? (
-    (_studyHideReading && isViMode && !_studyReadingRevealed)
+  if (isRaw) {
+    const hvBadgeHtml = card.hanviet ? `<span class="fc-hv-badge">Hán Việt: ${card.hanviet}</span>` : "";
+    const onKunChips = [];
+    if (card.kun && card.kun !== "—") onKunChips.push(`<span class="fc-onkun-chip"><b>Kun:</b> <span class="jp">${card.kun}</span></span>`);
+    if (card.on && card.on !== "—") onKunChips.push(`<span class="fc-onkun-chip"><b>On:</b> <span class="jp">${card.on}</span></span>`);
+    if (!onKunChips.length && card.reading) onKunChips.push(`<span class="fc-onkun-chip"><b>Đọc:</b> <span class="jp">${card.reading}</span></span>`);
+
+    const comps = Array.isArray(card.compounds) ? card.compounds.slice(0, 3) : [];
+    const compListHtml = comps.length ? `
+      <div class="fc-comp-list">
+        ${comps.map(c => `<button type="button" class="fc-onkun-chip flashcard-speak" data-jp="${escAttr(c.word)}" data-reading="${escAttr(c.reading)}" title="Nghe từ ghép ${escAttr(c.word)}"><span class="jp">${c.word}</span> (${c.reading}): ${c.meaning}</button>`).join("")}
+      </div>
+    ` : "";
+
+    if (isViMode) {
+      frontHtml = `
+        ${hvBadgeHtml}
+        <div class="fc-word" style="font-size:24px; font-weight:700; margin-top:6px;">
+          <span>${card.vi}</span>
+          <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${copyBtnHtml(card.vi)}</span>
+        </div>
+        <div class="fc-hint">${_studyHideReading ? "Nhớ chữ Kanji &amp; phát âm Kun / On rồi nhấn để lật" : "Nhớ chữ Kanji rồi nhấn để lật"}</div>
+      `;
+    } else {
+      const frontOnKun = (!_studyHideReading && onKunChips.length) ? `<div class="fc-onkun-box">${onKunChips.join("")}</div>` : "";
+      frontHtml = `
+        <div class="fc-word jp">
+          <span>${card.jp}</span>
+          <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${_studyHideReading ? "" : speakBtnHtml}${copyBtnHtml(card.jp)}</span>
+        </div>
+        ${frontOnKun}
+        <div class="fc-hint">${_studyHideReading ? "Đoán Âm Hán Việt, Nghĩa Việt &amp; Kun / On rồi nhấn để lật" : "Đoán Âm Hán Việt &amp; Nghĩa rồi nhấn để lật"}</div>
+      `;
+    }
+
+    const hideBackOnKun = _studyHideReading && isViMode && !_studyReadingRevealed;
+    const backSpeakHtml = hideBackOnKun ? "" : speakBtnHtml;
+    const backDetailsHtml = hideBackOnKun
       ? `<div class="fc-reading-masked">
-           <button type="button" class="fc-reveal-reading-btn" id="fcRevealReadingBtn">Hiện cách đọc Hiragana (Phím H)</button>
+           <button type="button" class="fc-reveal-reading-btn" id="fcRevealReadingBtn">Hiện âm Kun / On &amp; từ ghép (Phím H)</button>
          </div>`
-      : `<div class="fc-reading jp">${card.reading}</div>`
-  ) : "";
+      : `${onKunChips.length ? `<div class="fc-onkun-box">${onKunChips.join("")}</div>` : ""}${compListHtml}`;
 
-  const backSpeakHtml = (_studyHideReading && isViMode && card.reading && !_studyReadingRevealed) ? "" : speakBtnHtml;
+    backHtml = `
+      <div class="fc-word jp">
+        <span>${card.jp}</span>
+        <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${backSpeakHtml}${copyBtnHtml(card.jp)}</span>
+      </div>
+      ${hvBadgeHtml}
+      <div class="fc-meaning">
+        <span>${card.vi}</span>
+        <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${copyBtnHtml(card.vi)}</span>
+      </div>
+      ${backDetailsHtml}
+    `;
+  } else {
+    // Mặt trước & sau cho Từ vựng chuẩn / Từ vựng Kanji ghép
+    frontHtml = isViMode ? `
+      <div class="fc-word" style="font-size:24px; font-weight:700;">
+        <span>${card.vi}</span>
+        <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${copyBtnHtml(card.vi)}</span>
+      </div>
+      <div class="fc-hint">${_studyHideReading ? "Đoán chữ Kanji & cách đọc Hiragana rồi nhấn để lật" : "Nhấn để lật"}</div>
+    ` : `
+      <div class="fc-word jp">
+        <span>${card.jp}</span>
+        <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${_studyHideReading ? "" : speakBtnHtml}${copyBtnHtml(card.jp)}</span>
+      </div>
+      ${!_studyHideReading && card.reading ? `<div class="fc-reading jp">${card.reading}</div>` : ""}
+      <div class="fc-hint">${_studyHideReading ? "Đoán cách đọc Hiragana & nghĩa rồi nhấn để lật" : "Nhấn để lật"}</div>
+    `;
+
+    const backReadingHtml = card.reading ? (
+      (_studyHideReading && isViMode && !_studyReadingRevealed)
+        ? `<div class="fc-reading-masked">
+             <button type="button" class="fc-reveal-reading-btn" id="fcRevealReadingBtn">Hiện cách đọc Hiragana (Phím H)</button>
+           </div>`
+        : `<div class="fc-reading jp">${card.reading}</div>`
+    ) : "";
+
+    const backSpeakHtml = (_studyHideReading && isViMode && card.reading && !_studyReadingRevealed) ? "" : speakBtnHtml;
+
+    backHtml = `
+      <div class="fc-word jp">
+        <span>${card.jp}</span>
+        <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${backSpeakHtml}${copyBtnHtml(card.jp)}</span>
+      </div>
+      ${backReadingHtml}
+      <div class="fc-meaning">
+        <span>${card.vi}</span>
+        <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${copyBtnHtml(card.vi)}</span>
+      </div>
+    `;
+  }
 
   body.innerHTML = `
     ${progressHtml(done, total)}
@@ -376,20 +538,12 @@ function renderFlashcardMode(body) {
       </span>
     </div>
 
-    <div class="flashcard ${_studyFlipped ? "flipped" : ""}" id="theFlashcard">
+    <div class="flashcard ${isRaw ? "fc-rich " : ""}${_studyFlipped ? "flipped" : ""}" id="theFlashcard">
       <div class="fc-front">
         ${frontHtml}
       </div>
       <div class="fc-back">
-        <div class="fc-word jp">
-          <span>${card.jp}</span>
-          <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${backSpeakHtml}${copyBtnHtml(card.jp)}</span>
-        </div>
-        ${backReadingHtml}
-        <div class="fc-meaning">
-          <span>${card.vi}</span>
-          <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${copyBtnHtml(card.vi)}</span>
-        </div>
+        ${backHtml}
       </div>
     </div>
 
@@ -513,24 +667,47 @@ function renderQuizMode(body) {
 
   const card = _studyShuffled[_studyIndex];
   const total = _studyShuffled.length;
+  const isRaw = _studyCardFormat === "raw_kanji";
+  const distractorSrc = (_studyFullPool && _studyFullPool.length >= 4) ? _studyFullPool : _studyVocab;
 
   if (!card.quizState) {
-    let qKind = Math.random() > 0.5 ? "jp2vi" : "vi2jp";
-    if (_studyHideReading && card.reading) {
-      const r = Math.random();
-      qKind = r < 0.4 ? "jp2reading" : (r < 0.72 ? "jp2vi" : "vi2jp");
-    }
-    let pool, correct;
-    if (qKind === "jp2reading") {
-      correct = card.reading;
-      pool = _studyVocab.map(v => v.reading).filter(Boolean);
-    } else if (qKind === "jp2vi") {
-      correct = card.vi;
-      pool = _studyVocab.map(v => v.vi).filter(Boolean);
+    let qKind, pool, correct;
+
+    if (isRaw) {
+      const hasOnKun = !!rawOnKunLabel(card);
+      const rawKinds = hasOnKun
+        ? ["kanji2hv", "kanji2onkun", "hv2kanji", "reading2kanji"]
+        : ["kanji2hv", "hv2kanji"];
+      qKind = rawKinds[Math.floor(Math.random() * rawKinds.length)];
+
+      if (qKind === "kanji2hv") {
+        correct = rawHvLabel(card);
+        pool = distractorSrc.map(rawHvLabel).filter(Boolean);
+      } else if (qKind === "kanji2onkun") {
+        correct = rawOnKunLabel(card);
+        pool = distractorSrc.map(rawOnKunLabel).filter(Boolean);
+      } else {
+        correct = card.jp;
+        pool = distractorSrc.map(v => v.jp).filter(Boolean);
+      }
     } else {
-      correct = card.jp;
-      pool = _studyVocab.map(v => v.jp).filter(Boolean);
+      qKind = Math.random() > 0.5 ? "jp2vi" : "vi2jp";
+      if (_studyHideReading && card.reading) {
+        const r = Math.random();
+        qKind = r < 0.4 ? "jp2reading" : (r < 0.72 ? "jp2vi" : "vi2jp");
+      }
+      if (qKind === "jp2reading") {
+        correct = card.reading;
+        pool = distractorSrc.map(v => v.reading).filter(Boolean);
+      } else if (qKind === "jp2vi") {
+        correct = card.vi;
+        pool = distractorSrc.map(v => v.vi).filter(Boolean);
+      } else {
+        correct = card.jp;
+        pool = distractorSrc.map(v => v.jp).filter(Boolean);
+      }
     }
+
     const choices = uniqueChoices(correct, pool, 4);
     card.quizState = { qKind, correct, choices, answered: null };
   }
@@ -541,7 +718,15 @@ function renderQuizMode(body) {
   const speakBtnHtml = `<button type="button" class="speak-btn flashcard-speak" data-jp="${escAttr(card.jp)}" data-reading="${escAttr(card.reading)}" title="Nghe phát âm">${speakSvg}</button>`;
 
   let promptHtml = "";
-  if (qKind === "jp2reading") {
+  if (qKind === "kanji2hv") {
+    promptHtml = `<div class="fc-word jp">${card.jp}</div><div class="fill-label">Âm Hán Việt &amp; nghĩa của chữ Kanji này là gì?</div>`;
+  } else if (qKind === "kanji2onkun") {
+    promptHtml = `<div class="fc-word jp">${card.jp}</div><div class="fill-label">Phát âm Kun / On của chữ Kanji này là gì?</div>`;
+  } else if (qKind === "hv2kanji") {
+    promptHtml = `${card.hanviet ? `<div class="fc-hv-badge" style="margin-bottom:8px;">Hán Việt: ${card.hanviet}</div>` : ""}<div class="fc-meaning" style="font-size:24px; font-weight:700;">${card.vi}</div><div class="fill-label">Chữ Kanji nào tương ứng?</div>`;
+  } else if (qKind === "reading2kanji") {
+    promptHtml = `<div class="fc-word jp" style="font-size:24px;">${rawOnKunLabel(card)}</div><div class="fill-label">Chữ Kanji nào có cách đọc này?</div>`;
+  } else if (qKind === "jp2reading") {
     promptHtml = `<div class="fc-word jp">${card.jp}</div><div class="fill-label">Cách đọc Hiragana của từ Kanji này là gì?</div>`;
   } else if (qKind === "jp2vi") {
     promptHtml = `<div class="fc-word jp">${card.jp} ${_studyHideReading ? "" : speakBtnHtml}</div>${!_studyHideReading && card.reading ? `<div class="fc-reading jp">${card.reading}</div>` : ""}<div class="fill-label">Nghĩa tiếng Việt là gì?</div>`;
@@ -549,7 +734,14 @@ function renderQuizMode(body) {
     promptHtml = `<div class="fc-meaning" style="font-size:24px; font-weight:700;">${card.vi}</div><div class="fill-label">Từ tiếng Nhật tương ứng là gì?</div>`;
   }
 
-  const choiceIsJp = qKind !== "jp2vi";
+  const choiceIsJp = qKind !== "jp2vi" && qKind !== "kanji2hv";
+
+  const quizNoteHtml = () => {
+    if (isRaw) {
+      return ` <span class="text-muted">(${card.jp}: ${rawHvLabel(card)}${rawOnKunLabel(card) ? " — " + rawOnKunLabel(card) : ""})</span>`;
+    }
+    return _studyHideReading && card.reading ? ` <span class="text-muted">(${card.jp}: ${card.reading} — ${card.vi})</span>` : "";
+  };
 
   body.innerHTML = `
     ${progressHtml(_studyIndex, total)}
@@ -588,7 +780,7 @@ function renderQuizMode(body) {
       radio.addEventListener("change", () => {
         const userChoice = radio.value;
         card.quizState.answered = userChoice;
-        const extraNote = _studyHideReading && card.reading ? ` <span class="text-muted">(${card.jp}: ${card.reading} — ${card.vi})</span>` : "";
+        const extraNote = quizNoteHtml();
         if (userChoice === correct) {
           _studyKnown.add(card.jp);
           card.quizState.feedback = `<div class="fill-result fill-correct">${svgIcon("check", 14)} Đúng rồi!${extraNote}</div>`;
@@ -603,7 +795,7 @@ function renderQuizMode(body) {
     document.getElementById("fillSkip").onclick = () => {
       _studyWrong.add(card.jp);
       card.quizState.answered = "SKIP";
-      const extraNote = _studyHideReading && card.reading ? ` <span class="text-muted">(${card.jp}: ${card.reading} — ${card.vi})</span>` : "";
+      const extraNote = quizNoteHtml();
       card.quizState.feedback = `<div class="fill-result fill-wrong">${svgIcon("close", 14)} Đã bỏ qua! Đáp án đúng: <b class="${choiceIsJp ? "jp" : ""}">${correct}</b>${extraNote}</div>`;
       renderQuizMode(body);
     };
@@ -665,7 +857,7 @@ function renderStudyDone(body) {
     _studyReadingRevealed = false;
     _studyKnown = new Set();
     _studyWrong = new Set();
-    _studyShuffled = shuffle([..._studyVocab]).map(c => ({ jp: c.jp, reading: c.reading, vi: c.vi }));
+    _studyShuffled = shuffle([..._studyVocab]).map(cloneStudyCard);
     renderStudyBody();
   };
 
@@ -680,10 +872,10 @@ function renderStudyDone(body) {
       _studyReadingRevealed = false;
       _studyKnown = new Set();
       _studyWrong = new Set();
-      _studyShuffled = shuffle([...wrongVocab]).map(c => ({ jp: c.jp, reading: c.reading, vi: c.vi }));
+      _studyShuffled = shuffle([...wrongVocab]).map(cloneStudyCard);
       _studyVocab = wrongVocab;
       const title = document.querySelector(".study-modal-title");
-      if (title) title.textContent = `${_studyModalTitle} — ${wrongVocab.length} từ`;
+      if (title) title.textContent = `${_studyModalTitle} — ${wrongVocab.length} ${studyUnitLabel()}`;
       renderStudyBody();
     };
   }

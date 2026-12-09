@@ -324,6 +324,7 @@ function renderLesson(id, preserveScroll = false) {
   const kTotal = kBank.length;
   const kDrills = (typeof KANJI_READING_DRILLS !== "undefined" && KANJI_READING_DRILLS[id]) ? KANJI_READING_DRILLS[id] : [];
   const kanjiVocabRows = typeof getKanjiVocabList === "function" ? getKanjiVocabList(lesson) : [];
+  const rawKanjiRows = typeof getRawKanjiList === "function" ? getRawKanjiList(lesson) : (lesson.kanji || []);
 
   // Priority summary counts for Foundation Lessons (1-3)
   const prioCounts = (arr) => ({
@@ -511,17 +512,28 @@ function renderLesson(id, preserveScroll = false) {
         <div class="section-head">
           <h3>5. Kanji <span class="count-badge">${lesson.kanji.length}</span></h3>
           <div class="section-actions">
+            ${rawKanjiRows.length ? `<button type="button" class="btn btn-primary btn-xs" id="studyRawKanjiBtn">Flashcard Kanji lẻ (${rawKanjiRows.length} chữ)</button>` : ""}
             ${scoreLabel(`kanji-${id}`)}
             <button class="status-toggle-btn ${isSectionDone(`l${id}-kanji`) ? "status-done" : "status-undone"} toggle-section-btn" data-key="l${id}-kanji">
               ${statusBtnHtml(isSectionDone(`l${id}-kanji`), "Đã xong", "Chưa xong")}
             </button>
           </div>
         </div>
-        <div class="k-grid ${!isFound ? "k-grid-rich" : ""}">
+
+        <div class="vocab-selection-bar" id="rawKanjiSelectionBar">
+          <span class="sel-count">0 chữ Kanji đã chọn</span>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-xs" id="studySelectedRawKanjiBtn">Học Flashcard Kanji đã chọn</button>
+            <button class="btn btn-secondary btn-xs" id="clearRawKanjiSelectionBtn">Bỏ chọn</button>
+          </div>
+        </div>
+
+        <div class="k-grid ${!isFound ? "k-grid-rich" : ""}" id="rawKanjiGrid">
           ${lesson.kanji.map(k => `
             <div class="kanji-item prio-item ${k.priority ? `prio-card-${k.priority}` : ""}" data-prio="${k.priority || "none"}">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                 <div style="display:flex; align-items:center; gap:6px;">
+                  ${(!isFound || k.priority === "green") ? `<input type="checkbox" class="raw-kanji-check" data-jp="${k.word}" title="Chọn chữ này để học Flashcard">` : ""}
                   ${renderPriorityDotHtml(k.priority)}
                   <div class="kanji-word jp">${k.word}</div>
                   ${k.hanviet ? `<span class="kanji-hv">${k.hanviet}</span>` : ""}
@@ -829,9 +841,10 @@ function renderLesson(id, preserveScroll = false) {
 
   initVocabSelection(lesson);
   if (typeof initKanjiVocabSelection === "function") initKanjiVocabSelection(lesson, kanjiVocabRows);
+  if (typeof initRawKanjiSelection === "function") initRawKanjiSelection(lesson, rawKanjiRows);
 
   document.getElementById("studySelectedBtn").onclick = () => {
-    openVocabStudy(getSelectedVocab());
+    openVocabStudy(getSelectedVocab(), { fullPool: lesson.vocab || [] });
   };
 
   document.getElementById("clearSelectionBtn").onclick = () => {
@@ -844,14 +857,14 @@ function renderLesson(id, preserveScroll = false) {
   const studyAllKBtn = document.getElementById("studyAllKanjiBtn");
   if (studyAllKBtn) {
     studyAllKBtn.onclick = () => {
-      if (typeof openKanjiStudy === "function") openKanjiStudy(kanjiVocabRows);
+      if (typeof openKanjiStudy === "function") openKanjiStudy(kanjiVocabRows, { fullPool: kanjiVocabRows });
     };
   }
   const studySelKBtn = document.getElementById("studySelectedKanjiBtn");
   if (studySelKBtn) {
     studySelKBtn.onclick = () => {
       if (typeof openKanjiStudy === "function" && typeof getSelectedKanjiVocab === "function") {
-        openKanjiStudy(getSelectedKanjiVocab());
+        openKanjiStudy(getSelectedKanjiVocab(), { fullPool: kanjiVocabRows });
       }
     };
   }
@@ -862,6 +875,28 @@ function renderLesson(id, preserveScroll = false) {
       const sa = document.getElementById("selectAllKanjiVocab");
       if (sa) { sa.checked = false; sa.indeterminate = false; }
       if (typeof updateKanjiSelectionBar === "function") updateKanjiSelectionBar();
+    };
+  }
+
+  const studyRawKBtn = document.getElementById("studyRawKanjiBtn");
+  if (studyRawKBtn) {
+    studyRawKBtn.onclick = () => {
+      if (typeof openRawKanjiStudy === "function") openRawKanjiStudy(rawKanjiRows, { fullPool: rawKanjiRows });
+    };
+  }
+  const studySelRawKBtn = document.getElementById("studySelectedRawKanjiBtn");
+  if (studySelRawKBtn) {
+    studySelRawKBtn.onclick = () => {
+      if (typeof openRawKanjiStudy === "function" && typeof getSelectedRawKanji === "function") {
+        openRawKanjiStudy(getSelectedRawKanji(lesson), { fullPool: rawKanjiRows });
+      }
+    };
+  }
+  const clearRawKSelBtn = document.getElementById("clearRawKanjiSelectionBtn");
+  if (clearRawKSelBtn) {
+    clearRawKSelBtn.onclick = () => {
+      document.querySelectorAll(".raw-kanji-check").forEach(cb => cb.checked = false);
+      if (typeof updateRawKanjiSelectionBar === "function") updateRawKanjiSelectionBar();
     };
   }
 
