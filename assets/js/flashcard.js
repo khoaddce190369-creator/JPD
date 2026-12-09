@@ -63,19 +63,14 @@ function getKanjiVocabList(lesson) {
     }
   };
 
+  // Chỉ lấy từ ghép & từ vựng xuất phát trực tiếp từ các chữ Kanji thuộc đúng bài này
+  // (không quét lesson.vocab vì chứa nhiều chữ Kanji của bài khác như Bài 5/6/7 hoặc nền tảng)
   (lesson.kanji || []).forEach(k => {
     if (isFound && k.priority !== "green") return;
     if (Array.isArray(k.compounds) && k.compounds.length) {
       k.compounds.forEach(c => upsertItem(c.word, c.reading, c.meaning, k.priority, k.hanviet));
     } else if (/[\u4e00-\u9faf]/.test(k.word || "")) {
       upsertItem(k.word, k.reading, k.meaning, k.priority, k.hanviet);
-    }
-  });
-
-  (lesson.vocab || []).forEach(v => {
-    if (isFound && v.priority !== "green") return;
-    if (/[\u4e00-\u9faf]/.test(v.jp || "")) {
-      upsertItem(v.jp, v.reading, v.vi, v.priority, "");
     }
   });
 
