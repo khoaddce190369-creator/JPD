@@ -323,6 +323,7 @@ function renderLesson(id, preserveScroll = false) {
     : ((typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[id]) ? KANJI_EXAM_BANK[id] : (lesson.kanji || []));
   const kTotal = kBank.length;
   const kDrills = (typeof KANJI_READING_DRILLS !== "undefined" && KANJI_READING_DRILLS[id]) ? KANJI_READING_DRILLS[id] : [];
+  const kanjiVocabRows = typeof getKanjiVocabList === "function" ? getKanjiVocabList(lesson) : [];
 
   // Priority summary counts for Foundation Lessons (1-3)
   const prioCounts = (arr) => ({
@@ -546,6 +547,49 @@ function renderLesson(id, preserveScroll = false) {
             </div>
           `).join("")}
         </div>
+
+        ${kanjiVocabRows.length ? `
+          <div id="kanjiVocabTableSection" style="margin-top:20px; padding-top:16px; border-top:1px solid var(--line);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:0.95rem;">Từ vựng Kanji (Chữ ghép &amp; Kanji + Kana)</strong>
+                <span class="count-badge">${kanjiVocabRows.length}</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-xs" id="studyAllKanjiBtn">
+                Flashcard Kanji (${kanjiVocabRows.length} từ • Che Hiragana 2 chiều)
+              </button>
+            </div>
+
+            <div class="vocab-selection-bar" id="kanjiSelectionBar">
+              <span class="sel-count">0 từ Kanji đã chọn</span>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm" id="studySelectedKanjiBtn">Học Kanji đã chọn</button>
+                <button class="btn btn-secondary btn-sm" id="clearKanjiSelectionBtn">Bỏ chọn</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Từ Kanji</th><th>Cách đọc</th><th>Nghĩa</th></tr></thead>
+                <tbody>
+                  ${kanjiVocabRows.map(kv => `
+                    <tr class="prio-item ${kv.priority ? `prio-row-${kv.priority}` : ""}" data-prio="${kv.priority || "none"}">
+                      <td class="jp">
+                        <div class="vocab-cell">
+                          ${renderPriorityDotHtml(kv.priority)}
+                          <strong>${kv.jp}</strong>
+                          ${typeof renderSpeakerBtnHtml === "function" ? renderSpeakerBtnHtml(kv.jp, kv.reading) : ""}
+                        </div>
+                      </td>
+                      <td class="jp">${kv.reading || "—"}</td>
+                      <td>${kv.vi || "—"}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ""}
 
         ${kDrills.length ? `
           <div style="margin-top:18px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface-soft, #f8fafc);">
@@ -784,6 +828,7 @@ function renderLesson(id, preserveScroll = false) {
   loadSmallTest();
 
   initVocabSelection(lesson);
+  if (typeof initKanjiVocabSelection === "function") initKanjiVocabSelection(lesson, kanjiVocabRows);
 
   document.getElementById("studySelectedBtn").onclick = () => {
     openVocabStudy(getSelectedVocab());
@@ -795,6 +840,30 @@ function renderLesson(id, preserveScroll = false) {
     if (sa) { sa.checked = false; sa.indeterminate = false; }
     updateSelectionBar();
   };
+
+  const studyAllKBtn = document.getElementById("studyAllKanjiBtn");
+  if (studyAllKBtn) {
+    studyAllKBtn.onclick = () => {
+      if (typeof openKanjiStudy === "function") openKanjiStudy(kanjiVocabRows);
+    };
+  }
+  const studySelKBtn = document.getElementById("studySelectedKanjiBtn");
+  if (studySelKBtn) {
+    studySelKBtn.onclick = () => {
+      if (typeof openKanjiStudy === "function" && typeof getSelectedKanjiVocab === "function") {
+        openKanjiStudy(getSelectedKanjiVocab());
+      }
+    };
+  }
+  const clearKSelBtn = document.getElementById("clearKanjiSelectionBtn");
+  if (clearKSelBtn) {
+    clearKSelBtn.onclick = () => {
+      document.querySelectorAll(".kanji-vocab-check").forEach(cb => cb.checked = false);
+      const sa = document.getElementById("selectAllKanjiVocab");
+      if (sa) { sa.checked = false; sa.indeterminate = false; }
+      if (typeof updateKanjiSelectionBar === "function") updateKanjiSelectionBar();
+    };
+  }
 
   setTimeout(() => patchVocabularyTables(main), 0);
 }
