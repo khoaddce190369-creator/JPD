@@ -14,10 +14,10 @@ const GEMINI_MODEL_PREF_STORAGE = "jpd123_gemini_model";
 const DEFAULT_GEMINI_API_KEY = "";
 const DEFAULT_GEMINI_MODELS = [
   "gemini-3.1-flash-lite",
+  "gemini-3.1-flash-lite-preview",
   "gemini-flash-lite-latest",
   "gemini-3.5-flash-lite",
-  "gemini-flash-latest",
-  "gemini-3.5-flash"
+  "gemini-3-flash-preview"
 ];
 
 function saEscapeHtml(str) {
@@ -509,6 +509,13 @@ function buildLessonGroundingSlice(lessonId) {
   const currentVocabSample = (current.vocab || []).map(v =>
     v.reading ? `${v.jp}(${v.reading})=${v.vi}` : `${v.jp}=${v.vi}`
   );
+  const currentKanjiCompounds = (current.kanji || [])
+    .filter(k => !current.isFoundation || k.priority === "green")
+    .map(k => {
+      const comps = (k.compounds || []).slice(0, 3).map(c => `${c.word}(${c.reading})`).join(", ");
+      const readings = [k.kun && k.kun !== "—" ? `Kun:${k.kun}` : "", k.on && k.on !== "—" ? `On:${k.on}` : ""].filter(Boolean).join("/");
+      return comps ? `${k.word}[${readings || k.reading || ""}]: ${comps}` : `${k.word}(${k.reading || ""})`;
+    });
 
   const priorLessons = lessonsArr.filter(l => Number(l.id) < lid);
   const priorGrammar = priorLessons.map(pl => {
@@ -524,6 +531,7 @@ function buildLessonGroundingSlice(lessonId) {
     lessonTitle: current.title,
     currentGrammar,
     currentVocabSample,
+    currentKanjiCompounds,
     foundationSummary: priorGrammar
   };
 }
@@ -572,6 +580,7 @@ function buildSpeakingSystemInstruction(lessonId, level, mode) {
     `KIẾN THỨC TRỌNG TÂM BÀI ${slice.lessonId}:`,
     `Ngữ pháp: ${slice.currentGrammar.join(" | ")}`,
     `Từ vựng bài này (${slice.currentVocabSample.length} từ): ${slice.currentVocabSample.join(" ; ")}`,
+    slice.currentKanjiCompounds && slice.currentKanjiCompounds.length ? `Cụm Kanji & On/Kun bài này: ${slice.currentKanjiCompounds.join(" ; ")}` : "",
     slice.foundationSummary ? `Nền tảng các bài trước:\n${slice.foundationSummary}` : "",
     notes.length ? `SỔ GHI CHÚ LỖI THƯỜNG GẶP CỦA HỌC VIÊN:\n- ${notes.join("\n- ")}` : "",
     "",
@@ -828,8 +837,8 @@ async function callGeminiWithFallback(payload, apiKey, opts = {}) {
   const hasAudio = !!(payload && Array.isArray(payload.contents) && payload.contents.some(c =>
     Array.isArray(c.parts) && c.parts.some(p => p.inlineData && String(p.inlineData.mimeType || "").startsWith("audio/"))
   ));
-  const fastOrder = ["gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.5-flash"];
-  const voiceOrder = ["gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-flash-latest"];
+  const fastOrder = ["gemini-3.1-flash-lite", "gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-3-flash-preview"];
+  const voiceOrder = ["gemini-3.1-flash-lite", "gemini-3.1-flash-lite-preview", "gemini-3-flash-preview", "gemini-3.5-flash"];
   const baseOrder = hasAudio ? voiceOrder : fastOrder;
   const order = savedPref && baseOrder.includes(savedPref)
     ? [savedPref, ...baseOrder.filter(m => m !== savedPref)]

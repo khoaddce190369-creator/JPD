@@ -259,9 +259,15 @@ function renderPracticeLesson(id) {
         </div>
 
         <div class="card">
-          <div class="section-head">
-            <h3>3. Hán tự Kanji đề thi (16–20 câu)</h3>
+          <div class="section-head" style="flex-wrap:wrap; gap:8px;">
+            <h3>3. Hán tự Kanji đề thi FE (On/Kun • Cụm từ • Reading)</h3>
             ${scoreLabel(`practice-kanji-${id}`)}
+          </div>
+          <div class="btn-row" style="gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+            <button class="btn btn-xs btn-primary p-kanji-cat" data-cat="all">Tổng hợp (20 câu)</button>
+            <button class="btn btn-xs btn-secondary p-kanji-cat" data-cat="onkun">Âm On / Kun</button>
+            <button class="btn btn-xs btn-secondary p-kanji-cat" data-cat="compound">Cụm &amp; Ghép câu</button>
+            <button class="btn btn-xs btn-secondary p-kanji-cat" data-cat="reading">Đọc Reading FE</button>
           </div>
           <div class="quiz-wrap" id="practiceKanjiWrap"></div>
         </div>
@@ -280,10 +286,24 @@ function renderPracticeLesson(id) {
   document.getElementById("backPracticeHubBtn").onclick = renderPracticeHub;
   document.getElementById("openOriginalLessonBtn").onclick = () => renderLesson(id);
 
+  let currentPKCategory = "all";
   function loadPVocab() { buildMCQ("practiceVocabWrap", makePracticeVocab20(lesson), `practice-vocab-${id}`, loadPVocab); }
   function loadPGrammar() { buildMCQ("practiceGrammarWrap", makePracticeGrammar20(lesson), `practice-grammar-${id}`, loadPGrammar); }
-  function loadPKanji() { buildMCQ("practiceKanjiWrap", makePracticeKanji20(lesson), `practice-kanji-${id}`, loadPKanji); }
+  function loadPKanji() { buildMCQ("practiceKanjiWrap", makeKanjiQuestions(lesson, 20, currentPKCategory), `practice-kanji-${id}`, loadPKanji); }
   function loadPSmallTest() { buildMCQ("practiceCoreWrap", makePracticeCore20(lesson), `practice-core-${id}`, loadPSmallTest); }
+
+  document.querySelectorAll(".p-kanji-cat").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".p-kanji-cat").forEach(b => {
+        b.classList.remove("btn-primary");
+        b.classList.add("btn-secondary");
+      });
+      btn.classList.remove("btn-secondary");
+      btn.classList.add("btn-primary");
+      currentPKCategory = btn.dataset.cat || "all";
+      loadPKanji();
+    };
+  });
 
   loadPVocab();
   loadPGrammar();

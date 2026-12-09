@@ -318,10 +318,11 @@ function renderLesson(id, preserveScroll = false) {
     : ((typeof GRAMMAR_BANK !== "undefined" && GRAMMAR_BANK[id]) ? GRAMMAR_BANK[id] : []);
   const gTotal = gBank.length;
 
-  const kBank = (typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[id])
-    ? KANJI_EXAM_BANK[id]
-    : (lesson.kanji || []);
+  const kBank = typeof getCombinedKanjiPool === "function"
+    ? getCombinedKanjiPool(id)
+    : ((typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[id]) ? KANJI_EXAM_BANK[id] : (lesson.kanji || []));
   const kTotal = kBank.length;
+  const kDrills = (typeof KANJI_READING_DRILLS !== "undefined" && KANJI_READING_DRILLS[id]) ? KANJI_READING_DRILLS[id] : [];
 
   // Priority summary counts for Foundation Lessons (1-3)
   const prioCounts = (arr) => ({
@@ -546,14 +547,44 @@ function renderLesson(id, preserveScroll = false) {
           `).join("")}
         </div>
 
+        ${kDrills.length ? `
+          <div style="margin-top:18px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface-soft, #f8fafc);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <strong style="font-size:0.9rem;">Phản xạ đọc Cụm &amp; Câu Kanji (Speaking Reading &amp; FE)</strong>
+              <span class="text-muted" style="font-size:12px;">Tự nhẩm đọc không phiên âm trước, rồi mở kiểm tra On/Kun</span>
+            </div>
+            <div style="display:grid; gap:8px;">
+              ${kDrills.map((d, idx) => `
+                <div style="padding:10px 12px; background:#ffffff; border:1px solid var(--line); border-radius:8px;">
+                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                    <div class="jp" style="font-size:1.05rem; font-weight:600; line-height:1.5;">${idx + 1}. ${d.jp}</div>
+                    ${typeof renderSpeakerBtnHtml === "function" ? renderSpeakerBtnHtml(d.jp, d.reading) : ""}
+                  </div>
+                  <details class="spk-details" style="margin-top:6px;">
+                    <summary style="font-size:12px;">Hiện cách đọc Hiragana &amp; nghĩa</summary>
+                    <div style="margin-top:6px; font-size:13px;">
+                      <div class="jp" style="font-weight:600; color:#15803d;">${d.reading}</div>
+                      <div style="margin-top:2px;">${d.vi}</div>
+                      ${d.note ? `<div class="text-muted" style="font-size:12px; margin-top:2px;">Trọng tâm On/Kun: <span class="jp">${d.note}</span></div>` : ""}
+                    </div>
+                  </details>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+
         <div class="quiz-control-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:20px; margin-bottom:10px; padding:10px 14px; background:rgba(34,197,94,0.05); border:1px solid rgba(34,197,94,0.2); border-radius:10px;">
           <div style="font-weight:600; font-size:0.92rem; color:var(--text-primary); display:flex; align-items:center; gap:6px;">
             <span>Bài tập Kanji</span>
-            <span class="badge badge-info" style="font-size:0.75rem;">${kTotal} câu ${isFound ? "• Trọng tâm" : "• Chuẩn Kanji FPT"}</span>
+            <span class="badge badge-info" style="font-size:0.75rem;">${kTotal} câu ${isFound ? "• Trọng tâm" : "• On/Kun + Cụm + Reading"}</span>
           </div>
-          <div class="btn-row" style="gap:6px;">
-            <button class="btn btn-xs btn-primary quiz-kmode-btn" data-limit="all">Đề thi đầy đủ (${kTotal} câu)</button>
-            <button class="btn btn-xs btn-secondary quiz-kmode-btn" data-limit="8">Rút gọn 8 câu</button>
+          <div class="btn-row" style="gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-xs btn-primary quiz-kmode-btn" data-limit="all" data-kcat="all">Tất cả (${kTotal} câu)</button>
+            <button class="btn btn-xs btn-secondary quiz-kmode-btn" data-limit="all" data-kcat="onkun">Âm On / Kun</button>
+            <button class="btn btn-xs btn-secondary quiz-kmode-btn" data-limit="all" data-kcat="compound">Cụm &amp; Câu FE</button>
+            <button class="btn btn-xs btn-secondary quiz-kmode-btn" data-limit="all" data-kcat="reading">Đọc Reading</button>
+            <button class="btn btn-xs btn-secondary quiz-kmode-btn" data-limit="10" data-kcat="all">Rút gọn 10 câu</button>
           </div>
         </div>
         <div class="quiz-wrap" id="kanjiQuizWrap"></div>
@@ -727,8 +758,9 @@ function renderLesson(id, preserveScroll = false) {
 
   // 5. Kanji Quiz Init
   let currentKanjiLimit = null;
+  let currentKanjiCat = "all";
   function loadKanjiQuiz() {
-    buildMCQ("kanjiQuizWrap", makeKanjiQuestions(lesson, currentKanjiLimit), `kanji-${id}`, loadKanjiQuiz);
+    buildMCQ("kanjiQuizWrap", makeKanjiQuestions(lesson, currentKanjiLimit, currentKanjiCat), `kanji-${id}`, loadKanjiQuiz);
   }
   loadKanjiQuiz();
   document.querySelectorAll(".quiz-kmode-btn").forEach(btn => {
@@ -740,6 +772,7 @@ function renderLesson(id, preserveScroll = false) {
       btn.classList.remove("btn-secondary");
       btn.classList.add("btn-primary");
       currentKanjiLimit = btn.dataset.limit === "all" ? null : Number(btn.dataset.limit);
+      currentKanjiCat = btn.dataset.kcat || "all";
       loadKanjiQuiz();
     };
   });

@@ -96,15 +96,32 @@ function makeVocabQuestions(lesson, mode = "all") {
   return shuffle(genQuestions).slice(0, 20);
 }
 
-/* ---- Generators: Kanji (Dạng câu hỏi đề thi chính thức) ---- */
-function makeKanjiQuestions(lesson, limit = null) {
-  const lid = Number(lesson.id);
+/* ---- Generators: Kanji (Dạng câu hỏi đề thi FE + Âm On/Kun + Cụm từ ghép + Đọc câu) ---- */
+function getCombinedKanjiPool(lid) {
   const examPool = (typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[lid])
-    ? KANJI_EXAM_BANK[lid]
+    ? KANJI_EXAM_BANK[lid].map(q => ({ ...q, category: q.category || "basic" }))
     : [];
+  const deepPool = (typeof KANJI_DEEP_BANK !== "undefined" && KANJI_DEEP_BANK[lid])
+    ? KANJI_DEEP_BANK[lid].map(q => ({ ...q }))
+    : [];
+  return [...examPool, ...deepPool];
+}
 
-  if (examPool.length) {
-    const list = shuffle([...examPool]);
+function makeKanjiQuestions(lesson, limit = null, category = "all") {
+  const lid = Number(lesson.id);
+  const combined = getCombinedKanjiPool(lid);
+
+  if (combined.length) {
+    let filtered = combined;
+    if (category === "onkun") {
+      filtered = combined.filter(q => q.category === "onkun");
+    } else if (category === "compound") {
+      filtered = combined.filter(q => q.category === "compound" || q.category === "context");
+    } else if (category === "reading") {
+      filtered = combined.filter(q => q.category === "reading");
+    }
+    if (!filtered.length) filtered = combined;
+    const list = shuffle([...filtered]);
     return limit ? list.slice(0, limit) : list;
   }
 
@@ -163,10 +180,8 @@ function makeSmallTest(lessonId) {
   }
   const vocabQ = vSelected.map(q => ({ ...q, group: "Từ vựng" }));
 
-  // 2. 4 câu Kanji đề thi
-  const kPool = (typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[lid])
-    ? KANJI_EXAM_BANK[lid]
-    : [];
+  // 2. 4 câu Kanji đề thi (trộn cơ bản + On/Kun + cụm từ ghép)
+  const kPool = getCombinedKanjiPool(lid);
   let kSelected = [];
   if (kPool.length >= 4) {
     kSelected = sample(kPool, 4);
@@ -206,9 +221,7 @@ function makeExamSet() {
       });
     }
 
-    const kList = (typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[lid])
-      ? KANJI_EXAM_BANK[lid]
-      : [];
+    const kList = getCombinedKanjiPool(lid);
     if (kList.length) kanjiQ.push(...sample(kList, 2));
   });
 
@@ -390,8 +403,8 @@ function makeSmallTest1Set(setNo = 1) {
     ...((typeof VOCAB_CONTEXT_BANK !== "undefined" && VOCAB_CONTEXT_BANK[5]) || [])
   ];
   const kPool = [
-    ...((typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[4]) || []),
-    ...((typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[5]) || [])
+    ...getCombinedKanjiPool(4),
+    ...getCombinedKanjiPool(5)
   ];
   const gPoolRaw = [
     ...((typeof GRAMMAR_EXTENDED_BANK !== "undefined" && GRAMMAR_EXTENDED_BANK[4]) || []),
@@ -420,8 +433,8 @@ function makeSmallTest2Set(setNo = 1) {
     ...((typeof VOCAB_CONTEXT_BANK !== "undefined" && VOCAB_CONTEXT_BANK[7]) || [])
   ];
   const kPool = [
-    ...((typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[6]) || []),
-    ...((typeof KANJI_EXAM_BANK !== "undefined" && KANJI_EXAM_BANK[7]) || [])
+    ...getCombinedKanjiPool(6),
+    ...getCombinedKanjiPool(7)
   ];
   const gPool = [
     ...((typeof GRAMMAR_EXTENDED_BANK !== "undefined" && GRAMMAR_EXTENDED_BANK[6]) || []),

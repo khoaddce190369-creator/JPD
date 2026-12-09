@@ -3620,7 +3620,7 @@ const LESSONS = [
       {
         "word": "見",
         "hanviet": "KIẾN",
-        "kun": "み・ます / み・えます",
+        "kun": "み・ます / み・えます / み・せます",
         "on": "けん",
         "reading": "み・ます / けん",
         "meaning": "Nhìn, xem, ngắm",
@@ -3629,6 +3629,11 @@ const LESSONS = [
             "word": "見ます",
             "reading": "みます",
             "meaning": "xem, nhìn"
+          },
+          {
+            "word": "見せます",
+            "reading": "みせます",
+            "meaning": "cho xem"
           },
           {
             "word": "見学",
@@ -3764,6 +3769,11 @@ const LESSONS = [
             "word": "行きます",
             "reading": "いきます",
             "meaning": "đi"
+          },
+          {
+            "word": "旅行",
+            "reading": "りょこう",
+            "meaning": "du lịch"
           }
         ]
       },
@@ -4532,6 +4542,11 @@ const LESSONS = [
             "word": "国会",
             "reading": "こっかい",
             "meaning": "quốc hội"
+          },
+          {
+            "word": "飲み会",
+            "reading": "のみかい",
+            "meaning": "tiệc giao lưu, tiệc uống"
           }
         ]
       },
@@ -4777,6 +4792,11 @@ const LESSONS = [
             "word": "大学の門",
             "reading": "だいがくのもん",
             "meaning": "cổng trường đại học"
+          },
+          {
+            "word": "学校の門",
+            "reading": "がっこうのもん",
+            "meaning": "cổng trường học"
           }
         ]
       }
@@ -5579,6 +5599,11 @@ const LESSONS = [
             "word": "半日",
             "reading": "はんにち",
             "meaning": "nửa ngày"
+          },
+          {
+            "word": "半月",
+            "reading": "はんつき",
+            "meaning": "nửa tháng"
           }
         ]
       },
