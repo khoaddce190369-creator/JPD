@@ -2747,11 +2747,6 @@ const LESSONS = [
             "word": "名前",
             "reading": "なまえ",
             "meaning": "tên"
-          },
-          {
-            "word": "有名",
-            "reading": "ゆうめい",
-            "meaning": "nổi tiếng"
           }
         ]
       },
@@ -2776,12 +2771,7 @@ const LESSONS = [
           {
             "word": "前日",
             "reading": "ぜんじつ",
-            "meaning": "ngày hôm trước"
-          },
-          {
-            "word": "午前",
-            "reading": "ごぜん",
-            "meaning": "buổi sáng (AM)"
+            "meaning": "ngày trước (đó)"
           }
         ]
       },
@@ -2796,12 +2786,7 @@ const LESSONS = [
           {
             "word": "国",
             "reading": "くに",
-            "meaning": "đất nước"
-          },
-          {
-            "word": "外国",
-            "reading": "がいこく",
-            "meaning": "nước ngoài"
+            "meaning": "nước, quốc gia"
           },
           {
             "word": "国語",
@@ -2819,14 +2804,9 @@ const LESSONS = [
         "meaning": "Đàn ông, con trai",
         "compounds": [
           {
-            "word": "男",
-            "reading": "おとこ",
-            "meaning": "nam"
-          },
-          {
             "word": "男の人",
             "reading": "おとこのひと",
-            "meaning": "người đàn ông"
+            "meaning": "người đàn ông, nam"
           },
           {
             "word": "男女",
@@ -2844,14 +2824,9 @@ const LESSONS = [
         "meaning": "Phụ nữ, con gái",
         "compounds": [
           {
-            "word": "女",
-            "reading": "おんな",
-            "meaning": "nữ"
-          },
-          {
             "word": "女の人",
             "reading": "おんなのひと",
-            "meaning": "người phụ nữ"
+            "meaning": "người phụ nữ, nữ"
           },
           {
             "word": "男女",
@@ -3536,9 +3511,14 @@ const LESSONS = [
             "meaning": "tuần trước"
           },
           {
-            "word": "一週間",
-            "reading": "いっしゅうかん",
-            "meaning": "1 tuần"
+            "word": "毎週",
+            "reading": "まいしゅう",
+            "meaning": "mỗi tuần"
+          },
+          {
+            "word": "〜週間",
+            "reading": "〜しゅうかん",
+            "meaning": "～tuần (số lượng)"
           }
         ]
       },
@@ -3562,12 +3542,12 @@ const LESSONS = [
           },
           {
             "word": "毎月",
-            "reading": "まいつき / まいげつ",
+            "reading": "まいげつ / まいつき",
             "meaning": "mỗi tháng"
           },
           {
             "word": "毎年",
-            "reading": "まいとし / まいねん",
+            "reading": "まいとし",
             "meaning": "mỗi năm"
           }
         ]
@@ -3611,6 +3591,11 @@ const LESSONS = [
             "meaning": "phía sau"
           },
           {
+            "word": "後",
+            "reading": "あと",
+            "meaning": "sau đó"
+          },
+          {
             "word": "前後",
             "reading": "ぜんご",
             "meaning": "trước sau"
@@ -3620,25 +3605,20 @@ const LESSONS = [
       {
         "word": "見",
         "hanviet": "KIẾN",
-        "kun": "み・ます / み・えます / み・せます",
+        "kun": "み・ます",
         "on": "けん",
         "reading": "み・ます / けん",
-        "meaning": "Nhìn, xem, ngắm",
+        "meaning": "Xem, ngắm",
         "compounds": [
           {
             "word": "見ます",
             "reading": "みます",
-            "meaning": "xem, nhìn"
-          },
-          {
-            "word": "見せます",
-            "reading": "みせます",
-            "meaning": "cho xem"
+            "meaning": "xem"
           },
           {
             "word": "見学",
             "reading": "けんがく",
-            "meaning": "tham quan học tập"
+            "meaning": "kiến tập"
           },
           {
             "word": "見物",
@@ -3661,9 +3641,14 @@ const LESSONS = [
             "meaning": "ăn"
           },
           {
-            "word": "食事",
-            "reading": "しょくじ",
-            "meaning": "bữa ăn"
+            "word": "食事します",
+            "reading": "しょくじします",
+            "meaning": "dùng bữa"
+          },
+          {
+            "word": "飲食",
+            "reading": "いんしょく",
+            "meaning": "ẩm thực"
           },
           {
             "word": "食べ物",
@@ -3716,9 +3701,9 @@ const LESSONS = [
             "meaning": "mua"
           },
           {
-            "word": "買い物",
-            "reading": "かいもの",
-            "meaning": "mua sắm"
+            "word": "買い物します",
+            "reading": "かいものします",
+            "meaning": "shopping, mua sắm"
           }
         ]
       },
@@ -3731,9 +3716,9 @@ const LESSONS = [
         "meaning": "Đồ vật, động vật",
         "compounds": [
           {
-            "word": "買い物",
-            "reading": "かいもの",
-            "meaning": "mua sắm"
+            "word": "買い物します",
+            "reading": "かいものします",
+            "meaning": "shopping, mua sắm"
           },
           {
             "word": "食べ物",
@@ -3751,9 +3736,9 @@ const LESSONS = [
             "meaning": "nhân vật"
           },
           {
-            "word": "物語",
-            "reading": "ものがたり",
-            "meaning": "câu chuyện"
+            "word": "見物",
+            "reading": "けんぶつ",
+            "meaning": "ngắm cảnh"
           }
         ]
       },
@@ -3769,11 +3754,6 @@ const LESSONS = [
             "word": "行きます",
             "reading": "いきます",
             "meaning": "đi"
-          },
-          {
-            "word": "旅行",
-            "reading": "りょこう",
-            "meaning": "du lịch"
           }
         ]
       },
