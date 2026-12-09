@@ -5584,6 +5584,11 @@ const LESSONS = [
             "word": "半月",
             "reading": "はんつき",
             "meaning": "nửa tháng"
+          },
+          {
+            "word": "半ば",
+            "reading": "なかば",
+            "meaning": "giữa, nửa chừng"
           }
         ]
       },
