@@ -528,7 +528,7 @@ function renderLesson(id, preserveScroll = false) {
           </div>
         </div>
 
-        <div class="k-grid ${!isFound ? "k-grid-rich" : ""}" id="rawKanjiGrid">
+        <div class="k-grid k-grid-rich" id="rawKanjiGrid">
           ${lesson.kanji.map(k => `
             <div class="kanji-item prio-item ${k.priority ? `prio-card-${k.priority}` : ""}" data-prio="${k.priority || "none"}">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">

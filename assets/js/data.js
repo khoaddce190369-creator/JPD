@@ -706,69 +706,212 @@ const LESSONS = [
     "kanji": [
       {
         "word": "私",
+        "hanviet": "TƯ",
+        "kun": "わたし",
+        "on": "し",
         "reading": "わたし",
-        "meaning": "tôi",
-        "priority": "green"
+        "meaning": "Tôi",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "私",
+            "reading": "わたし",
+            "meaning": "tôi"
+          }
+        ]
       },
       {
         "word": "人",
-        "reading": "ひと / じん",
-        "meaning": "người",
-        "priority": "green"
-      },
-      {
-        "word": "学校",
-        "reading": "がっこう",
-        "meaning": "trường học",
-        "priority": "green"
-      },
-      {
-        "word": "大学",
-        "reading": "だいがく",
-        "meaning": "đại học",
-        "priority": "green"
-      },
-      {
-        "word": "大学生",
-        "reading": "だいがくせい",
-        "meaning": "sinh viên đại học",
-        "priority": "green"
-      },
-      {
-        "word": "日本",
-        "reading": "にほん",
-        "meaning": "Nhật Bản",
-        "priority": "green"
-      },
-      {
-        "word": "日本語",
-        "reading": "にほんご",
-        "meaning": "tiếng Nhật",
-        "priority": "green"
-      },
-      {
-        "word": "日本人",
-        "reading": "にほんじん",
-        "meaning": "người Nhật",
-        "priority": "green"
-      },
-      {
-        "word": "名前",
-        "reading": "なまえ",
-        "meaning": "tên",
-        "priority": "green"
-      },
-      {
-        "word": "国",
-        "reading": "くに",
-        "meaning": "quốc gia",
-        "priority": "green"
+        "hanviet": "NHÂN",
+        "kun": "ひと",
+        "on": "じん / にん",
+        "reading": "ひと / じん / にん",
+        "meaning": "Người",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "人",
+            "reading": "ひと",
+            "meaning": "người"
+          },
+          {
+            "word": "日本人",
+            "reading": "にほんじん",
+            "meaning": "người Nhật"
+          },
+          {
+            "word": "〜人",
+            "reading": "〜じん",
+            "meaning": "người nước ~"
+          }
+        ]
       },
       {
         "word": "才",
+        "hanviet": "TÀI",
+        "kun": "—",
+        "on": "さい",
         "reading": "さい",
-        "meaning": "tuổi",
-        "priority": "red"
+        "meaning": "Tuổi (viết tắt của 歳)",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "〜才",
+            "reading": "〜さい",
+            "meaning": "~ tuổi (xuất hiện trong Speaking)"
+          }
+        ]
+      },
+      {
+        "word": "学",
+        "hanviet": "HỌC",
+        "kun": "—",
+        "on": "がく / がっ",
+        "reading": "がく / がっ",
+        "meaning": "Học tập, trường học",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "大学",
+            "reading": "だいがく",
+            "meaning": "đại học"
+          },
+          {
+            "word": "学校",
+            "reading": "がっこう",
+            "meaning": "trường học"
+          },
+          {
+            "word": "学生",
+            "reading": "がくせい",
+            "meaning": "học sinh, sinh viên"
+          },
+          {
+            "word": "大学生",
+            "reading": "だいがくせい",
+            "meaning": "sinh viên đại học"
+          }
+        ]
+      },
+      {
+        "word": "生",
+        "hanviet": "SINH",
+        "kun": "—",
+        "on": "せい",
+        "reading": "せい",
+        "meaning": "Sinh viên, học sinh",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "学生",
+            "reading": "がくせい",
+            "meaning": "học sinh, sinh viên"
+          },
+          {
+            "word": "大学生",
+            "reading": "だいがくせい",
+            "meaning": "sinh viên đại học"
+          }
+        ]
+      },
+      {
+        "word": "校",
+        "hanviet": "HIỆU",
+        "kun": "—",
+        "on": "こう",
+        "reading": "こう",
+        "meaning": "Trường học",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "学校",
+            "reading": "がっこう",
+            "meaning": "trường học"
+          },
+          {
+            "word": "日本語学校",
+            "reading": "にほんごがっこう",
+            "meaning": "trường tiếng Nhật"
+          }
+        ]
+      },
+      {
+        "word": "日",
+        "hanviet": "NHẬT",
+        "kun": "ひ / か",
+        "on": "にち / じつ / に",
+        "reading": "にほん / にち / ひ",
+        "meaning": "Ngày, Nhật Bản",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "日本",
+            "reading": "にほん",
+            "meaning": "Nhật Bản"
+          },
+          {
+            "word": "日本語",
+            "reading": "にほんご",
+            "meaning": "tiếng Nhật"
+          },
+          {
+            "word": "日本人",
+            "reading": "にほんじん",
+            "meaning": "người Nhật"
+          }
+        ]
+      },
+      {
+        "word": "本",
+        "hanviet": "BẢN",
+        "kun": "ほん / もと",
+        "on": "ほん",
+        "reading": "ほん / にほん",
+        "meaning": "Sách, gốc, Nhật Bản",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "本",
+            "reading": "ほん",
+            "meaning": "sách"
+          },
+          {
+            "word": "日本",
+            "reading": "にほん",
+            "meaning": "Nhật Bản"
+          },
+          {
+            "word": "日本語",
+            "reading": "にほんご",
+            "meaning": "tiếng Nhật"
+          }
+        ]
+      },
+      {
+        "word": "語",
+        "hanviet": "NGỮ",
+        "kun": "—",
+        "on": "ご",
+        "reading": "ご",
+        "meaning": "Ngôn ngữ, tiếng",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "日本語",
+            "reading": "にほんご",
+            "meaning": "tiếng Nhật"
+          },
+          {
+            "word": "〜語",
+            "reading": "〜ご",
+            "meaning": "tiếng ~ (nước)"
+          },
+          {
+            "word": "日本語学校",
+            "reading": "にほんごがっこう",
+            "meaning": "trường tiếng Nhật"
+          }
+        ]
       }
     ],
     "reading": "はじめまして。わたしはミンです。ベトナム人です。大学生です。誕生日は五月四日です。趣味は音楽と旅行です。スポーツも好きです。サッカーが好きです。どうぞよろしくお願いします。",
@@ -1431,88 +1574,308 @@ const LESSONS = [
     ],
     "kanji": [
       {
-        "word": "一円",
-        "reading": "いちえん",
-        "meaning": "1 yên",
-        "priority": "green"
+        "word": "一",
+        "hanviet": "NHẤT",
+        "kun": "ひと・つ",
+        "on": "いち / いっ",
+        "reading": "いち / ひとつ / ひとり",
+        "meaning": "Số 1, một",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "一つ",
+            "reading": "ひとつ",
+            "meaning": "1 cái"
+          },
+          {
+            "word": "一人",
+            "reading": "ひとり",
+            "meaning": "1 người"
+          },
+          {
+            "word": "一人で",
+            "reading": "ひとりで",
+            "meaning": "một mình (Speaking)"
+          },
+          {
+            "word": "一日",
+            "reading": "いちにち",
+            "meaning": "1 ngày (Speaking)"
+          },
+          {
+            "word": "一円",
+            "reading": "いちえん",
+            "meaning": "1 yên"
+          }
+        ]
       },
       {
-        "word": "百円",
-        "reading": "ひゃくえん",
-        "meaning": "100 yên",
-        "priority": "green"
+        "word": "二",
+        "hanviet": "NHỊ",
+        "kun": "ふた・つ",
+        "on": "に",
+        "reading": "に / ふたつ / ふたり",
+        "meaning": "Số 2, hai",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "二つ",
+            "reading": "ふたつ",
+            "meaning": "2 cái (Slide thầy)"
+          },
+          {
+            "word": "二人",
+            "reading": "ふたり",
+            "meaning": "2 người"
+          }
+        ]
       },
       {
-        "word": "千円",
-        "reading": "せんえん",
-        "meaning": "1000 yên",
-        "priority": "green"
+        "word": "三",
+        "hanviet": "TAM",
+        "kun": "みっ・つ",
+        "on": "さん",
+        "reading": "さん / みっつ",
+        "meaning": "Số 3, ba",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "三つ",
+            "reading": "みっつ",
+            "meaning": "3 cái (Slide thầy)"
+          },
+          {
+            "word": "三人",
+            "reading": "さんにん",
+            "meaning": "3 người"
+          }
+        ]
       },
       {
-        "word": "一万円",
-        "reading": "いちまんえん",
-        "meaning": "10,000 yên",
-        "priority": "green"
+        "word": "五",
+        "hanviet": "NGŨ",
+        "kun": "いつ・つ",
+        "on": "ご",
+        "reading": "ご / いつつ",
+        "meaning": "Số 5, năm",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "五つ",
+            "reading": "いつつ",
+            "meaning": "5 cái (Slide thầy)"
+          },
+          {
+            "word": "五人",
+            "reading": "ごにん",
+            "meaning": "5 người"
+          }
+        ]
       },
       {
-        "word": "一月",
-        "reading": "いちがつ",
-        "meaning": "tháng 1",
-        "priority": "green"
+        "word": "七",
+        "hanviet": "THẤT",
+        "kun": "なな・つ",
+        "on": "しち",
+        "reading": "しち / ななつ",
+        "meaning": "Số 7, bảy",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "七つ",
+            "reading": "ななつ",
+            "meaning": "7 cái"
+          },
+          {
+            "word": "七人",
+            "reading": "しちにん / ななにん",
+            "meaning": "7 người"
+          }
+        ]
       },
       {
-        "word": "七月",
-        "reading": "しちがつ",
-        "meaning": "tháng 7",
-        "priority": "green"
+        "word": "十",
+        "hanviet": "THẬP",
+        "kun": "とお",
+        "on": "じゅう / じっ",
+        "reading": "じゅう / とお",
+        "meaning": "Số 10, mười",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "十",
+            "reading": "じゅう",
+            "meaning": "số 10"
+          },
+          {
+            "word": "十円",
+            "reading": "じゅうえん",
+            "meaning": "10 yên"
+          },
+          {
+            "word": "十人",
+            "reading": "じゅうにん",
+            "meaning": "10 người"
+          }
+        ]
       },
       {
-        "word": "二人",
-        "reading": "ふたり",
-        "meaning": "2 người",
-        "priority": "green"
+        "word": "円",
+        "hanviet": "VIÊN",
+        "kun": "—",
+        "on": "えん",
+        "reading": "えん",
+        "meaning": "Đơn vị tiền Yên Nhật",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "〜円",
+            "reading": "〜えん",
+            "meaning": "~ yên (Tài liệu thầy)"
+          },
+          {
+            "word": "一円",
+            "reading": "いちえん",
+            "meaning": "1 yên"
+          },
+          {
+            "word": "十円",
+            "reading": "じゅうえん",
+            "meaning": "10 yên"
+          }
+        ]
       },
       {
-        "word": "三月",
-        "reading": "さんがつ",
-        "meaning": "tháng 3",
-        "priority": "yellow"
+        "word": "四",
+        "hanviet": "TỨ",
+        "kun": "よっ・つ / よん / よ",
+        "on": "し",
+        "reading": "よん / し",
+        "meaning": "Số 4, bốn",
+        "priority": "yellow",
+        "compounds": [
+          {
+            "word": "四つ",
+            "reading": "よっつ",
+            "meaning": "4 cái"
+          },
+          {
+            "word": "四人",
+            "reading": "よにん",
+            "meaning": "4 người"
+          }
+        ]
       },
       {
-        "word": "五月",
-        "reading": "ごがつ",
-        "meaning": "tháng 5",
-        "priority": "yellow"
+        "word": "六",
+        "hanviet": "LỤC",
+        "kun": "むっ・つ",
+        "on": "ろく / ろっ",
+        "reading": "ろく / むっつ",
+        "meaning": "Số 6, sáu",
+        "priority": "yellow",
+        "compounds": [
+          {
+            "word": "六つ",
+            "reading": "むっつ",
+            "meaning": "6 cái"
+          },
+          {
+            "word": "六人",
+            "reading": "ろくにん",
+            "meaning": "6 người"
+          }
+        ]
       },
       {
-        "word": "八月",
-        "reading": "はちがつ",
-        "meaning": "tháng 8",
-        "priority": "yellow"
+        "word": "八",
+        "hanviet": "BÁT",
+        "kun": "やっ・つ",
+        "on": "はち / はっ",
+        "reading": "はち / やっつ",
+        "meaning": "Số 8, tám",
+        "priority": "yellow",
+        "compounds": [
+          {
+            "word": "八つ",
+            "reading": "やっつ",
+            "meaning": "8 cái"
+          },
+          {
+            "word": "八人",
+            "reading": "はちにん",
+            "meaning": "8 người"
+          }
+        ]
       },
       {
-        "word": "十月",
-        "reading": "じゅうがつ",
-        "meaning": "tháng 10",
-        "priority": "yellow"
+        "word": "九",
+        "hanviet": "CỬU",
+        "kun": "ここの・つ",
+        "on": "きゅう / く",
+        "reading": "きゅう / く",
+        "meaning": "Số 9, chín",
+        "priority": "yellow",
+        "compounds": [
+          {
+            "word": "九つ",
+            "reading": "ここのつ",
+            "meaning": "9 cái"
+          },
+          {
+            "word": "九人",
+            "reading": "きゅうにん",
+            "meaning": "9 người"
+          }
+        ]
       },
       {
-        "word": "十一月",
-        "reading": "じゅういちがつ",
-        "meaning": "tháng 11",
-        "priority": "red"
+        "word": "百",
+        "hanviet": "BÁCH",
+        "kun": "—",
+        "on": "ひゃく / びゃく / ぴゃく",
+        "reading": "ひゃく",
+        "meaning": "Một trăm (100)",
+        "priority": "yellow",
+        "compounds": [
+          {
+            "word": "百円",
+            "reading": "ひゃくえん",
+            "meaning": "100 yên"
+          }
+        ]
       },
       {
-        "word": "十二月",
-        "reading": "じゅうにがつ",
-        "meaning": "tháng 12",
-        "priority": "red"
+        "word": "千",
+        "hanviet": "THIÊN",
+        "kun": "—",
+        "on": "せん",
+        "reading": "せん",
+        "meaning": "Một nghìn (1.000)",
+        "priority": "yellow",
+        "compounds": [
+          {
+            "word": "千円",
+            "reading": "せんえん",
+            "meaning": "1.000 yên"
+          }
+        ]
       },
       {
-        "word": "九人",
-        "reading": "きゅうにん",
-        "meaning": "9 người",
-        "priority": "red"
+        "word": "万",
+        "hanviet": "VẠN",
+        "kun": "—",
+        "on": "まん",
+        "reading": "まん",
+        "meaning": "Một vạn (10.000)",
+        "priority": "yellow",
+        "compounds": [
+          {
+            "word": "一万円",
+            "reading": "いちまんえん",
+            "meaning": "10.000 yên"
+          }
+        ]
       }
     ],
     "reading": "いらっしゃいませ。すみません、このTシャツはいくらですか。それは三千円です。じゃ、これをください。それから、カレーをひとつとスープをひとつください。コーヒーもお願いします。",
@@ -2013,88 +2376,316 @@ const LESSONS = [
     ],
     "kanji": [
       {
+        "word": "月",
+        "hanviet": "NGUYỆT",
+        "kun": "つき",
+        "on": "げつ / がつ",
+        "reading": "げつ / がつ",
+        "meaning": "Tháng, Mặt Trăng, Thứ Hai",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "月曜日",
+            "reading": "げつようび",
+            "meaning": "thứ Hai"
+          },
+          {
+            "word": "一月",
+            "reading": "いちがつ",
+            "meaning": "tháng 1"
+          },
+          {
+            "word": "五月",
+            "reading": "ごがつ",
+            "meaning": "tháng 5"
+          },
+          {
+            "word": "七月",
+            "reading": "しちがつ",
+            "meaning": "tháng 7"
+          }
+        ]
+      },
+      {
+        "word": "火",
+        "hanviet": "HỎA",
+        "kun": "ひ",
+        "on": "か",
+        "reading": "か / ひ",
+        "meaning": "Lửa, Thứ Ba",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "火曜日",
+            "reading": "かようび",
+            "meaning": "thứ Ba"
+          },
+          {
+            "word": "火",
+            "reading": "ひ",
+            "meaning": "lửa"
+          }
+        ]
+      },
+      {
+        "word": "水",
+        "hanviet": "THỦY",
+        "kun": "みず",
+        "on": "すい",
+        "reading": "みず / すい",
+        "meaning": "Nước, Thứ Tư",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "水",
+            "reading": "みず",
+            "meaning": "nước"
+          },
+          {
+            "word": "水曜日",
+            "reading": "すいようび",
+            "meaning": "thứ Tư"
+          }
+        ]
+      },
+      {
+        "word": "金",
+        "hanviet": "KIM",
+        "kun": "かね",
+        "on": "きん",
+        "reading": "きん / かね",
+        "meaning": "Tiền, vàng, Thứ Sáu",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "金曜日",
+            "reading": "きんようび",
+            "meaning": "thứ Sáu"
+          },
+          {
+            "word": "お金",
+            "reading": "おかね",
+            "meaning": "tiền (Speaking)"
+          }
+        ]
+      },
+      {
+        "word": "土",
+        "hanviet": "THỔ",
+        "kun": "つち",
+        "on": "ど",
+        "reading": "ど",
+        "meaning": "Đất, Thứ Bảy",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "土曜日",
+            "reading": "どようび",
+            "meaning": "thứ Bảy (Speaking)"
+          }
+        ]
+      },
+      {
+        "word": "曜",
+        "hanviet": "DIỆU",
+        "kun": "—",
+        "on": "よう",
+        "reading": "よう",
+        "meaning": "Ngày trong tuần (thứ)",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "曜日",
+            "reading": "ようび",
+            "meaning": "thứ (ngày trong tuần)"
+          },
+          {
+            "word": "日曜日",
+            "reading": "にちようび",
+            "meaning": "Chủ Nhật (Speaking)"
+          },
+          {
+            "word": "何曜日",
+            "reading": "なんようび",
+            "meaning": "thứ mấy"
+          }
+        ]
+      },
+      {
         "word": "何",
+        "hanviet": "HÀ",
+        "kun": "なに / なん",
+        "on": "—",
         "reading": "なに / なん",
-        "meaning": "cái gì",
-        "priority": "green"
+        "meaning": "Cái gì, mấy",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "何",
+            "reading": "なに / なん",
+            "meaning": "cái gì / mấy"
+          },
+          {
+            "word": "何時",
+            "reading": "なんじ",
+            "meaning": "mấy giờ"
+          },
+          {
+            "word": "何曜日",
+            "reading": "なんようび",
+            "meaning": "thứ mấy"
+          },
+          {
+            "word": "何月",
+            "reading": "なんがつ",
+            "meaning": "tháng mấy (Speaking)"
+          }
+        ]
       },
       {
-        "word": "土曜日",
-        "reading": "どようび",
-        "meaning": "thứ bảy",
-        "priority": "green"
+        "word": "年",
+        "hanviet": "NIÊN",
+        "kun": "とし",
+        "on": "ねん",
+        "reading": "ねん / とし",
+        "meaning": "Năm",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "〜年",
+            "reading": "〜ねん",
+            "meaning": "năm ~ / ~ năm"
+          },
+          {
+            "word": "一年",
+            "reading": "いちねん",
+            "meaning": "1 năm"
+          },
+          {
+            "word": "〜年生",
+            "reading": "〜ねんせい",
+            "meaning": "sinh viên năm ~ (Speaking)"
+          },
+          {
+            "word": "何年",
+            "reading": "なんねん",
+            "meaning": "năm mấy / mấy năm"
+          }
+        ]
       },
       {
-        "word": "日曜日",
-        "reading": "にちようび",
-        "meaning": "chủ nhật",
-        "priority": "green"
+        "word": "時",
+        "hanviet": "THỜI",
+        "kun": "とき",
+        "on": "じ",
+        "reading": "じ / とき",
+        "meaning": "Giờ, thời gian, lúc",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "時間",
+            "reading": "じかん",
+            "meaning": "thời gian / ~ tiếng (Speaking)"
+          },
+          {
+            "word": "一時",
+            "reading": "いちじ",
+            "meaning": "1 giờ"
+          },
+          {
+            "word": "二時",
+            "reading": "にじ",
+            "meaning": "2 giờ"
+          },
+          {
+            "word": "五時",
+            "reading": "ごじ",
+            "meaning": "5 giờ (Speaking)"
+          },
+          {
+            "word": "七時",
+            "reading": "しちじ",
+            "meaning": "7 giờ"
+          },
+          {
+            "word": "何時",
+            "reading": "なんじ",
+            "meaning": "mấy giờ"
+          }
+        ]
       },
       {
-        "word": "二時",
-        "reading": "にじ",
-        "meaning": "2 giờ",
-        "priority": "green"
+        "word": "間",
+        "hanviet": "GIAN",
+        "kun": "あいだ / ま",
+        "on": "かん",
+        "reading": "かん / あいだ",
+        "meaning": "Khoảng thời gian, ở giữa",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "時間",
+            "reading": "じかん",
+            "meaning": "thời gian / ~ tiếng (Speaking)"
+          },
+          {
+            "word": "一時間",
+            "reading": "いちじかん",
+            "meaning": "1 tiếng"
+          },
+          {
+            "word": "二時間",
+            "reading": "にじかん",
+            "meaning": "2 tiếng (Speaking)"
+          }
+        ]
       },
       {
-        "word": "四時",
-        "reading": "よじ",
-        "meaning": "4 giờ",
-        "priority": "green"
+        "word": "分",
+        "hanviet": "PHÂN",
+        "kun": "わ・かります",
+        "on": "ふん / ぷん / ぶん",
+        "reading": "ふん / ぷん",
+        "meaning": "Phút, phần, hiểu",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "十分",
+            "reading": "じゅっぷん / じっぷん",
+            "meaning": "10 phút (Speaking)"
+          },
+          {
+            "word": "五分",
+            "reading": "ごふん",
+            "meaning": "5 phút"
+          },
+          {
+            "word": "何分",
+            "reading": "なんぷん",
+            "meaning": "mấy phút"
+          }
+        ]
       },
       {
-        "word": "七時",
-        "reading": "しちじ",
-        "meaning": "7 giờ",
-        "priority": "green"
-      },
-      {
-        "word": "九時",
-        "reading": "くじ",
-        "meaning": "9 giờ",
-        "priority": "green"
-      },
-      {
-        "word": "十分",
-        "reading": "じゅっぷん",
-        "meaning": "10 phút",
-        "priority": "green"
-      },
-      {
-        "word": "時間",
-        "reading": "じかん",
-        "meaning": "thời gian/tiếng",
-        "priority": "green"
-      },
-      {
-        "word": "月曜日",
-        "reading": "げつようび",
-        "meaning": "thứ hai",
-        "priority": "green"
-      },
-      {
-        "word": "火曜日",
-        "reading": "かようび",
-        "meaning": "thứ ba",
-        "priority": "green"
-      },
-      {
-        "word": "水曜日",
-        "reading": "すいようび",
-        "meaning": "thứ tư",
-        "priority": "green"
-      },
-      {
-        "word": "木曜日",
-        "reading": "もくようび",
-        "meaning": "thứ năm",
-        "priority": "green"
-      },
-      {
-        "word": "金曜日",
-        "reading": "きんようび",
-        "meaning": "thứ sáu",
-        "priority": "green"
+        "word": "木",
+        "hanviet": "MỘC",
+        "kun": "き",
+        "on": "もく",
+        "reading": "もく / き",
+        "meaning": "Cây, Thứ Năm",
+        "priority": "green",
+        "compounds": [
+          {
+            "word": "木曜日",
+            "reading": "もくようび",
+            "meaning": "thứ Năm (Speaking)"
+          },
+          {
+            "word": "木",
+            "reading": "き",
+            "meaning": "cây (gỗ)"
+          }
+        ]
       }
     ],
     "reading": "わたしは毎日六時に起きます。午前七時に朝ご飯を食べます。八時から授業があります。午後、図書館で日本語を勉強します。日曜日は公園へ行きます。友だちとスポーツをします。",
