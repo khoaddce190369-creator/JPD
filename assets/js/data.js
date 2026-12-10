@@ -669,8 +669,8 @@ const LESSONS = [
       },
       {
         "pattern": "N1 は N2 ですか",
-        "use": "Hỏi xác nhận",
-        "example": "ミンさんは学生ですか。",
+        "use": "Hỏi xác nhận & trả lời (はい、N2 です / いいえ、N2 じゃありません)",
+        "example": "ミンさんは学生ですか。― はい、学生です。/ いいえ、学生じゃありません。",
         "vocabLink": "Gắn với 学生, 日本人.",
         "priority": "green"
       },
@@ -1537,39 +1537,39 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "pattern": "ここ / そこ / あそこ / どこ",
-        "use": "Hỏi địa điểm",
-        "example": "トイレはどこですか。― あそこです。",
-        "vocabLink": "Cực hay ra speaking.",
-        "priority": "green"
-      },
-      {
-        "pattern": "これは いくらですか",
-        "use": "Hỏi giá",
-        "example": "このかばんはいくらですか。",
-        "vocabLink": "Gắn với Tシャツ, かばん.",
+        "pattern": "ここ / そこ / あそこ / どこ（こちら / そちら / あちら / どちら）",
+        "use": "Hỏi chỉ địa điểm & dạng lịch sự",
+        "example": "トイレはどこですか。― あそこです。（こちらへどうぞ）",
+        "vocabLink": "Cực hay ra Speaking & Q&A.",
         "priority": "green"
       },
       {
         "pattern": "N を（〜つ）ください",
-        "use": "Gọi món / mua đồ",
-        "example": "カレーを一つください。",
-        "vocabLink": "Gắn với カレー, スープ.",
-        "priority": "yellow"
+        "use": "Gọi món / mua đồ (dùng với 〜つ & 〜ください)",
+        "example": "カレーを一つください。ケーキをください。",
+        "vocabLink": "Dùng trong Speaking & Slide Bài 6 (二つ・三つ・五つ).",
+        "priority": "green"
+      },
+      {
+        "pattern": "これは いくらですか",
+        "use": "Hỏi giá tiền",
+        "example": "このかばんはいくらですか。― 3,000円です。",
+        "vocabLink": "Gắn với かばん, とけい, 〜円.",
+        "priority": "green"
       },
       {
         "pattern": "何の N / どこの N / 誰の N",
-        "use": "Hỏi loại / xuất xứ / chủ sở hữu",
-        "example": "これは何のカレーですか。",
-        "vocabLink": "Hay ra hỏi đáp.",
+        "use": "Hỏi loại / xuất xứ / chủ sở hữu (tham khảo JPD113)",
+        "example": "これは何のカレーですか。― 豚肉のカレーです。",
+        "vocabLink": "Gắn với カレー, 料理, ビール.",
         "priority": "yellow"
       },
       {
-        "pattern": "〜で 何ですか",
-        "use": "Hỏi bằng ngôn ngữ",
-        "example": "『ぶたにく』は英語で何ですか。",
+        "pattern": "N(〜語) で 何ですか",
+        "use": "Hỏi cách gọi bằng một ngôn ngữ (tham khảo JPD113)",
+        "example": "「ぶたにく」は英語で何ですか。―「pork」です。",
         "vocabLink": "Gắn với 英語 / 日本語.",
-        "priority": "red"
+        "priority": "yellow"
       }
     ],
     "kanji": [
@@ -2290,7 +2290,7 @@ const LESSONS = [
         "jp": "じゅぎょう",
         "vi": "giờ học",
         "reading": "じゅぎょう",
-        "priority": "yellow"
+        "priority": "green"
       },
       {
         "jp": "たいいくかん",
@@ -2346,10 +2346,10 @@ const LESSONS = [
         "priority": "green"
       },
       {
-        "pattern": "N に Vます",
-        "use": "Mốc thời gian",
-        "example": "六時に起きます。",
-        "vocabLink": "Cực quan trọng cho bài 3.",
+        "pattern": "N(時間) に Vます",
+        "use": "Mốc thời gian cụ thể (Lưu ý: 日曜日(に)/夏休み(に) bỏ được に; 毎日 tuyệt đối không đi với に)",
+        "example": "六時に起きます。毎日、朝ご飯を食べます。",
+        "vocabLink": "Cực quan trọng, hay bẫy thi Speaking/FE.",
         "priority": "green"
       },
       {
@@ -2361,16 +2361,23 @@ const LESSONS = [
       },
       {
         "pattern": "〜から 〜まで",
-        "use": "Từ ... đến ...",
-        "example": "郵便局は午前九時から午後五時までです。",
+        "use": "Từ ... đến ... (giờ / thứ)",
+        "example": "郵便局は午前9時から午後5時までです。",
         "vocabLink": "Câu điểm cao.",
         "priority": "green"
       },
       {
-        "pattern": "N や N など",
-        "use": "Liệt kê mở",
+        "pattern": "N1 や N2 など",
+        "use": "Liệt kê mở (..., ..., v.v.)",
         "example": "朝、パンやサラダなどを食べます。",
         "vocabLink": "Câu tự nhiên hơn.",
+        "priority": "green"
+      },
+      {
+        "pattern": "何も / どこ(へ)も Vません",
+        "use": "Phủ định hoàn toàn (không ... gì cả / không đi đâu cả)",
+        "example": "朝、何も食べません。日曜日、どこへも行きません。",
+        "vocabLink": "Chuẩn #23 JPD113 & Speaking Bài 5.",
         "priority": "green"
       }
     ],
