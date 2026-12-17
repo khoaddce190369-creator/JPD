@@ -967,6 +967,7 @@ function cdResolveVocabHints(q) {
 function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged, hasApiKey) {
   const thread = cdEnsureChatThread(activeQ);
   const canNext = cdState.retryMode || activeIdx < filtered.length - 1;
+  const isDone = cdState.completedIds.has(activeQ.id);
 
   const bubblesHtml = thread.map((msg, mi) => {
     if (msg.role === "user") {
@@ -1127,6 +1128,9 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
           ${isFlagged ? `<span class="badge badge-warn">★ Cần ôn lại</span>` : ""}
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-xs ${isDone ? "btn-done" : "btn-secondary"}" id="cdDoneToggleBtn" title="${isDone ? "Bấm để bỏ đánh dấu hoàn thành" : "Đánh dấu câu này đã hoàn thành"}">
+            ${isDone ? "✓ Đã hoàn thành" : "✓ Đánh dấu hoàn thành"}
+          </button>
           <button type="button" class="btn btn-xs ${isFlagged ? "btn-warn" : "btn-secondary"}" id="cdFlagBtn">
             ${isFlagged ? "★ Đã đánh dấu" : "☆ Đánh dấu ôn lại"}
           </button>
@@ -1178,6 +1182,7 @@ function cdRenderOfflineCardBody(activeQ, activeIdx, filtered, vocabHints, isFla
   const res = cdState.lastResult && cdState.lastResult.mode === "offline" ? cdState.lastResult : null;
   const errs = res && Array.isArray(res.errors) ? res.errors : [];
   const tips = res && Array.isArray(res.tips) ? res.tips : [];
+  const isDone = cdState.completedIds.has(activeQ.id);
 
   return `
     <div class="card cd-question-card ${isFlagged ? "cd-card-flagged" : ""}">
@@ -1189,6 +1194,9 @@ function cdRenderOfflineCardBody(activeQ, activeIdx, filtered, vocabHints, isFla
           ${isFlagged ? `<span class="badge badge-warn">★ Cần ôn lại</span>` : ""}
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-xs ${isDone ? "btn-done" : "btn-secondary"}" id="cdDoneToggleBtn" title="${isDone ? "Bấm để bỏ đánh dấu hoàn thành" : "Đánh dấu câu này đã hoàn thành"}">
+            ${isDone ? "✓ Đã hoàn thành" : "✓ Đánh dấu hoàn thành"}
+          </button>
           <button type="button" class="btn btn-xs ${isFlagged ? "btn-warn" : "btn-secondary"} cd-flag-btn" id="cdFlagBtn" title="Đánh dấu để quay lại ôn sau">
             ${isFlagged ? "★ Đã đánh dấu ôn lại" : "☆ Đánh dấu ôn lại"}
           </button>
@@ -1589,6 +1597,28 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
   }
 
   if (!activeQ) return;
+
+  const doneToggleBtn = document.getElementById("cdDoneToggleBtn");
+  if (doneToggleBtn) {
+    doneToggleBtn.onclick = () => {
+      if (cdState.completedIds.has(activeQ.id)) {
+        cdState.completedIds.delete(activeQ.id);
+        cdSaveProgress();
+        if (typeof showToast === "function") showToast(`Đã bỏ đánh dấu hoàn thành câu ${activeQ.id}.`, "info");
+        renderCuratedDrill();
+      } else {
+        cdState.completedIds.add(activeQ.id);
+        cdState.wrongIds.delete(activeQ.id);
+        if (typeof showToast === "function") showToast(`Đã đánh dấu hoàn thành câu ${activeQ.id}!`, "success");
+        if (cdState.retryMode) {
+          cdAdvanceRetryAfterPass(activeQ.id);
+        } else {
+          cdSaveProgress();
+          renderCuratedDrill();
+        }
+      }
+    };
+  }
 
   const flagBtn = document.getElementById("cdFlagBtn");
   if (flagBtn) {
