@@ -1132,8 +1132,8 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
           </button>
           <button type="button" class="btn btn-xs btn-secondary" id="cdChatClearBtn" title="Xóa đoạn chat của câu hiện tại">Làm mới chat</button>
           ${!cdState.retryMode ? `
-            <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" ${activeIdx <= 0 ? "disabled" : ""}>← Trước</button>
-            <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>Sau →</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" title="Câu trước (Phím mũi tên ←)" ${activeIdx <= 0 ? "disabled" : ""}>← Trước</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" title="Câu sau (Phím mũi tên →)" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>Sau →</button>
           ` : ""}
         </div>
       </div>
@@ -1164,8 +1164,8 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
           <button type="button" class="btn btn-xs btn-secondary" id="cdRequeueBtn">↻ Chưa thuộc (Quay lại sau)</button>
         </div>
         <div class="cd-chat-input-row">
-          <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea" rows="2" placeholder="Gõ bản dịch tiếng Nhật (hoặc đặt câu hỏi tiếng Việt cho Sensei AI)... Enter để gửi." ${cdState.isGradingAi ? "disabled" : ""}>${cdEsc(cdState.lastInput)}</textarea>
-          <button type="button" class="btn btn-primary cd-chat-send-btn" id="cdGradeAiBtn" ${cdState.isGradingAi ? "disabled" : ""}>
+          <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea" rows="2" placeholder="Gõ bản dịch tiếng Nhật (hoặc đặt câu hỏi tiếng Việt cho Sensei AI)... Shift+Enter để gửi & chấm • ← / → để nhảy câu." ${cdState.isGradingAi ? "disabled" : ""}>${cdEsc(cdState.lastInput)}</textarea>
+          <button type="button" class="btn btn-primary cd-chat-send-btn" id="cdGradeAiBtn" title="Gửi & chấm bằng AI (Shift + Enter)" ${cdState.isGradingAi ? "disabled" : ""}>
             ${cdState.isGradingAi ? "Đang chấm..." : "Gửi AI"}
           </button>
         </div>
@@ -1193,8 +1193,8 @@ function cdRenderOfflineCardBody(activeQ, activeIdx, filtered, vocabHints, isFla
             ${isFlagged ? "★ Đã đánh dấu ôn lại" : "☆ Đánh dấu ôn lại"}
           </button>
           ${!cdState.retryMode ? `
-            <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" ${activeIdx <= 0 ? "disabled" : ""}>← Câu trước</button>
-            <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>Câu sau →</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" title="Câu trước (Phím mũi tên ←)" ${activeIdx <= 0 ? "disabled" : ""}>← Câu trước</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" title="Câu sau (Phím mũi tên →)" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>Câu sau →</button>
           ` : ""}
         </div>
       </div>
@@ -1211,9 +1211,9 @@ function cdRenderOfflineCardBody(activeQ, activeIdx, filtered, vocabHints, isFla
       </details>
 
       <div class="cd-input-area">
-        <textarea id="cdAnswerInput" class="cd-textarea jp" rows="3" placeholder="Gõ câu tiếng Nhật của bạn tại đây (chấp nhận Kanji, Hiragana hoặc pha trộn)... Bấm Enter để chấm nhanh offline.">${cdEsc(cdState.lastInput)}</textarea>
+        <textarea id="cdAnswerInput" class="cd-textarea jp" rows="3" placeholder="Gõ câu tiếng Nhật của bạn tại đây (chấp nhận Kanji, Hiragana hoặc pha trộn)... Shift+Enter để chấm ngay • ← / → để nhảy câu.">${cdEsc(cdState.lastInput)}</textarea>
         <div class="cd-action-bar">
-          <button type="button" class="btn btn-primary" id="cdGradeOfflineBtn">Chấm ngay (Offline)</button>
+          <button type="button" class="btn btn-primary" id="cdGradeOfflineBtn" title="Chấm ngay Offline (Shift + Enter)">Chấm ngay (Offline)</button>
           <button type="button" class="btn btn-secondary" id="cdRevealBtn">
             ${cdState.revealAnswer ? "Ẩn đáp án" : "Xem đáp án chuẩn"}
           </button>
@@ -1665,26 +1665,77 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
   if (inputEl) {
     inputEl.oninput = () => { cdState.lastInput = inputEl.value; };
     inputEl.onkeydown = (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter" && e.shiftKey) {
         e.preventDefault();
-        if (cdState.gradeMode === "ai") {
-          const val = inputEl.value.trim();
-          if (!val && cdState.lastResult && cdState.lastResult.passed) {
-            if (cdState.retryMode) cdAdvanceRetryAfterPass(activeQ.id);
-            else if (activeIdx < filtered.length - 1) cdGoToQuestion(filtered[activeIdx + 1].id);
-          } else {
-            submitAiChat();
-          }
-        } else {
-          if (cdState.lastResult && cdState.lastResult.passed) {
-            if (cdState.retryMode) cdAdvanceRetryAfterPass(activeQ.id);
-            else if (activeIdx < filtered.length - 1) cdGoToQuestion(filtered[activeIdx + 1].id);
-          } else {
-            submitOfflineCard();
-          }
-        }
+        if (cdState.isGradingAi) return;
+        if (cdState.gradeMode === "ai") submitAiChat();
+        else submitOfflineCard();
       }
     };
+  }
+
+  // Global keyboard shortcuts for Curated Drill tab:
+  // - Shift + Enter: submit & grade (works even if focus is outside textarea)
+  // - ArrowLeft / ArrowRight: jump to previous / next question (safe with IME & text editing)
+  window._cdKeyCtx = {
+    filtered,
+    activeIdx,
+    activeQ,
+    submit: () => {
+      if (cdState.isGradingAi) return;
+      if (cdState.gradeMode === "ai") submitAiChat();
+      else submitOfflineCard();
+    }
+  };
+  if (!window._cdGlobalKeyBound && typeof document !== "undefined" && typeof document.addEventListener === "function") {
+    window._cdGlobalKeyBound = true;
+    document.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      const pageEl = typeof document.querySelector === "function" ? document.querySelector(".cd-page") : null;
+      if (!pageEl) return; // only active when Curated Drill tab is open
+      const ctx = window._cdKeyCtx;
+      if (!ctx || !ctx.activeQ) return;
+
+      const target = e.target;
+      const tag = target && target.tagName ? target.tagName.toUpperCase() : "";
+      const isKeyBox = target && target.id === "cdKeyInput";
+      const isAnswerBox = target && target.id === "cdAnswerInput";
+      if (isKeyBox || tag === "SELECT" || (tag === "INPUT" && !isAnswerBox)) return;
+
+      if (e.key === "Enter" && e.shiftKey) {
+        if (isAnswerBox) return; // already handled by inputEl.onkeydown
+        e.preventDefault();
+        ctx.submit();
+        return;
+      }
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        if (cdState.isGradingAi) return;
+        // If user is actively typing inside textarea, allow arrow keys to move caret unless textarea is empty or Alt is held
+        if (isAnswerBox && target.value.trim().length > 0 && !e.altKey) return;
+        e.preventDefault();
+        if (cdState.retryMode) {
+          if (e.key === "ArrowRight") {
+            if (cdState.lastResult && cdState.lastResult.passed) {
+              cdAdvanceRetryAfterPass(ctx.activeQ.id);
+            } else if (cdState.retryQueue.length > 1) {
+              const nextIdx = (ctx.activeIdx + 1) % ctx.filtered.length;
+              cdGoToQuestion(ctx.filtered[nextIdx].id);
+            }
+          } else if (e.key === "ArrowLeft" && ctx.filtered.length > 1) {
+            const prevIdx = (ctx.activeIdx - 1 + ctx.filtered.length) % ctx.filtered.length;
+            cdGoToQuestion(ctx.filtered[prevIdx].id);
+          }
+          return;
+        }
+        if (e.key === "ArrowLeft" && ctx.activeIdx > 0) {
+          cdGoToQuestion(ctx.filtered[ctx.activeIdx - 1].id);
+        } else if (e.key === "ArrowRight" && ctx.activeIdx < ctx.filtered.length - 1) {
+          cdGoToQuestion(ctx.filtered[ctx.activeIdx + 1].id);
+        }
+      }
+    });
   }
 
   const offlineBtn = document.getElementById("cdGradeOfflineBtn");
