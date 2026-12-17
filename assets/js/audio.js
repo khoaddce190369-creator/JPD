@@ -128,22 +128,37 @@ function getJapaneseVoice() {
  * - Chuyển đổi chỗ trống câu hỏi (___, （　　）) thành khoảng dừng ngắt giọng
  */
 function cleanTextForSpeech(text, reading) {
-  let s = "";
+  const stripBrackets = (str) => String(str || "")
+    .replace(/\[[^\]]*\]/g, "")
+    .replace(/［[^］]*］/g, "")
+    .replace(/\([^)]*\)/g, "")
+    .replace(/（[^）]*）/g, "")
+    .trim();
 
   const rawText = (text || "").trim();
   const rawReading = (reading || "").trim().replace(/^—$/, "");
+  const cleanRaw = stripBrackets(rawText);
 
-  // Nếu là từ đơn hoặc hậu tố có reading chuẩn thì ưu tiên reading
-  if (rawReading && rawReading.length > 0) {
-    // Nếu text là cụm từ dài hoặc câu hoàn chỉnh có trợ từ và reading khớp độ dài
-    if (rawText.length > 6 && /[をにへでがはとから]/.test(rawText) && !rawText.startsWith("〜") && !rawText.startsWith("~")) {
-      s = rawText;
-    } else {
-      s = rawReading;
-    }
+  let s = "";
+
+  // Nếu là từ đơn / Kanji / hậu tố đếm có reading chuẩn thì ưu tiên reading để tránh đọc nhầm âm On/Kun.
+  // Chỉ dùng text gốc (giữ Kanji để ngữ điệu tự nhiên) khi đầu vào thực sự là câu hoặc cụm dài có ngắt câu.
+  const isSentence = /[。？！?!]/.test(cleanRaw) || (cleanRaw.length >= 12 && /[、\s]/.test(cleanRaw));
+  if (rawReading && rawReading.length > 0 && !isSentence) {
+    s = rawReading;
   } else {
-    s = rawText;
+    s = cleanRaw || rawText;
   }
+
+  // Nếu có nhiều cách đọc phân tách bằng dấu gạch chéo / hoặc ／ (VD: なに / なん -> lấy なに)
+  if (s.includes("/")) s = s.split("/")[0].trim();
+  if (s.includes("／")) s = s.split("／")[0].trim();
+
+  // Loại bỏ mọi ghi chú trong ngoặc [], ［］, (), （） (VD: います［いる］ -> います, いろいろ（な） -> いろいろ)
+  s = stripBrackets(s);
+
+  // Loại bỏ dấu chấm tách okurigana / ghép từ ・ (VD: おお・きい -> おおきい, 買い物・します -> 買い物します)
+  s = s.replace(/・/g, "");
 
   // Chuyển đổi các từ viết tắt / tiếng Anh thường gặp sang Katakana chuẩn tiếng Nhật
   s = s.replace(/[tTｔＴ]シャツ/g, "ティーシャツ");
@@ -153,20 +168,11 @@ function cleanTextForSpeech(text, reading) {
   s = s.replace(/[pPｐＰ][cCｃＣ]/g, "パソコン");
   s = s.replace(/[dDｄＤ][vVｖＶ][dDｄＤ]/g, "ディーブイディー");
 
-  // Bỏ tiền tố cấu trúc ngữ pháp như V trong "Vたい", "Vてください", "Vています", "Vましょうか", "Vませんか"
-  s = s.replace(/^V/g, "");
+  // Bỏ tiền tố cấu trúc ngữ pháp V trước ký tự tiếng Nhật / 〜 (VD: "Vてください" -> "てください")
+  s = s.replace(/^V(?=[\u3040-\u30FF\u4E00-\u9FAF〜~])/g, "");
 
   // Lược bỏ ký hiệu gạch nối / dấu ngã đầu hoặc cuối từ (〜, ~, -, –)
   s = s.replace(/^[〜~\-–—\s]+|[〜~\-–—\s]+$/g, "");
-
-  // Nếu có nhiều cách đọc phân tách bằng dấu gạch chéo / hoặc dấu chấm tròn ・ (VD: なに / なん -> lấy なに)
-  if (s.includes("/")) s = s.split("/")[0].trim();
-  if (s.includes("／")) s = s.split("／")[0].trim();
-  if (s.includes("・")) s = s.split("・")[0].trim();
-
-  // Bỏ ghi chú từ loại trong ngoặc đơn như (な), (～が), (お)
-  // VD: いろいろ（な） -> いろいろ, （～が）多い -> 多い, あ（っ） -> あっ
-  s = s.replace(/\([^)]*\)/g, "").replace(/（[^）]*）/g, "").trim();
 
   // Chuyển chỗ trống bài tập thành khoảng dừng nhẹ
   s = s.replace(/_{2,}/g, " ");
@@ -175,9 +181,11 @@ function cleanTextForSpeech(text, reading) {
   s = s.replace(/^Q\d+[:：]\s*/i, "");
   s = s.replace(/^[AB][:：]\s*/i, "");
 
+  s = s.replace(/[\s\u3000]+/g, " ").trim();
+
   // Nếu sau khi làm sạch bị rỗng thì fallback về text ban đầu
   if (!s) {
-    s = (rawText || "").replace(/^[〜~\-–—\s]+|[〜~\-–—\s]+$/g, "").trim();
+    s = stripBrackets(rawText).replace(/^[〜~\-–—\s]+|[〜~\-–—\s]+$/g, "").trim();
   }
 
   return s;
@@ -190,7 +198,11 @@ function stopVocabularyAudio() {
   clearTimeout(speechWatchdogTimer);
 
   if ("speechSynthesis" in window) {
-    try { window.speechSynthesis.cancel(); } catch (_) {}
+    try {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (_) {}
   }
 
   if (currentFallbackAudio) {
@@ -251,6 +263,8 @@ function playVocabularyAudio(text, reading, btn) {
   const toSpeak = cleanTextForSpeech(text, reading);
   if (!toSpeak) return;
 
+  const wasActive = ("speechSynthesis" in window) &&
+    (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused);
   stopVocabularyAudio();
 
   // Kiểm tra Web Speech API và giọng đọc tiếng Nhật
@@ -281,7 +295,7 @@ function playVocabularyAudio(text, reading, btn) {
     utter.onend = doneSpeaking;
     utter.onerror = (e) => {
       // Nếu Web Speech API bị lỗi hoặc gián đoạn, tự động thử phát bằng Fallback Audio
-      if (e && e.error !== "canceled") {
+      if (e && e.error !== "canceled" && e.error !== "interrupted") {
         playOnlineFallbackAudio(toSpeak, btn);
       } else {
         doneSpeaking();
@@ -292,7 +306,21 @@ function playVocabularyAudio(text, reading, btn) {
     const approxDurationMs = Math.max(1500, toSpeak.length * 350);
     speechWatchdogTimer = setTimeout(doneSpeaking, approxDurationMs + 1000);
 
-    window.speechSynthesis.speak(utter);
+    const startSpeak = () => {
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        playOnlineFallbackAudio(toSpeak, btn);
+      }
+    };
+
+    // Chromium/Edge hay nuốt âm đầu nếu gọi speak() ngay sau cancel() trong cùng 1 tick
+    if (wasActive) {
+      setTimeout(startSpeak, 40);
+    } else {
+      startSpeak();
+    }
   } catch (_) {
     playOnlineFallbackAudio(toSpeak, btn);
   }
@@ -309,8 +337,9 @@ function playJapaneseSpeech(text, btn = null) {
  * Helper tạo thẻ HTML cho nút phát âm chuẩn hóa
  */
 function renderSpeakerBtnHtml(jp, reading, extraClass = "") {
-  const safeJp = (jp || "").replace(/"/g, "&quot;");
-  const safeReading = (reading || "").replace(/"/g, "&quot;");
+  const escAttr = (v) => (v || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const safeJp = escAttr(jp);
+  const safeReading = escAttr(reading);
   return `<button type="button" class="speak-btn ${extraClass}" onclick="event.stopPropagation(); playVocabularyAudio('${safeJp}', '${safeReading}', this);" title="Nghe phát âm chuẩn Tokyo" aria-label="Nghe phát âm ${safeJp}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>`;
 }
 

@@ -11,7 +11,7 @@ function playJapaneseSpeech(text, btn = null) {
     playVocabularyAudio(text, null, btn);
   } else if (window.speechSynthesis) {
     window.speechSynthesis.cancel();
-    const clean = (text || "").replace(/\([^)]*\)/g, "").replace(/（[^）]*）/g, "");
+    const clean = (text || "").replace(/\[[^\]]*\]/g, "").replace(/［[^］]*］/g, "").replace(/\([^)]*\)/g, "").replace(/（[^）]*）/g, "").replace(/・/g, "").trim();
     const u = new SpeechSynthesisUtterance(clean);
     u.lang = "ja-JP";
     u.rate = 0.88;
@@ -550,7 +550,7 @@ function renderLesson(id, preserveScroll = false) {
               ${k.compounds && k.compounds.length ? `
                 <div class="kanji-compounds">
                   ${k.compounds.map(c => `
-                    <div class="kanji-comp-chip" onclick="event.stopPropagation(); playVocabularyAudio('${c.word}', '${c.reading}', this);" title="Bấm để nghe">
+                    <div class="kanji-comp-chip" onclick="event.stopPropagation(); playVocabularyAudio('${(c.word || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;")}', '${(c.reading || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;")}', this);" title="Bấm để nghe">
                       <span class="jp"><strong>${c.word}</strong> (${c.reading})</span> — ${c.meaning}
                     </div>
                   `).join("")}
