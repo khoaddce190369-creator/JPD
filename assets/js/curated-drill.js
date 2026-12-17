@@ -47,6 +47,17 @@ function cdEsc(str) {
 
 function cdLoadProgress() {
   try {
+    // Auto-migrate legacy key from v1.0/v1.1 if user pasted into curated-drill before fix
+    const legacyKey = (localStorage.getItem("jpd123_gemini_api_key") || "").trim();
+    if (legacyKey) {
+      const currentKey = typeof getGeminiApiKey === "function" ? getGeminiApiKey() : (localStorage.getItem("jpd123_gemini_key") || "").trim();
+      if (!currentKey) {
+        if (typeof setGeminiApiKey === "function") setGeminiApiKey(legacyKey);
+        else localStorage.setItem("jpd123_gemini_key", legacyKey);
+      }
+      localStorage.removeItem("jpd123_gemini_api_key");
+    }
+
     const raw = localStorage.getItem(CD_STORAGE_KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
@@ -429,14 +440,21 @@ async function gradeCuratedWithAI(q, userRaw) {
     if (!fb || typeof fb.score === "undefined") {
       throw new Error("Phản hồi AI không đúng định dạng chấm điểm.");
     }
-    const passed = !!fb.passed || Number(fb.score) >= 7;
+    const errs = Array.isArray(fb.errors) ? fb.errors.filter(Boolean) : [];
+    const passed = (typeof fb.passed === "boolean" ? fb.passed : Number(fb.score) >= 7) && Number(fb.score) >= 7 && errs.length === 0;
+    const detailParts = [];
+    if (fb.grammarCheck) detailParts.push(fb.grammarCheck);
+    if (errs.length) detailParts.push("Lỗi cần sửa: " + errs.join("; "));
+    if (fb.explanationVi) detailParts.push(fb.explanationVi);
+    const detailsText = detailParts.join(" — ") || fb.feedback || fb.comment || fb.explanation || "Đã chấm xong bằng Gemini AI.";
+
     cdState.lastResult = {
       mode: "ai",
       passed,
       score: Number(fb.score) || (passed ? 8 : 5),
       headline: passed ? `AI xác nhận ĐẠT (${fb.score}/10)` : `AI chấm chưa đạt (${fb.score}/10)`,
-      details: fb.feedback || fb.comment || fb.explanation || "Đã chấm xong bằng Gemini AI.",
-      aiCorrected: fb.correctedJp || fb.sampleJp || "",
+      details: detailsText,
+      aiCorrected: fb.suggestedAnswer || fb.correctedJp || fb.sampleJp || "",
       missingTokens: [],
       model: res.model || "Gemini"
     };
@@ -897,8 +915,10 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
   if (saveKeyBtn) {
     saveKeyBtn.onclick = () => {
       const val = (document.getElementById("cdKeyInput")?.value || "").trim();
-      if (typeof saveGeminiApiKey === "function") saveGeminiApiKey(val);
-      else localStorage.setItem("jpd123_gemini_api_key", val);
+      if (typeof setGeminiApiKey === "function") setGeminiApiKey(val);
+      else if (val) localStorage.setItem("jpd123_gemini_key", val);
+      else localStorage.removeItem("jpd123_gemini_key");
+      try { localStorage.removeItem("jpd123_gemini_api_key"); } catch (_) {}
       cdState.showKeyBox = false;
       if (typeof showToast === "function") showToast(val ? "Đã lưu Gemini API Key!" : "Đã xóa API Key.", "success");
       renderCuratedDrill();
