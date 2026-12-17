@@ -4451,6 +4451,7 @@ const LESSONS = [
         17,
         18,
         19,
+        20,
         21,
         22,
         23,
@@ -5403,6 +5404,7 @@ const LESSONS = [
     "speakingCurated": {
       "readingNos": [
         21,
+        22,
         23
       ],
       "talkingNos": [
@@ -6285,7 +6287,8 @@ const LESSONS = [
     "speakingCurated": {
       "readingNos": [
         1,
-        22,
+        2,
+        9,
         24,
         25,
         26,
@@ -10172,7 +10175,15 @@ const SPEAKING_DATA = {
           },
           "no": 3
         }
-      ]
+      ],
+      "image": {
+        "src": "assets/speaking/image_10.png",
+        "webp": "assets/speaking/image_10.webp",
+        "w": 335,
+        "h": 222,
+        "alt": "Tranh gợi ý JPD123 — bộ câu hỏi 20: Hôm qua bạn có đi đâu không? (đọc sách ở nhà)",
+        "avif": "Speaking/jpd123/image_10.avif"
+      }
     },
     {
       "no": 21,
