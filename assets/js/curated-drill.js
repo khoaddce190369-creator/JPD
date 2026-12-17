@@ -1711,9 +1711,9 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
       }
 
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        if (cdState.isGradingAi) return;
-        // If user is actively typing inside textarea, allow arrow keys to move caret unless textarea is empty or Alt is held
-        if (isAnswerBox && target.value.trim().length > 0 && !e.altKey) return;
+        if (cdState.isGradingAi || e.altKey) return;
+        // If user is actively typing inside textarea, allow arrow keys to move caret unless textarea is empty or Ctrl is held
+        if (isAnswerBox && target.value.trim().length > 0 && !e.ctrlKey) return;
         e.preventDefault();
         if (cdState.retryMode) {
           if (e.key === "ArrowRight") {
