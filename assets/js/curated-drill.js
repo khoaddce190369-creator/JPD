@@ -929,6 +929,61 @@ function cdAdvanceRetryAfterPass(qid) {
   if (inp) inp.focus();
 }
 
+function cdOrderRoundRobinByGrammar(list, chunkSize = 2) {
+  if (!Array.isArray(list) || list.length <= 2) return [...list];
+
+  // Collect canonical grammar order (L4-g0..L7-g8) from LESSONS so rounds follow syllabus order
+  const canonicalKeys = [];
+  if (typeof LESSONS !== "undefined") {
+    [4, 5, 6, 7].forEach(lid => {
+      const L = LESSONS.find(x => x.id === lid);
+      if (L && Array.isArray(L.grammar)) {
+        L.grammar.forEach((_, gi) => canonicalKeys.push(`L${lid}-g${gi}`));
+      }
+    });
+  }
+
+  const buckets = new Map();
+  canonicalKeys.forEach(k => buckets.set(k, []));
+
+  // Assign each question to a grammar bucket (pure display ordering; never mutates question data).
+  // If a question spans multiple grammarUids, prefer an under-filled grammar so every grammar gets its turn.
+  list.forEach(q => {
+    const uids = Array.isArray(q.grammarUids) && q.grammarUids.length ? q.grammarUids : [q.grammarLabel || "other"];
+    let chosen = uids[0];
+    if (uids.length > 1) {
+      let bestLen = (buckets.get(chosen) || []).length;
+      for (let i = 1; i < uids.length; i++) {
+        const len = (buckets.get(uids[i]) || []).length;
+        if (len < bestLen) {
+          chosen = uids[i];
+          bestLen = len;
+        }
+      }
+    }
+    if (!buckets.has(chosen)) buckets.set(chosen, []);
+    buckets.get(chosen).push(q);
+  });
+
+  // Round-robin: take up to `chunkSize` (2) questions per grammar per round, then repeat until exhausted
+  const activeQueues = [...buckets.values()].filter(arr => arr.length > 0);
+  const ordered = [];
+  let remaining = true;
+  while (remaining) {
+    remaining = false;
+    for (const qArr of activeQueues) {
+      if (qArr.length > 0) {
+        const take = Math.min(chunkSize, qArr.length);
+        for (let k = 0; k < take; k++) {
+          ordered.push(qArr.shift());
+        }
+        if (qArr.length > 0) remaining = true;
+      }
+    }
+  }
+  return ordered;
+}
+
 function cdGetFilteredQuestions() {
   const bank = typeof CURATED_DRILL_BANK !== "undefined" ? CURATED_DRILL_BANK : [];
   if (cdState.retryMode) {
@@ -964,7 +1019,11 @@ function cdGetFilteredQuestions() {
     if (ordered.length === list.length) {
       const idxMap = new Map(ordered.map((id, i) => [id, i]));
       list = [...list].sort((a, b) => (idxMap.get(a.id) ?? 9999) - (idxMap.get(b.id) ?? 9999));
+    } else {
+      list = cdOrderRoundRobinByGrammar(list, 2);
     }
+  } else {
+    list = cdOrderRoundRobinByGrammar(list, 2);
   }
   return list;
 }
@@ -1356,7 +1415,7 @@ function renderCuratedDrill() {
   const isFlagged = activeQ ? cdState.wrongIds.has(activeQ.id) : false;
 
   main.innerHTML = `
-    <div class="page">
+    <div class="page cd-page">
       <div class="card cd-hero-card">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
           <div>
@@ -1446,8 +1505,8 @@ function renderCuratedDrill() {
                 <option value="done" ${cdState.filterStatus === "done" ? "selected" : ""}>Đã xong (${totalDone})</option>
               </select>
 
-              <button type="button" class="btn btn-xs ${cdState.orderMode === "shuffle" ? "btn-primary" : "btn-secondary"}" id="cdOrderBtn" title="Đổi thứ tự câu hỏi">
-                ${cdState.orderMode === "shuffle" ? "Đang xáo trộn" : "Tuần tự A–Z"}
+              <button type="button" class="btn btn-xs ${cdState.orderMode === "shuffle" ? "btn-primary" : "btn-secondary"}" id="cdOrderBtn" title="Xoay vòng 2 câu mỗi mẫu ngữ pháp rồi lặp lại, hoặc xáo trộn ngẫu nhiên">
+                ${cdState.orderMode === "shuffle" ? "Đang xáo trộn" : "Xoay vòng 2 câu/NP"}
               </button>
             </div>
           </div>
@@ -1729,6 +1788,29 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
     gradeCuratedWithAI(activeQ, val);
   };
 
+  const navigateByArrow = (dir) => {
+    if (cdState.isGradingAi) return;
+    if (cdState.retryMode) {
+      if (dir > 0) {
+        if (cdState.lastResult && cdState.lastResult.passed) {
+          cdAdvanceRetryAfterPass(activeQ.id);
+        } else if (filtered.length > 1) {
+          const nextIdx = (activeIdx + 1) % filtered.length;
+          cdGoToQuestion(filtered[nextIdx].id);
+        }
+      } else if (dir < 0 && filtered.length > 1) {
+        const prevIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+        cdGoToQuestion(filtered[prevIdx].id);
+      }
+      return;
+    }
+    if (dir < 0 && activeIdx > 0) {
+      cdGoToQuestion(filtered[activeIdx - 1].id);
+    } else if (dir > 0 && activeIdx < filtered.length - 1) {
+      cdGoToQuestion(filtered[activeIdx + 1].id);
+    }
+  };
+
   if (inputEl) {
     inputEl.oninput = () => { cdState.lastInput = inputEl.value; };
     inputEl.onkeydown = (e) => {
@@ -1738,17 +1820,26 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
         if (cdState.isGradingAi) return;
         if (cdState.gradeMode === "ai") submitAiChat();
         else submitOfflineCard();
+        return;
+      }
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey) {
+        if (e.ctrlKey || e.metaKey || inputEl.value.trim().length === 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          navigateByArrow(e.key === "ArrowLeft" ? -1 : 1);
+        }
       }
     };
   }
 
   // Global keyboard shortcuts for Curated Drill tab:
   // - Shift + Enter: submit & grade (works even if focus is outside textarea)
-  // - ArrowLeft / ArrowRight: jump to previous / next question (safe with IME & text editing)
+  // - ArrowLeft / ArrowRight (or Ctrl + ArrowLeft / Ctrl + ArrowRight anywhere): jump to previous / next question
   window._cdKeyCtx = {
     filtered,
     activeIdx,
     activeQ,
+    navigateByArrow,
     submit: () => {
       if (cdState.isGradingAi) return;
       if (cdState.gradeMode === "ai") submitAiChat();
@@ -1759,7 +1850,9 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
     window._cdGlobalKeyBound = true;
     document.addEventListener("keydown", (e) => {
       if (e.isComposing || e.keyCode === 229) return;
-      const pageEl = typeof document.querySelector === "function" ? document.querySelector(".cd-page") : null;
+      const pageEl = typeof document.querySelector === "function"
+        ? document.querySelector(".cd-page, .cd-hero-card")
+        : null;
       if (!pageEl) return; // only active when Curated Drill tab is open
       const ctx = window._cdKeyCtx;
       if (!ctx || !ctx.activeQ) return;
@@ -1779,30 +1872,11 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
 
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         if (cdState.isGradingAi || e.altKey) return;
-        // If user is actively typing inside textarea, allow arrow keys to move caret unless textarea is empty or Ctrl is held
-        if (isAnswerBox && target.value.trim().length > 0 && !e.ctrlKey) return;
+        if (isAnswerBox) return; // already handled cleanly in inputEl.onkeydown
         e.preventDefault();
-        if (cdState.retryMode) {
-          if (e.key === "ArrowRight") {
-            if (cdState.lastResult && cdState.lastResult.passed) {
-              cdAdvanceRetryAfterPass(ctx.activeQ.id);
-            } else if (cdState.retryQueue.length > 1) {
-              const nextIdx = (ctx.activeIdx + 1) % ctx.filtered.length;
-              cdGoToQuestion(ctx.filtered[nextIdx].id);
-            }
-          } else if (e.key === "ArrowLeft" && ctx.filtered.length > 1) {
-            const prevIdx = (ctx.activeIdx - 1 + ctx.filtered.length) % ctx.filtered.length;
-            cdGoToQuestion(ctx.filtered[prevIdx].id);
-          }
-          return;
-        }
-        if (e.key === "ArrowLeft" && ctx.activeIdx > 0) {
-          cdGoToQuestion(ctx.filtered[ctx.activeIdx - 1].id);
-        } else if (e.key === "ArrowRight" && ctx.activeIdx < ctx.filtered.length - 1) {
-          cdGoToQuestion(ctx.filtered[ctx.activeIdx + 1].id);
-        }
+        ctx.navigateByArrow(e.key === "ArrowLeft" ? -1 : 1);
       }
-    });
+    }, true);
   }
 
   const offlineBtn = document.getElementById("cdGradeOfflineBtn");
