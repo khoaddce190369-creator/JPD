@@ -1,37 +1,39 @@
 /* ============================================================
    curated-drill.js — Tab Ôn Dịch Tổng Hợp (120 câu A–Z Bài 4–7)
    - Bộ 120 câu biên soạn sẵn phủ 100% 326 từ vựng & 35 ngữ pháp Bài 4–7
-   - Chấm Hybrid:
-     1. Offline thông minh tức thì (Kanji <-> Hiragana, chống bẫy ngữ pháp JPD123,
-        phân tích cụm từ khóa còn thiếu, chấp nhận mọi biến thể chuẩn)
-     2. Tùy chọn 1 click "Chấm sâu bằng Gemini AI" khi viết cách diễn đạt khác
-   - Chế độ Đánh dấu & Vòng lặp Ôn lại câu sai giống hệt Flashcard từ vựng:
-     + Tự động đánh dấu câu làm sai + cho phép bấm sao (★) đánh dấu thủ công
-     + Chế độ "Vòng lặp câu sai": đưa câu chưa thuộc xuống cuối hàng chờ để
-       tự động quay lại cho đến khi làm đúng 100%
+   - 2 Chế độ làm bài tách biệt rõ ràng:
+     1. Chế độ Chấm bằng AI (Gemini AI): giao diện thẻ gọn, bấm Enter gửi
+        thẳng Gemini AI chấm ngữ nghĩa linh hoạt
+     2. Chế độ Chấm Offline (Chat tự nhiên như ChatGPT): khung hội thoại
+        Sensei <-> Học viên, tự động phân tích sâu lỗi chính tả (dakuten,
+        trường âm, xúc âm っ, Katakana), sai trợ từ, sai thể chia, thiếu từ
+        vựng mục tiêu và đưa góp ý khắc phục tự nhiên
+   - Tích hợp Đánh dấu ★ & Vòng lặp Ôn lại câu sai giống Flashcard
    ============================================================ */
 
 const CD_STORAGE_KEY = "jpd123_curated_drill_v1";
 
 const cdState = {
+  gradeMode: "offline",  // "ai" | "offline"
   filterLesson: "all",   // "all" | "4" | "5" | "6" | "7"
   filterGrammar: "all",  // "all" | "L4-g0" ...
   filterStatus: "all",   // "all" | "todo" | "wrong" | "done"
   orderMode: "seq",      // "seq" | "shuffle"
   shuffledIds: [],
-  sessionQueue: [],      // live queue for requeueing missed cards in normal mode
-  retryMode: false,      // true = Flashcard-style spaced retry loop on reviewIds
-  retryQueue: [],        // ordered queue of IDs remaining in current retry round
+  sessionQueue: [],
+  retryMode: false,
+  retryQueue: [],
   retryDoneCount: 0,
   retryTotalStart: 0,
   currentId: "L4-01",
   completedIds: new Set(),
-  wrongIds: new Set(),   // review/flagged IDs (kept as wrongIds for backward compatibility)
+  wrongIds: new Set(),
   lastInput: "",
-  lastResult: null,      // { mode: "offline"|"ai", passed, score, headline, details, missingTokens, model }
+  lastResult: null,
   revealAnswer: false,
   isGradingAi: false,
-  showKeyBox: false
+  showKeyBox: false,
+  chatThreads: {}        // { [qid]: Array<{ role: "assistant"|"user", kind: "prompt"|"answer"|"feedback"|"hint"|"solution", ... }> }
 };
 
 let _cdKanjiMapCache = null;
@@ -47,7 +49,7 @@ function cdEsc(str) {
 
 function cdLoadProgress() {
   try {
-    // Auto-migrate legacy key from v1.0/v1.1 if user pasted into curated-drill before fix
+    // Auto-migrate legacy key from v1.0/v1.1
     const legacyKey = (localStorage.getItem("jpd123_gemini_api_key") || "").trim();
     if (legacyKey) {
       const currentKey = typeof getGeminiApiKey === "function" ? getGeminiApiKey() : (localStorage.getItem("jpd123_gemini_key") || "").trim();
@@ -61,6 +63,7 @@ function cdLoadProgress() {
     const raw = localStorage.getItem(CD_STORAGE_KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
+    if (saved.gradeMode === "ai" || saved.gradeMode === "offline") cdState.gradeMode = saved.gradeMode;
     if (Array.isArray(saved.completedIds)) cdState.completedIds = new Set(saved.completedIds);
     if (Array.isArray(saved.wrongIds)) cdState.wrongIds = new Set(saved.wrongIds);
     if (saved.filterLesson) cdState.filterLesson = String(saved.filterLesson);
@@ -74,6 +77,7 @@ function cdLoadProgress() {
 function cdSaveProgress() {
   try {
     localStorage.setItem(CD_STORAGE_KEY, JSON.stringify({
+      gradeMode: cdState.gradeMode,
       completedIds: [...cdState.completedIds],
       wrongIds: [...cdState.wrongIds],
       filterLesson: cdState.filterLesson,
@@ -86,7 +90,7 @@ function cdSaveProgress() {
 }
 
 /* ============================================================
-   1. SMART JAPANESE NORMALIZER, GRAMMAR ANTI-TRAP & OFFLINE GRADER
+   1. SMART JAPANESE NORMALIZER & KANJI->KANA ENGINE
    ============================================================ */
 function cdBuildKanjiMap() {
   if (_cdKanjiMapCache) return _cdKanjiMapCache;
@@ -238,10 +242,8 @@ function cdNormalizeJp(raw) {
   s = s.replace(/(?:^|\s)[AB][:：]/g, " ");
   s = s.replace(/[\s\u3000。、．，,.?!？！・「」『』()（）\[\]［］〜~—–\-―…：:]/g, "");
 
-  // Normalize 方 in 〜方 (way of doing) vs 〜のほう (comparison) before Kanji map
   s = s.replace(/の方/g, "のほう");
   s = s.replace(/([ぁ-んァ-ヶ一-龯])方/g, "$1かた");
-  // Katakana country + 人 -> じん (e.g. ベトナム人 -> ベトナムじん)
   s = s.replace(/([ァ-ヶー]+)人/g, "$1じん");
 
   const map = cdBuildKanjiMap();
@@ -271,29 +273,200 @@ function cdNormalizeJp(raw) {
     if (s.includes(a)) s = s.split(a).join(b);
   }
   s = s.replace(/([はなペン])をにほん/g, "$1を2ほん");
-  // Normalize direction particle へ -> に ONLY before motion verbs (never mutates に -> へ!)
   s = s.replace(/へ(いき|き|かえり|いっ|きっ|かえっ)/g, "に$1");
   return s;
 }
 
+/* ============================================================
+   2. NATURAL OFFLINE JAPANESE DIAGNOSTIC ENGINE (ChatGPT-Style)
+   ============================================================ */
+function cdLevenshtein(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    const curr = [i];
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+    }
+    prev = curr;
+  }
+  return prev[n];
+}
+
+function cdStripDakuten(str) {
+  const map = {
+    が:"か",ぎ:"き",ぐ:"く",げ:"け",ご:"こ",
+    ざ:"さ",じ:"し",ず:"す",ぜ:"せ",ぞ:"そ",
+    だ:"た",ぢ:"ち",づ:"つ",で:"て",ど:"と",
+    ば:"は",び:"ひ",ぶ:"ふ",べ:"へ",ぼ:"ほ",
+    ぱ:"は",ぴ:"ひ",ぷ:"ふ",ぺ:"へ",ぽ:"ほ",
+    ガ:"カ",ギ:"キ",グ:"ク",ゲ:"ケ",ゴ:"コ",
+    ザ:"サ",ジ:"シ",ズ:"ス",ゼ:"セ",ゾ:"ソ",
+    ダ:"タ",ヂ:"チ",ヅ:"ツ",デ:"テ",ド:"ト",
+    バ:"ハ",ビ:"ヒ",ブ:"フ",ベ:"ヘ",ボ:"ホ",
+    パ:"ハ",ピ:"ヒ",プ:"フ",ペ:"ヘ",ポ:"ホ"
+  };
+  return String(str || "").replace(/[が-どば-ぽガ-ドバ-ポ]/g, ch => map[ch] || ch);
+}
+
+function cdKatakanaToHiragana(str) {
+  return String(str || "").replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
+function cdFindBestSubstrMatch(haystack, needle) {
+  if (!haystack || !needle || needle.length < 2) return null;
+  if (haystack.includes(needle)) return { match: needle, dist: 0 };
+  let best = null;
+  const minLen = Math.max(2, needle.length - 1);
+  const maxLen = Math.min(haystack.length, needle.length + 1);
+  const maxAllowed = needle.length <= 4 ? 1 : 2;
+  for (let len = minLen; len <= maxLen; len++) {
+    for (let i = 0; i <= haystack.length - len; i++) {
+      const sub = haystack.slice(i, i + len);
+      const d = cdLevenshtein(sub, needle);
+      const ratio = d / Math.max(sub.length, needle.length);
+      if (d > 0 && d <= maxAllowed && ratio <= 0.42 && (!best || d < best.dist)) {
+        best = { match: sub, dist: d };
+      }
+    }
+  }
+  return best;
+}
+
+function cdClassifyTypoKind(typed, expected) {
+  if (cdStripDakuten(typed) === cdStripDakuten(expected)) {
+    return "nhầm âm đục / bán đục (゛/゜)";
+  }
+  if (typed.replace(/[ういー]/g, "") === expected.replace(/[ういー]/g, "")) {
+    return "thiếu hoặc thừa trường âm (う / い / ー)";
+  }
+  if (typed.replace(/[っッ]/g, "") === expected.replace(/[っッ]/g, "")) {
+    return "thiếu hoặc thừa âm ngắt (っ / ッ)";
+  }
+  return "gõ nhầm chính tả";
+}
+
 function cdCheckGrammarTraps(rawUser, normUser) {
+  const traps = [];
   if (/あるいてで|歩いてで/.test(rawUser) || normUser.includes("あるいてで")) {
-    return "Lỗi ngữ pháp Bài 4: 「歩いて」 (đi bộ) KHÔNG dùng trợ từ 「で」!";
+    traps.push("Lỗi ngữ pháp Bài 4: 「歩いて」(đi bộ) KHÔNG đi kèm trợ từ 「で」 — chỉ viết 「あるいて 10分です」.");
   }
   if (/いいくない|いくない|いいかった/.test(rawUser) || /いいくない|いくない|いいかった/.test(normUser)) {
-    return "Lỗi bất quy tắc tính từ 「いい」: phủ định là 「よくない」, quá khứ là 「よかった」!";
+    traps.push("Lỗi bất quy tắc tính từ 「いい」: phủ định phải chia thành 「よくないです」, quá khứ là 「よかったです」.");
   }
   if (/をすき|を好き|をきらい|を嫌い|をほしい|をわかり/.test(rawUser) || /を(すき|きらい|ほしい|わかり)/.test(normUser)) {
-    return "Lỗi trợ từ: 「好き / 嫌い / ほしい / わかります」 phải đi với trợ từ 「が」 (không dùng 「を」)!";
+    traps.push("Sai trợ từ: 「好き / 嫌い / ほしい / わかります」 luôn đi với trợ từ 「が」 (không dùng 「を」).");
   }
   if (/まだ[^。]*ませんでした/.test(rawUser)) {
-    return "Lỗi ngữ pháp Bài 6: phủ định cho 「もう〜ましたか」 dùng 「いいえ、まだです」 (không dùng 「まだ〜ませんでした」)!";
+    traps.push("Lỗi ngữ pháp Bài 6: trả lời phủ định cho 「もう〜ましたか」 dùng 「いいえ、まだです」 (không nói 「まだ〜ませんでした」).");
   }
   if (/(いいてください|あらいて|おって|はこって|おくんで|書って|聞って|読って|飲って|遊って|呼って|運って|急って|立いて|待いて|洗いて|買いて|ひって|うたいて|すわいて|いそって|よって|きってくださ)/.test(rawUser) &&
       !/(きってください|切ってください)/.test(rawUser)) {
-    return "Lỗi chia thể て động từ nhóm 1 — hãy kiểm tra lại bảng quy tắc thể て (い・ち・り➔って, み・に・び➔んで, き➔いて, ぎ➔いで, 行きます➔行って)!";
+    traps.push("Sai cách chia thể て động từ nhóm 1 — nhớ quy tắc: い・ち・り➔って, み・に・び➔んで, き➔いて (行きます➔行って), ぎ➔いで, し➔して.");
   }
-  return null;
+  return traps;
+}
+
+function cdBuildDetailedDiagnostics(q, rawUser, normUser, normRefs, missingTokens) {
+  const errors = [];
+  const tips = [];
+  const goodPoints = [];
+
+  // 1. Check Katakana loanwords written in Hiragana
+  const refKatakanaWords = [...new Set((q.jp.match(/[\u30A1-\u30FAー]{2,}/g) || []))];
+  refKatakanaWords.forEach(kw => {
+    const hiraKw = cdKatakanaToHiragana(kw);
+    if (!rawUser.includes(kw) && rawUser.includes(hiraKw)) {
+      errors.push(`Từ ngoại lai viết nhầm sang Hiragana: bạn gõ 「${hiraKw}」, chuẩn phải viết bằng Katakana là 「${kw}」.`);
+    }
+  });
+
+  // 2. Check missing or misspelled target keyTokens with typo classification (dakuten, long vowel, small tsu)
+  const keyGroups = Array.isArray(q.keyTokens) ? q.keyTokens : [];
+  keyGroups.forEach(group => {
+    const matched = group.some(tok => {
+      const nt = cdNormalizeJp(tok);
+      return nt && (normUser.includes(nt) || rawUser.includes(tok));
+    });
+    if (matched) {
+      goodPoints.push(group[0]);
+      return;
+    }
+    const expectedNorm = cdNormalizeJp(group[0]);
+    const near = cdFindBestSubstrMatch(normUser, expectedNorm);
+    if (near) {
+      const kind = cdClassifyTypoKind(near.match, expectedNorm);
+      errors.push(`Cụm 「${group[0]}」 bị ${kind}: bạn viết 「${near.match}」 → sửa thành 「${group[0]}」.`);
+    } else {
+      // Check if it's a missing vocab word and attach Vietnamese meaning
+      const vocabHints = cdResolveVocabHints(q);
+      const vHit = vocabHints.find(v => {
+        const nr = cdNormalizeJp(v.reading || v.jp);
+        return nr && (expectedNorm.includes(nr) || nr.includes(expectedNorm));
+      });
+      if (vHit) {
+        errors.push(`Thiếu hoặc dùng sai từ/cụm trọng tâm 「${group[0]}」 (từ vựng: ${vHit.jp} — ${vHit.vi}).`);
+      } else {
+        errors.push(`Thiếu hoặc chưa khớp cụm trọng tâm 「${group[0]}」.`);
+      }
+    }
+  });
+
+  // 3. Check missing target vocabulary items not already mentioned
+  const vocabHints = cdResolveVocabHints(q);
+  const missingVocabs = [];
+  vocabHints.forEach(v => {
+    const cleanR = cdNormalizeJp((v.reading || v.jp || "").split("/")[0]);
+    const stem = cleanR.endsWith("ます") && cleanR.length > 2 ? cleanR.slice(0, -3) : (cleanR.endsWith("い") && cleanR.length > 2 ? cleanR.slice(0, -1) : cleanR);
+    if (stem && stem.length >= 2 && !normUser.includes(stem)) {
+      const alreadyMentioned = errors.some(e => e.includes(v.jp) || (v.reading && e.includes(v.reading)));
+      if (!alreadyMentioned) {
+        missingVocabs.push(`「${v.jp}」 (${v.vi})`);
+      }
+    }
+  });
+  if (missingVocabs.length > 0 && missingVocabs.length <= 4) {
+    errors.push(`Thiếu từ vựng mục tiêu của bài: ${missingVocabs.join(", ")}.`);
+  }
+
+  // 4. Sentence structure / tense / polarity / question checks
+  if (q.vi.includes("?") && !rawUser.includes("か")) {
+    errors.push("Câu đề bài có ý hỏi (?) nhưng câu của bạn đang thiếu trợ từ nghi vấn 「か」.");
+  }
+  if (/ました/.test(q.kana) && !/ました|でした|かった/.test(normUser)) {
+    errors.push("Đề bài ở thì quá khứ — bạn cần chia đuôi về quá khứ (〜ました / 〜かった / 〜でした).");
+  }
+  if (/ませんか/.test(q.kana) && !/ませんか/.test(normUser)) {
+    errors.push("Câu rủ rê lịch sự Bài 6 cần dùng đuôi 「Vませんか」.");
+  }
+  if (/ましょう/.test(q.kana) && /ましょ(?!う)/.test(rawUser)) {
+    const already = errors.some(e => e.includes("いきましょう") || e.includes("ましょう"));
+    if (!already) errors.push("Thiếu trường âm 「う」 ở đuôi 「〜ましょう」 (bạn viết 「ましょ」 thay vì 「ましょう」).");
+  }
+  if (/ています/.test(q.kana) && !/ています/.test(normUser)) {
+    errors.push("Hành động đang diễn ra (Bài 7) cần chia dạng 「Vています」.");
+  }
+  if (/てください/.test(q.kana) && !/てください/.test(normUser)) {
+    errors.push("Câu nhờ vả/yêu cầu (Bài 7) cần dùng mẫu 「Vてください」.");
+  }
+
+  // 5. Length / clause completeness check
+  const refClauses = q.jp.split(/[。—]/).map(s => s.trim()).filter(Boolean);
+  const userClauses = rawUser.split(/[。．.!！?？\n]/).map(s => s.trim()).filter(Boolean);
+  if (refClauses.length >= 2 && normUser.length < normRefs[0].length * 0.65) {
+    tips.push(`Đề bài có ${refClauses.length} ý/vế câu — hãy kiểm tra xem bạn có dịch sót vế nào không (hiện câu của bạn khá ngắn so với đề).`);
+  }
+  if (q.note) {
+    tips.push(`Ghi nhớ trọng tâm: ${q.note}`);
+  }
+  if (goodPoints.length > 0 && errors.length > 0) {
+    tips.unshift(`Điểm làm tốt: bạn đã dùng đúng ${goodPoints.slice(0, 3).map(g => `「${g}」`).join(", ")}. Chỉ cần chỉnh lại các lỗi trên là đạt trọn điểm!`);
+  }
+
+  return { errors, tips, goodPoints };
 }
 
 function cdDiceSimilarity(a, b) {
@@ -321,37 +494,57 @@ function cdDiceSimilarity(a, b) {
 function gradeCuratedOffline(q, userRaw) {
   const trimmed = String(userRaw || "").trim();
   if (!trimmed) {
-    return { mode: "offline", passed: false, score: 0, headline: "Bạn chưa nhập câu tiếng Nhật.", details: "Hãy gõ bản dịch tiếng Nhật rồi bấm Chấm ngay.", missingTokens: [] };
+    return {
+      mode: "offline", passed: false, score: 0,
+      headline: "Bạn chưa nhập câu tiếng Nhật.",
+      details: "Hãy gõ bản dịch tiếng Nhật rồi bấm Gửi để mình chấm nhé.",
+      errors: [], tips: ["Bạn có thể mở mục Gợi ý từ vựng nếu quên từ."], goodPoints: [], missingTokens: []
+    };
   }
   if (!/[\u3040-\u30FF\u4E00-\u9FAF]/.test(trimmed)) {
-    return { mode: "offline", passed: false, score: 0, headline: "Hãy gõ bằng tiếng Nhật (Hiragana / Katakana / Kanji).", details: "Câu trả lời cần dùng ký tự tiếng Nhật thay vì chữ Latin/Romaji.", missingTokens: [] };
+    return {
+      mode: "offline", passed: false, score: 0,
+      headline: "Hãy nhập bằng chữ tiếng Nhật (Hiragana / Katakana / Kanji).",
+      details: "Hệ thống cần câu tiếng Nhật thay vì chữ Romaji/Latin để kiểm tra chính tả và trợ từ.",
+      errors: ["Chưa dùng bộ gõ tiếng Nhật (Hiragana / Katakana / Kanji)."],
+      tips: ["Bật bộ gõ tiếng Nhật (IME) rồi gõ lại câu dịch nhé."],
+      goodPoints: [], missingTokens: []
+    };
   }
 
   const normUser = cdNormalizeJp(trimmed);
-  const trapMsg = cdCheckGrammarTraps(trimmed, normUser);
-  if (trapMsg) {
-    return { mode: "offline", passed: false, score: 4, headline: "Phát hiện lỗi ngữ pháp trọng tâm!", details: trapMsg, missingTokens: [] };
-  }
-
+  const traps = cdCheckGrammarTraps(trimmed, normUser);
   const stripLeadWatashi = (s) => s.replace(/^わたしは/, "");
   const refList = [q.jp, q.kana, ...(q.accepts || [])].filter(Boolean);
   const normRefs = [...new Set(refList.map(cdNormalizeJp))];
+
+  if (traps.length > 0) {
+    return {
+      mode: "offline", passed: false, score: 4,
+      headline: "Phát hiện lỗi ngữ pháp trọng tâm! (4/10)",
+      details: traps[0],
+      errors: traps,
+      tips: [q.note || "Hãy sửa lại điểm ngữ pháp bị bẫy rồi gửi lại để mình kiểm tra nhé."],
+      goodPoints: [], missingTokens: []
+    };
+  }
 
   // 1. Exact normalized match
   for (const nr of normRefs) {
     if (normUser === nr || stripLeadWatashi(normUser) === stripLeadWatashi(nr)) {
       return {
-        mode: "offline",
-        passed: true,
-        score: 10,
+        mode: "offline", passed: true, score: 10,
         headline: "Chính xác hoàn hảo! (10/10)",
-        details: q.note || "Bạn đã dùng đúng từ vựng và cấu trúc ngữ pháp của bài.",
+        details: q.note || "Bạn đã dùng đúng hoàn toàn từ vựng, trợ từ và cấu trúc ngữ pháp của bài.",
+        errors: [],
+        tips: [q.note ? `Điểm ngữ pháp đã nắm vững: ${q.note}` : "Phản xạ rất tốt — bạn có thể chuyển sang câu tiếp theo ngay!"],
+        goodPoints: (q.keyTokens || []).map(g => g[0]),
         missingTokens: []
       };
     }
   }
 
-  // 2. Key tokens & similarity check
+  // 2. Key tokens & similarity
   const missingTokens = [];
   const keyGroups = Array.isArray(q.keyTokens) ? q.keyTokens : [];
   keyGroups.forEach(group => {
@@ -371,29 +564,40 @@ function gradeCuratedOffline(q, userRaw) {
 
   if (missingTokens.length === 0 && bestSim >= 0.90) {
     return {
-      mode: "offline",
-      passed: true,
-      score: 9,
-      headline: "Đúng ý & đủ ngữ pháp trọng tâm! (9/10)",
-      details: "Câu của bạn hơi khác câu mẫu một chút nhưng đã đủ toàn bộ từ khóa và cấu trúc bài. Hãy đối chiếu thêm đáp án chuẩn bên dưới.",
+      mode: "offline", passed: true, score: 9,
+      headline: "Rất tốt — đúng ý & đủ ngữ pháp trọng tâm! (9/10)",
+      details: "Câu của bạn hơi khác câu mẫu một chút nhưng đã đủ toàn bộ từ khóa và cấu trúc bài.",
+      errors: [],
+      tips: [q.note ? `Lưu ý thêm: ${q.note}` : "Hãy xem qua đáp án chuẩn bên dưới để so sánh cách diễn đạt tự nhiên nhất."],
+      goodPoints: (q.keyTokens || []).map(g => g[0]),
       missingTokens: []
     };
   }
 
+  const diag = cdBuildDetailedDiagnostics(q, trimmed, normUser, normRefs, missingTokens);
   const pct = Math.round(bestSim * 100);
-  const score = Math.max(1, Math.min(7, Math.round(bestSim * 8) - (missingTokens.length > 0 ? 1 : 0)));
-  let details = "";
-  if (missingTokens.length > 0) {
-    details = `Chưa thấy hoặc sai cụm trọng tâm: ${missingTokens.map(t => `「${t}」`).join(", ")}. `;
-  }
-  details += `Độ khớp với đáp án mẫu: ${pct}%. Bạn có thể sửa lại, bấm "Chấm sâu bằng AI" nếu diễn đạt cách khác, hoặc đưa xuống cuối hàng chờ để quay lại ôn sau.`;
+  const rawScore = Math.round(bestSim * 8.5) - Math.min(3, Math.floor(diag.errors.length / 2));
+  const score = Math.max(1, Math.min(7, rawScore));
+
+  let headline = "";
+  if (score >= 7 || pct >= 82) headline = `Gần đúng rồi — chỉ cần sửa vài chi tiết nhỏ! (${score}/10)`;
+  else if (score >= 5) headline = `Đã nắm được ý chính, nhưng còn vài lỗi cần chỉnh (${score}/10)`;
+  else headline = `Chưa khớp đúng từ vựng / cấu trúc bài (${score}/10)`;
+
+  const summary = diag.errors.length
+    ? diag.errors[0]
+    : `Câu của bạn khớp khoảng ${pct}% so với đáp án chuẩn — hãy kiểm tra lại trợ từ, thứ tự vế hoặc đuôi chia động từ/tính từ.`;
 
   return {
     mode: "offline",
     passed: false,
     score,
-    headline: missingTokens.length === 0 ? "Gần đúng rồi — hãy kiểm tra lại trợ từ / chia đuôi!" : "Chưa khớp đủ từ vựng / ngữ pháp mục tiêu",
-    details,
+    headline,
+    details: summary,
+    errors: diag.errors,
+    tips: diag.tips,
+    goodPoints: diag.goodPoints,
+    similarityPct: pct,
     missingTokens
   };
 }
@@ -403,7 +607,7 @@ async function gradeCuratedWithAI(q, userRaw) {
   if (!apiKey) {
     cdState.showKeyBox = true;
     renderCuratedDrill();
-    if (typeof showToast === "function") showToast("Hãy dán Gemini API Key ở thanh trên để dùng Chấm sâu bằng AI.", "warning");
+    if (typeof showToast === "function") showToast("Hãy dán Gemini API Key ở thanh trên để dùng Chế độ Chấm bằng AI.", "warning");
     return;
   }
   if (typeof callGeminiWithFallback !== "function" || typeof buildDrillGraderPayload !== "function") {
@@ -454,6 +658,8 @@ async function gradeCuratedWithAI(q, userRaw) {
       score: Number(fb.score) || (passed ? 8 : 5),
       headline: passed ? `AI xác nhận ĐẠT (${fb.score}/10)` : `AI chấm chưa đạt (${fb.score}/10)`,
       details: detailsText,
+      errors: errs,
+      tips: fb.explanationVi ? [fb.explanationVi] : [],
       aiCorrected: fb.suggestedAnswer || fb.correctedJp || fb.sampleJp || "",
       missingTokens: [],
       model: res.model || "Gemini"
@@ -473,14 +679,41 @@ async function gradeCuratedWithAI(q, userRaw) {
 }
 
 /* ============================================================
-   2. FLASHCARD-STYLE RETRY QUEUE, FILTERING & NAVIGATION
+   3. CHAT THREAD HELPERS (FOR CHATGPT-STYLE OFFLINE MODE)
+   ============================================================ */
+function cdEnsureChatThread(q) {
+  if (!q) return [];
+  if (!cdState.chatThreads[q.id] || !cdState.chatThreads[q.id].length) {
+    cdState.chatThreads[q.id] = [
+      { role: "assistant", kind: "prompt", qid: q.id }
+    ];
+  }
+  return cdState.chatThreads[q.id];
+}
+
+function cdPushOfflineChatTurn(q, userRaw) {
+  const thread = cdEnsureChatThread(q);
+  thread.push({ role: "user", kind: "answer", text: userRaw });
+  const res = gradeCuratedOffline(q, userRaw);
+  cdState.lastResult = res;
+  if (res.passed) {
+    cdMarkQuestionPassed(q.id);
+  } else if (userRaw) {
+    cdState.wrongIds.add(q.id);
+    cdSaveProgress();
+  }
+  thread.push({ role: "assistant", kind: "feedback", result: res, qid: q.id });
+  return res;
+}
+
+/* ============================================================
+   4. FLASHCARD-STYLE RETRY QUEUE, FILTERING & NAVIGATION
    ============================================================ */
 function cdMarkQuestionPassed(qid) {
   cdState.completedIds.add(qid);
   cdState.wrongIds.delete(qid);
   cdState.revealAnswer = true;
   if (cdState.retryMode) {
-    // Keep qid at head until user clicks "Câu tiếp theo" or removes it on advance
     cdState.retryDoneCount = Math.max(cdState.retryDoneCount, cdState.retryTotalStart - cdState.retryQueue.filter(id => cdState.wrongIds.has(id)).length);
   }
   cdSaveProgress();
@@ -524,7 +757,6 @@ function cdRequeueCurrentAndNext(q) {
   cdState.completedIds.delete(q.id);
 
   if (cdState.retryMode) {
-    // Move current question to the back of retryQueue (just like Flashcard!)
     const rest = cdState.retryQueue.filter(id => id !== q.id);
     rest.push(q.id);
     cdState.retryQueue = rest;
@@ -540,7 +772,6 @@ function cdRequeueCurrentAndNext(q) {
     return;
   }
 
-  // Normal mode: also push to end of active sessionQueue so it loops back automatically later!
   const filtered = cdGetFilteredQuestions();
   const baseIds = filtered.map(x => x.id);
   const idx = baseIds.indexOf(q.id);
@@ -603,7 +834,6 @@ function cdGetFilteredQuestions() {
     const orderIdx = new Map(cdState.shuffledIds.map((id, i) => [id, i]));
     list = [...list].sort((a, b) => (orderIdx.get(a.id) ?? 9999) - (orderIdx.get(b.id) ?? 9999));
   } else if (cdState.sessionQueue.length > 0) {
-    // Apply requeue ordering within current filtered set
     const idSet = new Set(list.map(x => x.id));
     const ordered = cdState.sessionQueue.filter(id => idSet.has(id));
     if (ordered.length === list.length) {
@@ -643,7 +873,268 @@ function cdResolveVocabHints(q) {
 }
 
 /* ============================================================
-   3. MAIN TAB RENDERER
+   5. RENDER HELPERS: OFFLINE CHATGPT-STYLE THREAD vs AI MODE
+   ============================================================ */
+function cdRenderOfflineChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged) {
+  const thread = cdEnsureChatThread(activeQ);
+  const canNext = cdState.retryMode || activeIdx < filtered.length - 1;
+
+  const bubblesHtml = thread.map((msg, mi) => {
+    if (msg.role === "user") {
+      return `
+        <div class="cd-chat-row is-user">
+          <div class="cd-chat-bubble user-bubble">
+            <div class="cd-chat-sender">Bạn</div>
+            <div class="jp cd-chat-user-text">${cdEsc(msg.text)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (msg.kind === "prompt") {
+      return `
+        <div class="cd-chat-row is-bot">
+          <div class="cd-chat-avatar">先生</div>
+          <div class="cd-chat-bubble bot-bubble">
+            <div class="cd-chat-sender">Sensei Offline • ${activeQ.id} (Bài ${activeQ.lessonId})</div>
+            <div class="cd-grammar-tag" style="margin:4px 0 10px;">${cdEsc(activeQ.grammarLabel)}</div>
+            <div class="cd-chat-vi-prompt">${cdEsc(activeQ.vi)}</div>
+            <details class="cd-hint-box" style="margin:10px 0 0;">
+              <summary>Xem gợi ý từ vựng mục tiêu (${vocabHints.length} từ)</summary>
+              <div class="cd-hint-chips">
+                ${vocabHints.map(v => `<span class="cd-vocab-chip"><strong class="jp">${cdEsc(v.jp)}</strong>${v.reading && v.reading !== v.jp ? ` <span class="jp text-muted">(${cdEsc(v.reading)})</span>` : ""}: ${cdEsc(v.vi)}</span>`).join("")}
+              </div>
+            </details>
+          </div>
+        </div>
+      `;
+    }
+
+    if (msg.kind === "solution") {
+      return `
+        <div class="cd-chat-row is-bot">
+          <div class="cd-chat-avatar">先生</div>
+          <div class="cd-chat-bubble bot-bubble">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <span class="cd-chat-sender" style="color:#15803d;">Đáp án chuẩn giáo trình</span>
+              ${typeof renderSpeakerBtnHtml === "function" ? renderSpeakerBtnHtml(activeQ.jp, activeQ.kana) : ""}
+            </div>
+            <div class="jp" style="font-size:1.08rem; font-weight:600; color:#0f172a; line-height:1.6;">${cdEsc(activeQ.jp)}</div>
+            ${activeQ.kana && activeQ.kana !== activeQ.jp ? `<div class="jp text-muted" style="font-size:0.92rem; margin-top:4px;">${cdEsc(activeQ.kana)}</div>` : ""}
+            ${activeQ.note ? `<div style="margin-top:8px; font-size:0.86rem; color:#334155; border-top:1px dashed #cbd5e1; padding-top:6px;"><strong>Lưu ý:</strong> ${cdEsc(activeQ.note)}</div>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    if (msg.kind === "feedback" && msg.result) {
+      const r = msg.result;
+      const isLast = mi === thread.length - 1;
+      const errs = Array.isArray(r.errors) ? r.errors : [];
+      const tips = Array.isArray(r.tips) ? r.tips : [];
+      return `
+        <div class="cd-chat-row is-bot">
+          <div class="cd-chat-avatar">${r.passed ? "✓" : "先生"}</div>
+          <div class="cd-chat-bubble bot-bubble ${r.passed ? "bot-pass" : "bot-fix"}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <strong style="font-size:0.96rem; color:${r.passed ? "#15803d" : "#92400e"};">${cdEsc(r.headline)}</strong>
+              <span class="badge ${r.passed ? "badge-ok" : "badge-warn"}">Điểm: ${r.score}/10</span>
+            </div>
+
+            ${errs.length ? `
+              <div class="cd-chat-section">
+                <div class="cd-chat-sec-title" style="color:#b45309;">Điểm sai / Thiếu cụ thể:</div>
+                <ul class="cd-chat-list">
+                  ${errs.map(e => `<li>${cdEsc(e)}</li>`).join("")}
+                </ul>
+              </div>
+            ` : `
+              <div style="font-size:0.92rem; color:#14532d; margin-bottom:8px;">${cdEsc(r.details)}</div>
+            `}
+
+            ${tips.length ? `
+              <div class="cd-chat-section">
+                <div class="cd-chat-sec-title" style="color:#0369a1;">Góp ý &amp; Cách khắc phục:</div>
+                <ul class="cd-chat-list">
+                  ${tips.map(t => `<li>${cdEsc(t)}</li>`).join("")}
+                </ul>
+              </div>
+            ` : ""}
+
+            ${r.passed ? `
+              <div class="cd-chat-ref-inline">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                  <span style="font-size:0.78rem; font-weight:700; color:#15803d; text-transform:uppercase;">Đáp án chuẩn đối chiếu</span>
+                  ${typeof renderSpeakerBtnHtml === "function" ? renderSpeakerBtnHtml(activeQ.jp, activeQ.kana) : ""}
+                </div>
+                <div class="jp" style="font-size:1.05rem; font-weight:600; color:#0f172a;">${cdEsc(activeQ.jp)}</div>
+                ${activeQ.kana && activeQ.kana !== activeQ.jp ? `<div class="jp text-muted" style="font-size:0.9rem; margin-top:2px;">${cdEsc(activeQ.kana)}</div>` : ""}
+              </div>
+            ` : ""}
+
+            ${isLast ? `
+              <div class="cd-chat-inline-actions">
+                ${r.passed ? `
+                  ${canNext ? `<button type="button" class="btn btn-sm btn-done" id="cdContinueBtn">${cdState.retryMode ? (cdState.retryQueue.length <= 1 ? "Hoàn thành vòng lặp ✓" : "Câu ôn lại tiếp theo →") : "Câu tiếp theo →"}</button>` : ""}
+                ` : `
+                  <button type="button" class="btn btn-xs btn-secondary" id="cdChatShowAnsBtn">Xem đáp án chuẩn</button>
+                  <button type="button" class="btn btn-xs btn-warn" id="cdRequeueFailBtn">↻ Lưu câu sai &amp; Quay lại sau</button>
+                  <button type="button" class="btn btn-xs btn-secondary" id="cdMarkUnderstoodBtn">Đã hiểu &amp; Qua câu</button>
+                `}
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+    return "";
+  }).join("");
+
+  return `
+    <div class="card cd-chat-shell ${isFlagged ? "cd-card-flagged" : ""}">
+      <div class="cd-chat-topbar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-info">${cdState.retryMode ? `Hàng chờ: Còn ${filtered.length} câu` : `Câu ${activeIdx + 1} / ${filtered.length}`}</span>
+          <span class="badge" style="background:#f1f5f9; color:#334155;">${activeQ.id} • Bài ${activeQ.lessonId}</span>
+          ${cdState.completedIds.has(activeQ.id) ? `<span class="badge badge-ok">Đã xong</span>` : ""}
+          ${isFlagged ? `<span class="badge badge-warn">★ Cần ôn lại</span>` : ""}
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-xs ${isFlagged ? "btn-warn" : "btn-secondary"}" id="cdFlagBtn">
+            ${isFlagged ? "★ Đã đánh dấu" : "☆ Đánh dấu ôn lại"}
+          </button>
+          <button type="button" class="btn btn-xs btn-secondary" id="cdChatClearBtn" title="Xóa đoạn chat của câu hiện tại">Làm mới chat</button>
+          ${!cdState.retryMode ? `
+            <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" ${activeIdx <= 0 ? "disabled" : ""}>← Trước</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>Sau →</button>
+          ` : ""}
+        </div>
+      </div>
+
+      <div class="cd-chat-messages" id="cdChatMessages">
+        ${bubblesHtml}
+      </div>
+
+      <div class="cd-chat-composer">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+          <button type="button" class="btn btn-xs btn-secondary" id="cdRevealBtn">Xem đáp án chuẩn</button>
+          <button type="button" class="btn btn-xs btn-secondary" id="cdRequeueBtn">↻ Chưa thuộc (Quay lại sau)</button>
+        </div>
+        <div class="cd-chat-input-row">
+          <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea" rows="2" placeholder="Nhắn câu dịch tiếng Nhật của bạn cho Sensei... (Enter để gửi, Shift+Enter xuống dòng)">${cdEsc(cdState.lastInput)}</textarea>
+          <button type="button" class="btn btn-primary cd-chat-send-btn" id="cdGradeOfflineBtn">Gửi chấm</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function cdRenderAiCardBody(activeQ, activeIdx, filtered, vocabHints, isFlagged, hasApiKey) {
+  return `
+    <div class="card cd-question-card ${isFlagged ? "cd-card-flagged" : ""}">
+      <div class="cd-q-meta">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-info" style="font-size:0.82rem;">${cdState.retryMode ? `Hàng chờ: Còn ${filtered.length} câu` : `Câu ${activeIdx + 1} / ${filtered.length}`}</span>
+          <span class="badge" style="background:#f1f5f9; color:#334155;">${activeQ.id} • Bài ${activeQ.lessonId}</span>
+          ${cdState.completedIds.has(activeQ.id) ? `<span class="badge badge-ok">Đã hoàn thành</span>` : ""}
+          ${isFlagged ? `<span class="badge badge-warn">★ Cần ôn lại</span>` : ""}
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-xs ${isFlagged ? "btn-warn" : "btn-secondary"} cd-flag-btn" id="cdFlagBtn" title="Đánh dấu để quay lại ôn sau">
+            ${isFlagged ? "★ Đã đánh dấu ôn lại" : "☆ Đánh dấu ôn lại"}
+          </button>
+          ${!cdState.retryMode ? `
+            <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" ${activeIdx <= 0 ? "disabled" : ""}>← Câu trước</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>Câu sau →</button>
+          ` : ""}
+        </div>
+      </div>
+
+      <div class="cd-grammar-tag">${cdEsc(activeQ.grammarLabel)}</div>
+
+      <div class="cd-vi-prompt">${cdEsc(activeQ.vi)}</div>
+
+      <details class="cd-hint-box">
+        <summary>Gợi ý từ vựng mục tiêu (${vocabHints.length} từ)</summary>
+        <div class="cd-hint-chips">
+          ${vocabHints.map(v => `<span class="cd-vocab-chip"><strong class="jp">${cdEsc(v.jp)}</strong>${v.reading && v.reading !== v.jp ? ` <span class="jp text-muted">(${cdEsc(v.reading)})</span>` : ""}: ${cdEsc(v.vi)}</span>`).join("")}
+        </div>
+      </details>
+
+      ${!hasApiKey ? `
+        <div style="margin-bottom:12px; padding:10px 14px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; font-size:0.86rem; color:#1e40af; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span>Chế độ <strong>Chấm bằng AI</strong> cần Gemini API Key (hoặc bạn có thể chuyển sang tab <strong>Chấm Offline</strong> để luyện miễn phí không cần Key).</span>
+          <button type="button" class="btn btn-xs btn-primary" id="cdOpenKeyInlineBtn">Dán Gemini Key</button>
+        </div>
+      ` : ""}
+
+      <div class="cd-input-area">
+        <textarea id="cdAnswerInput" class="cd-textarea jp" rows="3" placeholder="Gõ câu tiếng Nhật của bạn tại đây... Bấm Enter để gửi Gemini AI chấm ngay.">${cdEsc(cdState.lastInput)}</textarea>
+        <div class="cd-action-bar">
+          <button type="button" class="btn btn-primary" id="cdGradeAiBtn" ${cdState.isGradingAi ? "disabled" : ""}>
+            ${cdState.isGradingAi ? "Gemini AI đang chấm..." : "Chấm bằng Gemini AI"}
+          </button>
+          <button type="button" class="btn btn-secondary" id="cdRevealBtn">
+            ${cdState.revealAnswer ? "Ẩn đáp án" : "Xem đáp án chuẩn"}
+          </button>
+          <button type="button" class="btn btn-secondary cd-requeue-btn" id="cdRequeueBtn" title="Lưu vào danh sách sai và đưa xuống cuối hàng chờ giống Flashcard">
+            ↻ Chưa thuộc (Quay lại sau)
+          </button>
+          ${cdState.lastResult && cdState.lastResult.passed && (cdState.retryMode || activeIdx < filtered.length - 1) ? `
+            <button type="button" class="btn btn-done" id="cdContinueBtn" style="margin-left:auto;">
+              ${cdState.retryMode ? (cdState.retryQueue.length <= 1 ? "Hoàn thành vòng lặp ✓" : "Câu ôn lại tiếp theo →") : "Câu tiếp theo →"}
+            </button>
+          ` : ""}
+        </div>
+      </div>
+
+      ${cdState.lastResult ? `
+        <div class="cd-feedback ${cdState.lastResult.passed ? "is-pass" : "is-fail"}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <strong>${cdEsc(cdState.lastResult.headline)}</strong>
+            <span class="badge ${cdState.lastResult.passed ? "badge-ok" : "badge-warn"}">
+              ${cdState.lastResult.mode === "ai" ? `Gemini AI (${cdEsc(cdState.lastResult.model || "")})` : "Chấm Offline"}
+            </span>
+          </div>
+          <div style="font-size:0.92rem; line-height:1.55;">${cdEsc(cdState.lastResult.details)}</div>
+          ${cdState.lastResult.aiCorrected ? `
+            <div style="margin-top:8px; padding:8px 10px; background:rgba(255,255,255,0.7); border-radius:6px;">
+              <span style="font-size:0.82rem; font-weight:600; color:#0369a1;">Gợi ý sửa từ AI:</span>
+              <div class="jp" style="font-size:1rem; font-weight:600; margin-top:2px;">${cdEsc(cdState.lastResult.aiCorrected)}</div>
+            </div>
+          ` : ""}
+          ${!cdState.lastResult.passed ? `
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-xs btn-warn" id="cdRequeueFailBtn">↻ Lưu câu sai &amp; Quay lại sau (Flashcard)</button>
+              <button type="button" class="btn btn-xs btn-secondary" id="cdMarkUnderstoodBtn">Đánh dấu đã hiểu &amp; Qua câu</button>
+            </div>
+          ` : ""}
+        </div>
+      ` : ""}
+
+      ${cdState.revealAnswer ? `
+        <div class="cd-reference-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <span style="font-size:0.82rem; font-weight:700; color:#15803d; text-transform:uppercase;">Đáp án chuẩn giáo trình</span>
+            ${typeof renderSpeakerBtnHtml === "function" ? renderSpeakerBtnHtml(activeQ.jp, activeQ.kana) : ""}
+          </div>
+          <div class="jp" style="font-size:1.12rem; font-weight:600; color:#0f172a; line-height:1.65;">${cdEsc(activeQ.jp)}</div>
+          ${activeQ.kana && activeQ.kana !== activeQ.jp ? `
+            <div class="jp text-muted" style="font-size:0.95rem; margin-top:4px; line-height:1.55;">${cdEsc(activeQ.kana)}</div>
+          ` : ""}
+          ${activeQ.note ? `
+            <div style="margin-top:8px; font-size:0.86rem; color:#334155; border-top:1px dashed #cbd5e1; padding-top:8px;">
+              <strong>Ghi chú ngữ pháp:</strong> ${cdEsc(activeQ.note)}
+            </div>
+          ` : ""}
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+/* ============================================================
+   6. MAIN TAB RENDERER
    ============================================================ */
 function renderCuratedDrill() {
   if (typeof setActiveNav === "function") setActiveNav("curated-drill");
@@ -689,7 +1180,7 @@ function renderCuratedDrill() {
             </div>
             <h2 style="margin:4px 0 6px;">Ôn Dịch Tổng Hợp (Việt → Nhật)</h2>
             <p class="text-muted" style="margin:0; font-size:0.9rem;">
-              Bộ 120 câu biên soạn sẵn bám sát giáo trình JPD123 Bài 4–7. Chấm <strong>offline tức thì</strong> + nút <strong>Chấm sâu bằng AI</strong> + <strong>Vòng lặp ôn lại câu sai</strong> giống Flashcard.
+              Chọn <strong>Chấm bằng AI (Gemini)</strong> hoặc <strong>Chấm Offline (Chat tự nhiên)</strong> — tích hợp sẵn vòng lặp ôn lại câu sai giống Flashcard.
             </p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -697,15 +1188,27 @@ function renderCuratedDrill() {
               ★ Ôn lại câu sai (${totalWrong})
             </button>
             <button type="button" class="btn btn-xs ${hasApiKey ? "btn-secondary" : "btn-primary"}" id="cdToggleKeyBtn">
-              ${hasApiKey ? "Gemini AI: Đã kết nối" : "Gắn Gemini Key (tùy chọn)"}
+              ${hasApiKey ? "Gemini AI: Đã kết nối" : "Gắn Gemini Key"}
             </button>
             <button type="button" class="btn btn-xs btn-secondary" id="cdResetBtn" title="Xóa tiến độ bộ 120 câu">Reset tiến độ</button>
           </div>
         </div>
 
+        <!-- 2-Mode Tab Switcher -->
+        <div class="cd-mode-tabs" role="tablist" aria-label="Chọn chế độ chấm">
+          <button type="button" class="cd-mode-tab ${cdState.gradeMode === "ai" ? "active" : ""}" data-mode="ai" id="cdModeAiTab">
+            <span class="cd-mode-title">Chấm bằng AI (Gemini)</span>
+            <span class="cd-mode-sub">Chấm ngữ nghĩa linh hoạt theo giáo trình</span>
+          </button>
+          <button type="button" class="cd-mode-tab ${cdState.gradeMode === "offline" ? "active" : ""}" data-mode="offline" id="cdModeOfflineTab">
+            <span class="cd-mode-title">Chấm Offline (Chat tự nhiên)</span>
+            <span class="cd-mode-sub">Giao diện chat như ChatGPT • 0 tốn API • Bắt chi tiết lỗi sai</span>
+          </button>
+        </div>
+
         ${cdState.showKeyBox ? `
           <div class="cd-key-box">
-            <div style="font-size:0.85rem; font-weight:600; margin-bottom:6px;">Gemini API Key (dùng chung với Speaking AI &amp; AI Ôn tập — không bắt buộc cho chấm offline)</div>
+            <div style="font-size:0.85rem; font-weight:600; margin-bottom:6px;">Gemini API Key (dùng chung với Speaking AI &amp; AI Ôn tập — không bắt buộc cho Chấm Offline)</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <input type="password" id="cdKeyInput" class="cd-input" style="flex:1; min-width:220px;" placeholder="Dán khóa AIza... của bạn" value="${cdEsc(typeof getGeminiApiKey === "function" ? getGeminiApiKey() : "")}" />
               <button type="button" class="btn btn-sm btn-primary" id="cdSaveKeyBtn">Lưu Key</button>
@@ -736,7 +1239,6 @@ function renderCuratedDrill() {
           </div>
         </div>
       ` : `
-        <!-- Filter Bar -->
         <div class="card cd-filter-card">
           <div class="cd-filter-row">
             <div class="cd-pill-group">
@@ -779,102 +1281,11 @@ function renderCuratedDrill() {
         </div>
       `}
 
-      <!-- Active Drill Card -->
-      ${activeQ ? `
-        <div class="card cd-question-card ${isFlagged ? "cd-card-flagged" : ""}">
-          <div class="cd-q-meta">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="badge badge-info" style="font-size:0.82rem;">${cdState.retryMode ? `Hàng chờ: Còn ${filtered.length} câu` : `Câu ${activeIdx + 1} / ${filtered.length}`}</span>
-              <span class="badge" style="background:#f1f5f9; color:#334155;">${activeQ.id} • Bài ${activeQ.lessonId}</span>
-              ${cdState.completedIds.has(activeQ.id) ? `<span class="badge badge-ok">Đã hoàn thành</span>` : ""}
-              ${isFlagged ? `<span class="badge badge-warn">★ Cần ôn lại</span>` : ""}
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-xs ${isFlagged ? "btn-warn" : "btn-secondary"} cd-flag-btn" id="cdFlagBtn" title="Đánh dấu để quay lại ôn sau">
-                ${isFlagged ? "★ Đã đánh dấu ôn lại" : "☆ Đánh dấu ôn lại"}
-              </button>
-              ${!cdState.retryMode ? `
-                <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" ${activeIdx <= 0 ? "disabled" : ""}>← Câu trước</button>
-                <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>Câu sau →</button>
-              ` : ""}
-            </div>
-          </div>
-
-          <div class="cd-grammar-tag">${cdEsc(activeQ.grammarLabel)}</div>
-
-          <div class="cd-vi-prompt">${cdEsc(activeQ.vi)}</div>
-
-          <details class="cd-hint-box">
-            <summary>Gợi ý từ vựng mục tiêu (${vocabHints.length} từ)</summary>
-            <div class="cd-hint-chips">
-              ${vocabHints.map(v => `<span class="cd-vocab-chip"><strong class="jp">${cdEsc(v.jp)}</strong>${v.reading && v.reading !== v.jp ? ` <span class="jp text-muted">(${cdEsc(v.reading)})</span>` : ""}: ${cdEsc(v.vi)}</span>`).join("")}
-            </div>
-          </details>
-
-          <div class="cd-input-area">
-            <textarea id="cdAnswerInput" class="cd-textarea jp" rows="3" placeholder="Gõ câu tiếng Nhật của bạn tại đây (chấp nhận Kanji, Hiragana hoặc pha trộn)... Bấm Enter để chấm ngay.">${cdEsc(cdState.lastInput)}</textarea>
-            <div class="cd-action-bar">
-              <button type="button" class="btn btn-primary" id="cdGradeOfflineBtn" ${cdState.isGradingAi ? "disabled" : ""}>Chấm ngay (Offline)</button>
-              <button type="button" class="btn btn-secondary" id="cdGradeAiBtn" ${cdState.isGradingAi ? "disabled" : ""}>
-                ${cdState.isGradingAi ? "Đang chấm bằng AI..." : "Chấm sâu bằng Gemini AI"}
-              </button>
-              <button type="button" class="btn btn-secondary" id="cdRevealBtn">
-                ${cdState.revealAnswer ? "Ẩn đáp án" : "Xem đáp án chuẩn"}
-              </button>
-              <button type="button" class="btn btn-secondary cd-requeue-btn" id="cdRequeueBtn" title="Lưu vào danh sách sai và đưa xuống cuối hàng chờ giống Flashcard">
-                ↻ Chưa thuộc (Quay lại sau)
-              </button>
-              ${cdState.lastResult && cdState.lastResult.passed && (cdState.retryMode || activeIdx < filtered.length - 1) ? `
-                <button type="button" class="btn btn-done" id="cdContinueBtn" style="margin-left:auto;">
-                  ${cdState.retryMode ? (cdState.retryQueue.length <= 1 ? "Hoàn thành vòng lặp ✓" : "Câu ôn lại tiếp theo →") : "Câu tiếp theo →"}
-                </button>
-              ` : ""}
-            </div>
-          </div>
-
-          ${cdState.lastResult ? `
-            <div class="cd-feedback ${cdState.lastResult.passed ? "is-pass" : "is-fail"}">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                <strong>${cdEsc(cdState.lastResult.headline)}</strong>
-                <span class="badge ${cdState.lastResult.passed ? "badge-ok" : "badge-warn"}">
-                  ${cdState.lastResult.mode === "ai" ? `Gemini AI (${cdEsc(cdState.lastResult.model || "")})` : "Chấm Offline tức thì"}
-                </span>
-              </div>
-              <div style="font-size:0.92rem; line-height:1.55;">${cdEsc(cdState.lastResult.details)}</div>
-              ${cdState.lastResult.aiCorrected ? `
-                <div style="margin-top:8px; padding:8px 10px; background:rgba(255,255,255,0.7); border-radius:6px;">
-                  <span style="font-size:0.82rem; font-weight:600; color:#0369a1;">Gợi ý sửa từ AI:</span>
-                  <div class="jp" style="font-size:1rem; font-weight:600; margin-top:2px;">${cdEsc(cdState.lastResult.aiCorrected)}</div>
-                </div>
-              ` : ""}
-              ${!cdState.lastResult.passed ? `
-                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-xs btn-warn" id="cdRequeueFailBtn">↻ Lưu câu sai &amp; Quay lại sau (Flashcard)</button>
-                  <button type="button" class="btn btn-xs btn-secondary" id="cdMarkUnderstoodBtn">Đánh dấu đã hiểu &amp; Qua câu</button>
-                </div>
-              ` : ""}
-            </div>
-          ` : ""}
-
-          ${cdState.revealAnswer ? `
-            <div class="cd-reference-box">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                <span style="font-size:0.82rem; font-weight:700; color:#15803d; text-transform:uppercase;">Đáp án chuẩn giáo trình</span>
-                ${typeof renderSpeakerBtnHtml === "function" ? renderSpeakerBtnHtml(activeQ.jp, activeQ.kana) : ""}
-              </div>
-              <div class="jp" style="font-size:1.12rem; font-weight:600; color:#0f172a; line-height:1.65;">${cdEsc(activeQ.jp)}</div>
-              ${activeQ.kana && activeQ.kana !== activeQ.jp ? `
-                <div class="jp text-muted" style="font-size:0.95rem; margin-top:4px; line-height:1.55;">${cdEsc(activeQ.kana)}</div>
-              ` : ""}
-              ${activeQ.note ? `
-                <div style="margin-top:8px; font-size:0.86rem; color:#334155; border-top:1px dashed #cbd5e1; padding-top:8px;">
-                  <strong>Ghi chú ngữ pháp:</strong> ${cdEsc(activeQ.note)}
-                </div>
-              ` : ""}
-            </div>
-          ` : ""}
-        </div>
-      ` : `
+      ${activeQ ? (
+        cdState.gradeMode === "offline"
+          ? cdRenderOfflineChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged)
+          : cdRenderAiCardBody(activeQ, activeIdx, filtered, vocabHints, isFlagged, hasApiKey)
+      ) : `
         <div class="card" style="text-align:center; padding:32px;">
           <h3 style="margin-bottom:8px;">${cdState.retryMode ? "Xuất sắc! Bạn đã chinh phục sạch toàn bộ câu sai!" : "Không có câu hỏi nào trong bộ lọc này!"}</h3>
           <p class="text-muted">${cdState.retryMode ? "Tất cả các câu đánh dấu trước đó đều đã được bạn trả lời đúng và gỡ khỏi danh sách ôn lại." : "Bạn đã hoàn thành hết hoặc chưa có câu nào ở trạng thái đã chọn."}</p>
@@ -885,6 +1296,12 @@ function renderCuratedDrill() {
   `;
 
   cdBindEvents(filtered, activeIdx, activeQ);
+
+  // Auto-scroll chat thread to bottom in Offline Chat mode
+  if (cdState.gradeMode === "offline") {
+    const chatBox = document.getElementById("cdChatMessages");
+    if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+  }
 }
 
 function cdGoToQuestion(qid) {
@@ -899,6 +1316,18 @@ function cdGoToQuestion(qid) {
 }
 
 function cdBindEvents(filtered, activeIdx, activeQ) {
+  document.querySelectorAll(".cd-mode-tab").forEach(btn => {
+    btn.onclick = () => {
+      const nextMode = btn.dataset.mode;
+      if (nextMode === "ai" || nextMode === "offline") {
+        cdState.gradeMode = nextMode;
+        cdState.lastResult = null;
+        cdSaveProgress();
+        renderCuratedDrill();
+      }
+    };
+  });
+
   const retryLaunchBtn = document.getElementById("cdRetryLoopBtn");
   if (retryLaunchBtn) retryLaunchBtn.onclick = () => cdStartRetryLoop(false);
 
@@ -907,6 +1336,9 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
 
   const toggleKeyBtn = document.getElementById("cdToggleKeyBtn");
   if (toggleKeyBtn) toggleKeyBtn.onclick = () => { cdState.showKeyBox = !cdState.showKeyBox; renderCuratedDrill(); };
+
+  const openKeyInlineBtn = document.getElementById("cdOpenKeyInlineBtn");
+  if (openKeyInlineBtn) openKeyInlineBtn.onclick = () => { cdState.showKeyBox = true; renderCuratedDrill(); };
 
   const closeKeyBtn = document.getElementById("cdCloseKeyBtn");
   if (closeKeyBtn) closeKeyBtn.onclick = () => { cdState.showKeyBox = false; renderCuratedDrill(); };
@@ -933,6 +1365,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
       cdState.retryMode = false;
       cdState.retryQueue = [];
       cdState.sessionQueue = [];
+      cdState.chatThreads = {};
       cdState.lastInput = "";
       cdState.lastResult = null;
       cdState.revealAnswer = false;
@@ -1032,6 +1465,16 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
     };
   }
 
+  const chatClearBtn = document.getElementById("cdChatClearBtn");
+  if (chatClearBtn) {
+    chatClearBtn.onclick = () => {
+      cdState.chatThreads[activeQ.id] = [{ role: "assistant", kind: "prompt", qid: activeQ.id }];
+      cdState.lastInput = "";
+      cdState.lastResult = null;
+      renderCuratedDrill();
+    };
+  }
+
   const prevBtn = document.getElementById("cdPrevBtn");
   if (prevBtn && activeIdx > 0) prevBtn.onclick = () => cdGoToQuestion(filtered[activeIdx - 1].id);
 
@@ -1056,18 +1499,27 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
   if (requeueFailBtn) requeueFailBtn.onclick = () => cdRequeueCurrentAndNext(activeQ);
 
   const inputEl = document.getElementById("cdAnswerInput");
-  const runOfflineGrade = () => {
+  const submitOfflineChat = () => {
+    const val = (inputEl ? inputEl.value : cdState.lastInput).trim();
+    if (!val) {
+      if (typeof showToast === "function") showToast("Hãy gõ câu tiếng Nhật trước khi gửi nhé.", "warning");
+      return;
+    }
+    cdState.lastInput = "";
+    cdPushOfflineChatTurn(activeQ, val);
+    renderCuratedDrill();
+    const nextInp = document.getElementById("cdAnswerInput");
+    if (nextInp) nextInp.focus();
+  };
+
+  const submitAiGrade = () => {
     const val = (inputEl ? inputEl.value : cdState.lastInput).trim();
     cdState.lastInput = val;
-    const res = gradeCuratedOffline(activeQ, val);
-    cdState.lastResult = res;
-    if (res.passed) {
-      cdMarkQuestionPassed(activeQ.id);
-    } else if (val) {
-      cdState.wrongIds.add(activeQ.id);
-      cdSaveProgress();
+    if (!val) {
+      if (typeof showToast === "function") showToast("Hãy gõ câu tiếng Nhật trước khi bấm Chấm AI.", "warning");
+      return;
     }
-    renderCuratedDrill();
+    gradeCuratedWithAI(activeQ, val);
   };
 
   if (inputEl) {
@@ -1075,39 +1527,54 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
     inputEl.onkeydown = (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        if (cdState.lastResult && cdState.lastResult.passed) {
-          if (cdState.retryMode) cdAdvanceRetryAfterPass(activeQ.id);
-          else if (activeIdx < filtered.length - 1) cdGoToQuestion(filtered[activeIdx + 1].id);
+        if (cdState.gradeMode === "offline") {
+          const val = inputEl.value.trim();
+          if (!val && cdState.lastResult && cdState.lastResult.passed) {
+            if (cdState.retryMode) cdAdvanceRetryAfterPass(activeQ.id);
+            else if (activeIdx < filtered.length - 1) cdGoToQuestion(filtered[activeIdx + 1].id);
+          } else {
+            submitOfflineChat();
+          }
         } else {
-          runOfflineGrade();
+          if (cdState.lastResult && cdState.lastResult.passed) {
+            if (cdState.retryMode) cdAdvanceRetryAfterPass(activeQ.id);
+            else if (activeIdx < filtered.length - 1) cdGoToQuestion(filtered[activeIdx + 1].id);
+          } else {
+            submitAiGrade();
+          }
         }
       }
     };
   }
 
   const offlineBtn = document.getElementById("cdGradeOfflineBtn");
-  if (offlineBtn) offlineBtn.onclick = runOfflineGrade;
+  if (offlineBtn) offlineBtn.onclick = submitOfflineChat;
 
   const aiBtn = document.getElementById("cdGradeAiBtn");
-  if (aiBtn) {
-    aiBtn.onclick = () => {
-      const val = (inputEl ? inputEl.value : cdState.lastInput).trim();
-      cdState.lastInput = val;
-      if (!val) {
-        if (typeof showToast === "function") showToast("Hãy gõ câu tiếng Nhật trước khi bấm Chấm AI.", "warning");
-        return;
-      }
-      gradeCuratedWithAI(activeQ, val);
-    };
-  }
+  if (aiBtn) aiBtn.onclick = submitAiGrade;
+
+  const pushSolutionInChat = () => {
+    const thread = cdEnsureChatThread(activeQ);
+    if (thread[thread.length - 1]?.kind !== "solution") {
+      thread.push({ role: "assistant", kind: "solution", qid: activeQ.id });
+    }
+    renderCuratedDrill();
+  };
 
   const revealBtn = document.getElementById("cdRevealBtn");
   if (revealBtn) {
     revealBtn.onclick = () => {
-      cdState.revealAnswer = !cdState.revealAnswer;
-      renderCuratedDrill();
+      if (cdState.gradeMode === "offline") {
+        pushSolutionInChat();
+      } else {
+        cdState.revealAnswer = !cdState.revealAnswer;
+        renderCuratedDrill();
+      }
     };
   }
+
+  const chatShowAnsBtn = document.getElementById("cdChatShowAnsBtn");
+  if (chatShowAnsBtn) chatShowAnsBtn.onclick = pushSolutionInChat;
 
   const understoodBtn = document.getElementById("cdMarkUnderstoodBtn");
   if (understoodBtn) {
