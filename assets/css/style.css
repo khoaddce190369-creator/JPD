@@ -5389,3 +5389,146 @@ table tbody tr:has(.kanji-vocab-check:checked) td:first-child {
   .cd-chat-input-row { flex-direction: column; align-items: stretch; }
   .cd-chat-send-btn { height: 42px; }
 }
+
+/* Quick Vocab Search Popup (/ or Ctrl+K, select 1-5) */
+.cd-vsearch-anchor {
+  position: relative;
+}
+.cd-vsearch-popup {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 45;
+  background: #ffffff;
+  border: 1.5px solid #0284c7;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+  overflow: hidden;
+  animation: cdFadeIn 0.12s ease;
+}
+@keyframes cdFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cd-vsearch-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #f0f9ff;
+  border-bottom: 1px solid #bae6fd;
+}
+.cd-vsearch-input {
+  flex: 1;
+  border: 1px solid #93c5fd;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  background: #ffffff;
+  color: #0f172a;
+}
+.cd-vsearch-input:focus {
+  outline: none;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+}
+.cd-vsearch-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 270px;
+  overflow-y: auto;
+}
+.cd-vsearch-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.1s ease;
+}
+.cd-vsearch-item:last-child {
+  border-bottom: none;
+}
+.cd-vsearch-item:hover,
+.cd-vsearch-item.is-selected {
+  background: #e0f2fe;
+}
+.cd-vsearch-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cd-vsearch-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cd-vsearch-jp {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+.cd-vsearch-reading {
+  font-size: 0.84rem;
+  color: #475569;
+}
+.cd-vsearch-vi {
+  font-size: 0.86rem;
+  color: #334155;
+}
+.cd-vsearch-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.cd-vsearch-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+}
+.cd-vsearch-tag.is-lesson {
+  background: #f1f5f9;
+  color: #475569;
+}
+.cd-vsearch-tag.is-used {
+  background: #e2e8f0;
+  color: #64748b;
+}
+.cd-vsearch-empty {
+  padding: 12px 14px;
+  font-size: 0.86rem;
+  color: #64748b;
+  text-align: center;
+}
+.cd-vsearch-foot {
+  padding: 6px 12px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.76rem;
+  color: #475569;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}

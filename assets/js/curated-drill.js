@@ -1066,6 +1066,228 @@ function cdResolveVocabHints(q) {
 }
 
 /* ============================================================
+   4B. QUICK VOCAB SEARCH ENGINE (/ or Ctrl+K, select 1-5)
+   ============================================================ */
+function cdStripViAccents(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase();
+}
+
+function cdKanaToRomaji(raw) {
+  const hira = cdKatakanaToHiragana(String(raw || "").trim());
+  const digraphs = {
+    きゃ:"kya",きゅ:"kyu",きょ:"kyo",しゃ:"sha",しゅ:"shu",しょ:"sho",
+    ちゃ:"cha",ちゅ:"chu",ちょ:"cho",にゃ:"nya",にゅ:"nyu",にょ:"nyo",
+    ひゃ:"hya",ひゅ:"hyu",ひょ:"hyo",みゃ:"mya",みゅ:"myu",みょ:"myo",
+    りゃ:"rya",りゅ:"ryu",りょ:"ryo",ぎゃ:"gya",ぎゅ:"gyu",ぎょ:"gyo",
+    じゃ:"ja",じゅ:"ju",じょ:"jo",びゃ:"bya",びゅ:"byu",びょ:"byo",
+    ぴゃ:"pya",ぴゅ:"pyu",ぴょ:"pyo",ふぁ:"fa",ふぃ:"fi",ふぇ:"fe",ふぉ:"fo",
+    てぃ:"ti",でぃ:"di",しぇ:"she",ちぇ:"che",じぇ:"je"
+  };
+  const singles = {
+    あ:"a",い:"i",う:"u",え:"e",お:"o",
+    か:"ka",き:"ki",く:"ku",け:"ke",こ:"ko",
+    さ:"sa",し:"shi",す:"su",せ:"se",そ:"so",
+    た:"ta",ち:"chi",つ:"tsu",て:"te",と:"to",
+    な:"na",に:"ni",ぬ:"nu",ね:"ne",の:"no",
+    は:"ha",ひ:"hi",ふ:"fu",へ:"he",ほ:"ho",
+    ま:"ma",み:"mi",む:"mu",め:"me",も:"mo",
+    や:"ya",ゆ:"yu",よ:"yo",
+    ら:"ra",り:"ri",る:"ru",れ:"re",ろ:"ro",
+    わ:"wa",を:"wo",ん:"n",
+    が:"ga",ぎ:"gi",ぐ:"gu",げ:"ge",ご:"go",
+    ざ:"za",じ:"ji",ず:"zu",ぜ:"ze",ぞ:"zo",
+    だ:"da",ぢ:"ji",づ:"zu",で:"de",ど:"do",
+    ば:"ba",び:"bi",ぶ:"bu",べ:"be",ぼ:"bo",
+    ぱ:"pa",ぴ:"pi",ぷ:"pu",ぺ:"pe",ぽ:"po",
+    ぁ:"a",ぃ:"i",ぅ:"u",ぇ:"e",ぉ:"o",ゃ:"ya",ゅ:"yu",ょ:"yo"
+  };
+  let out = "";
+  for (let i = 0; i < hira.length; i++) {
+    const ch = hira[i];
+    if (ch === "っ") {
+      const next2 = digraphs[hira.slice(i + 1, i + 3)];
+      const next1 = singles[hira[i + 1]];
+      const nxt = next2 || next1 || "";
+      if (nxt) out += nxt[0];
+      continue;
+    }
+    if (ch === "ー") {
+      if (out.length) out += out[out.length - 1];
+      continue;
+    }
+    const dg = digraphs[hira.slice(i, i + 2)];
+    if (dg) {
+      out += dg;
+      i++;
+      continue;
+    }
+    out += singles[ch] || ch;
+  }
+  return out.toLowerCase();
+}
+
+function cdRelaxRomaji(r) {
+  return String(r || "")
+    .toLowerCase()
+    .replace(/shi/g, "si").replace(/chi/g, "ti").replace(/tsu/g, "tu")
+    .replace(/sha/g, "sya").replace(/shu/g, "syu").replace(/sho/g, "syo")
+    .replace(/cha/g, "tya").replace(/chu/g, "tyu").replace(/cho/g, "tyo")
+    .replace(/fu/g, "hu").replace(/ji/g, "zi").replace(/ja/g, "zya").replace(/ju/g, "zyu").replace(/jo/g, "zyo")
+    .replace(/ou|oo/g, "o").replace(/uu/g, "u").replace(/aa/g, "a").replace(/ee|ei/g, "e").replace(/ii/g, "i")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function cdCleanVocabParts(v) {
+  const rawJp = String(v.jp || "").trim();
+  const rawR = String(v.reading || "").trim();
+  const rawVi = String(v.vi || "").trim();
+
+  if (rawJp === "〜が、〜") {
+    return [{ insertText: "ですが、", displayJp: "〜が、〜", reading: "ですが", vi: rawVi }];
+  }
+
+  const jpParts = rawJp.split("/").map(s => s.trim()).filter(Boolean);
+  const rParts = rawR.split("/").map(s => s.trim()).filter(Boolean);
+  const viParts = rawVi.split("/").map(s => s.trim()).filter(Boolean);
+
+  const count = jpParts.length;
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    let jp = jpParts[i]
+      .replace(/［[^］]*］|\[[^\]]*\]/g, "")
+      .replace(/（お）/g, "お")
+      .replace(/（〜が）/g, "")
+      .replace(/（な）|（へ）|（てんき）|（たべもの）|\([^)]*\)|（[^）]*）/g, "")
+      .replace(/[〜～]/g, "")
+      .replace(/・/g, "")
+      .trim();
+    if (!jp) continue;
+    const rd = (rParts[i] || rParts[0] || jp)
+      .replace(/（[^）]*）|\([^)]*\)|[〜～・]/g, "")
+      .trim();
+    const vi = count > 1 && viParts.length === count ? viParts[i] : rawVi;
+    out.push({ insertText: jp, displayJp: jp, reading: rd, vi });
+  }
+  return out;
+}
+
+const _cdSearchCatalogCache = new Map();
+function cdGetSearchCatalog(activeQ) {
+  if (!activeQ || typeof LESSONS === "undefined") return [];
+  if (_cdSearchCatalogCache.has(activeQ.id)) return _cdSearchCatalogCache.get(activeQ.id);
+
+  const seen = new Set();
+  const entries = [];
+  const pushItem = (v, lessonId, tier) => {
+    cdCleanVocabParts(v).forEach(part => {
+      if (!part.insertText || seen.has(part.insertText)) return;
+      seen.add(part.insertText);
+      const romaji = cdKanaToRomaji(part.reading || part.insertText);
+      entries.push({
+        insertText: part.insertText,
+        displayJp: part.displayJp,
+        reading: part.reading,
+        readingHira: cdKatakanaToHiragana(part.reading || part.insertText),
+        romaji,
+        romajiRelax: cdRelaxRomaji(romaji),
+        vi: part.vi,
+        viPlain: cdStripViAccents(part.vi),
+        normKey: cdNormalizeJp(part.insertText),
+        lessonId,
+        isTarget: tier === 1,
+        isLesson: tier === 2
+      });
+    });
+  };
+
+  const curL = LESSONS.find(x => x.id === activeQ.lessonId);
+  const targetIdxSet = new Set();
+  if (curL && Array.isArray(curL.vocab)) {
+    (activeQ.vocabUids || []).forEach(uid => {
+      const m = uid.match(/^L\d+-v(\d+)$/);
+      if (m) {
+        const idx = Number(m[1]);
+        targetIdxSet.add(idx);
+        if (curL.vocab[idx]) pushItem(curL.vocab[idx], curL.id, 1);
+      }
+    });
+    curL.vocab.forEach((v, idx) => {
+      if (!targetIdxSet.has(idx)) pushItem(v, curL.id, 2);
+    });
+  }
+
+  LESSONS.forEach(L => {
+    if (L.id < activeQ.lessonId && Array.isArray(L.vocab)) {
+      L.vocab.forEach(v => pushItem(v, L.id, 3));
+    }
+  });
+
+  _cdSearchCatalogCache.set(activeQ.id, entries);
+  return entries;
+}
+
+function cdSearchVocab(activeQ, rawQuery, currentText = "") {
+  const catalog = cdGetSearchCatalog(activeQ);
+  const normTyped = cdNormalizeJp(currentText);
+  const q = String(rawQuery || "").trim();
+
+  const annotate = (item) => {
+    let used = false;
+    if (normTyped && item.normKey && item.normKey.length >= 2) {
+      const stem = item.normKey.endsWith("ます") && item.normKey.length > 2
+        ? item.normKey.slice(0, -3)
+        : (item.normKey.endsWith("い") && item.normKey.length > 2 ? item.normKey.slice(0, -1) : item.normKey);
+      used = normTyped.includes(item.normKey) || (stem.length >= 2 && normTyped.includes(stem));
+    }
+    return { ...item, used };
+  };
+
+  if (!q) {
+    const targets = catalog.filter(x => x.isTarget).map(annotate);
+    targets.sort((a, b) => Number(a.used) - Number(b.used));
+    return targets.slice(0, 5);
+  }
+
+  const qLower = q.toLowerCase();
+  const qVi = cdStripViAccents(q);
+  const qViTokens = qVi.split(/\s+/).filter(Boolean);
+  const qHira = cdKatakanaToHiragana(q);
+  const qRomaji = cdKanaToRomaji(q);
+  const qRelax = cdRelaxRomaji(qRomaji);
+
+  const scored = [];
+  for (const item of catalog) {
+    let score = 0;
+    if (item.insertText.includes(q) || item.reading.includes(q) || item.readingHira.includes(qHira)) {
+      score = item.insertText.startsWith(q) || item.readingHira.startsWith(qHira) ? 100 : 85;
+    } else if (item.romaji.startsWith(qLower) || (qRelax && item.romajiRelax.startsWith(qRelax))) {
+      score = 92;
+    } else if (item.romaji.includes(qLower) || (qRelax && qRelax.length >= 2 && item.romajiRelax.includes(qRelax))) {
+      score = 72;
+    } else if (qVi && item.viPlain.includes(qVi)) {
+      score = item.viPlain.startsWith(qVi) ? 88 : 74;
+    } else if (qViTokens.length >= 2 && qViTokens.every(tok => item.viPlain.includes(tok))) {
+      score = 80;
+    }
+
+    if (score > 0) {
+      const ann = annotate(item);
+      if (ann.isTarget) score += ann.used ? 25 : 40;
+      else if (ann.isLesson) score += 12;
+      scored.push({ item: ann, score });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, 5).map(x => x.item);
+}
+
+/* ============================================================
    5. RENDER HELPERS: AI CHAT (ChatGPT-Style) vs OFFLINE FAST CARD
    ============================================================ */
 function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged, hasApiKey) {
@@ -1268,15 +1490,19 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
       </div>
 
       <div class="cd-chat-composer">
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; align-items:center;">
+          <button type="button" class="btn btn-xs btn-secondary" id="cdOpenVSearchBtn" title="Mở tìm &amp; chèn nhanh từ vựng (Phím tắt: Ctrl + K hoặc gõ /)">🔍 Tìm từ (/ hoặc Ctrl+K)</button>
           <button type="button" class="btn btn-xs btn-secondary" id="cdRevealBtn">Xem đáp án chuẩn</button>
           <button type="button" class="btn btn-xs btn-secondary" id="cdRequeueBtn">↻ Chưa thuộc (Quay lại sau)</button>
         </div>
-        <div class="cd-chat-input-row">
-          <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea" rows="4" placeholder="Gõ bản dịch tiếng Nhật cho cả đoạn (hoặc đặt câu hỏi tiếng Việt cho Sensei AI)... Shift+Enter để gửi & chấm • ← / → (hoặc Ctrl+←/→) để nhảy đoạn." ${cdState.isGradingAi ? "disabled" : ""}>${cdEsc(cdState.lastInput)}</textarea>
-          <button type="button" class="btn btn-primary cd-chat-send-btn" id="cdGradeAiBtn" title="Gửi & chấm bằng AI (Shift + Enter)" ${cdState.isGradingAi ? "disabled" : ""}>
-            ${cdState.isGradingAi ? "Đang chấm..." : "Gửi AI"}
-          </button>
+        <div class="cd-vsearch-anchor">
+          <div id="cdVSearchPopup" class="cd-vsearch-popup" style="display:none;"></div>
+          <div class="cd-chat-input-row">
+            <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea" rows="4" placeholder="Gõ bản dịch tiếng Nhật (gõ / hoặc bấm Ctrl+K để tìm &amp; chèn từ nhanh bằng phím 1–5)... Shift+Enter để gửi &amp; chấm • Ctrl+←/→ để nhảy đoạn." ${cdState.isGradingAi ? "disabled" : ""}>${cdEsc(cdState.lastInput)}</textarea>
+            <button type="button" class="btn btn-primary cd-chat-send-btn" id="cdGradeAiBtn" title="Gửi & chấm bằng AI (Shift + Enter)" ${cdState.isGradingAi ? "disabled" : ""}>
+              ${cdState.isGradingAi ? "Đang chấm..." : "Gửi AI"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1324,9 +1550,13 @@ function cdRenderOfflineCardBody(activeQ, activeIdx, filtered, vocabHints, isFla
       </details>
 
       <div class="cd-input-area">
-        <textarea id="cdAnswerInput" class="cd-textarea jp" rows="5" placeholder="Gõ bản dịch tiếng Nhật cho cả đoạn tại đây (chấp nhận Kanji, Hiragana hoặc pha trộn)... Shift+Enter để chấm ngay • ← / → (hoặc Ctrl+←/→) để nhảy đoạn.">${cdEsc(cdState.lastInput)}</textarea>
+        <div class="cd-vsearch-anchor">
+          <div id="cdVSearchPopup" class="cd-vsearch-popup" style="display:none;"></div>
+          <textarea id="cdAnswerInput" class="cd-textarea jp" rows="5" placeholder="Gõ bản dịch tiếng Nhật (gõ / hoặc bấm Ctrl+K để tìm &amp; chèn từ nhanh bằng phím 1–5)... Shift+Enter để chấm ngay • Ctrl+←/→ để nhảy đoạn.">${cdEsc(cdState.lastInput)}</textarea>
+        </div>
         <div class="cd-action-bar">
           <button type="button" class="btn btn-primary" id="cdGradeOfflineBtn" title="Chấm ngay Offline (Shift + Enter)">Chấm ngay (Offline)</button>
+          <button type="button" class="btn btn-secondary" id="cdOpenVSearchBtn" title="Mở tìm &amp; chèn nhanh từ vựng (Phím tắt: Ctrl + K hoặc gõ /)">🔍 Tìm từ (/ hoặc Ctrl+K)</button>
           <button type="button" class="btn btn-secondary" id="cdRevealBtn">
             ${cdState.revealAnswer ? "Ẩn đáp án" : "Xem đáp án chuẩn"}
           </button>
@@ -1820,12 +2050,296 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
     }
   };
 
+  // Quick Vocab Search Popup (/ inline or Ctrl+K palette, select 1-5)
+  const popupEl = document.getElementById("cdVSearchPopup");
+  const vSearch = {
+    open: false,
+    mode: null,       // "slash" | "palette"
+    query: "",
+    items: [],
+    selectedIdx: 0,
+    slashStart: -1,
+    slashEnd: -1,
+    savedStart: 0,
+    savedEnd: 0,
+    dismissedSlashPos: -1,
+    suppressKey: null
+  };
+
+  const closeVSearch = (refocusAnswer = false) => {
+    vSearch.open = false;
+    vSearch.mode = null;
+    vSearch.items = [];
+    vSearch.selectedIdx = 0;
+    if (popupEl) {
+      popupEl.style.display = "none";
+      popupEl.innerHTML = "";
+    }
+    if (refocusAnswer && inputEl && !inputEl.disabled) {
+      inputEl.focus();
+      if (typeof inputEl.setSelectionRange === "function") {
+        const pos = Math.min(vSearch.savedEnd, inputEl.value.length);
+        inputEl.setSelectionRange(pos, pos);
+      }
+    }
+  };
+
+  const applyVSearchChoice = (idx, triggerKey = null) => {
+    if (!vSearch.open || !inputEl || idx < 0 || idx >= vSearch.items.length) return;
+    const chosen = vSearch.items[idx];
+    const text = inputEl.value;
+    let start = vSearch.savedStart;
+    let end = vSearch.savedEnd;
+    if (vSearch.mode === "slash" && vSearch.slashStart >= 0) {
+      start = vSearch.slashStart;
+      end = vSearch.slashEnd;
+    }
+    const nextVal = text.slice(0, start) + chosen.insertText + text.slice(end);
+    const nextCaret = start + chosen.insertText.length;
+    if (triggerKey) {
+      vSearch.suppressKey = { ch: String(triggerKey), caret: nextCaret, until: Date.now() + 180 };
+    }
+    inputEl.value = nextVal;
+    cdState.lastInput = nextVal;
+    vSearch.savedStart = nextCaret;
+    vSearch.savedEnd = nextCaret;
+    vSearch.dismissedSlashPos = -1;
+    closeVSearch(false);
+    if (!inputEl.disabled) {
+      const restoreFocus = () => {
+        if (!inputEl || inputEl.disabled) return;
+        inputEl.focus();
+        if (typeof inputEl.setSelectionRange === "function") {
+          inputEl.setSelectionRange(nextCaret, nextCaret);
+        }
+      };
+      restoreFocus();
+      if (triggerKey) setTimeout(restoreFocus, 0);
+    }
+  };
+
+  const renderVSearchListOnly = () => {
+    if (!popupEl) return;
+    const listEl = popupEl.querySelector(".cd-vsearch-list");
+    if (!listEl) return;
+    if (!vSearch.items.length) {
+      listEl.innerHTML = `<div class="cd-vsearch-empty">Không thấy từ phù hợp với "${cdEsc(vSearch.query)}". Thử gõ Romaji, Hiragana hoặc nghĩa tiếng Việt không dấu.</div>`;
+      return;
+    }
+    listEl.innerHTML = vSearch.items.map((it, idx) => `
+      <button type="button" class="cd-vsearch-item ${idx === vSearch.selectedIdx ? "is-selected" : ""}" data-vs-idx="${idx}">
+        <span class="cd-vsearch-num">${idx + 1}</span>
+        <span class="cd-vsearch-main">
+          <span class="cd-vsearch-jp jp">${cdEsc(it.displayJp)}</span>
+          ${it.reading && it.reading !== it.displayJp ? `<span class="cd-vsearch-reading jp">(${cdEsc(it.reading)})</span>` : ""}
+          <span class="cd-vsearch-vi">— ${cdEsc(it.vi)}</span>
+        </span>
+        <span class="cd-vsearch-meta">
+          ${it.used ? `<span class="cd-vsearch-tag is-used">✓ Đã dùng</span>` : ""}
+          ${it.isTarget ? `<span class="cd-vsearch-tag">Đoạn này</span>` : `<span class="cd-vsearch-tag is-lesson">Bài ${it.lessonId}</span>`}
+        </span>
+      </button>
+    `).join("");
+
+    listEl.querySelectorAll(".cd-vsearch-item").forEach(btn => {
+      btn.onmousedown = (ev) => {
+        ev.preventDefault();
+        applyVSearchChoice(Number(btn.dataset.vsIdx));
+      };
+    });
+  };
+
+  const openVSearch = (mode, query = "", slashStart = -1, slashEnd = -1) => {
+    if (!popupEl || !inputEl || inputEl.disabled) return;
+    const wasPaletteOpen = vSearch.open && vSearch.mode === "palette" && mode === "palette";
+    vSearch.open = true;
+    vSearch.mode = mode;
+    vSearch.query = query;
+    vSearch.slashStart = slashStart;
+    vSearch.slashEnd = slashEnd;
+    vSearch.items = cdSearchVocab(activeQ, query, inputEl.value);
+    vSearch.selectedIdx = 0;
+
+    if (mode === "palette") {
+      if (!wasPaletteOpen) {
+        vSearch.savedStart = typeof inputEl.selectionStart === "number" ? inputEl.selectionStart : inputEl.value.length;
+        vSearch.savedEnd = typeof inputEl.selectionEnd === "number" ? inputEl.selectionEnd : inputEl.value.length;
+        popupEl.innerHTML = `
+          <div class="cd-vsearch-head">
+            <span style="font-size:0.8rem; font-weight:700; color:#0369a1; white-space:nowrap;">Tìm từ nhanh</span>
+            <input type="text" id="cdVocabSearchInput" class="cd-vsearch-input" placeholder="Gõ Romaji / tiếng Việt / Hiragana (vd: hiko, may bay, chua)..." value="${cdEsc(query)}" autocomplete="off" />
+            <button type="button" class="btn btn-xs btn-secondary" id="cdCloseVSearchBtn">Esc</button>
+          </div>
+          <div class="cd-vsearch-list"></div>
+          <div class="cd-vsearch-foot">
+            <span>Phím <strong>1–5</strong> hoặc <strong>Enter</strong> để chèn vào đúng vị trí con trỏ</span>
+            <span><strong>↑/↓</strong> chọn • <strong>Esc</strong> đóng (không đụng IME)</span>
+          </div>
+        `;
+        popupEl.style.display = "block";
+        const sInp = document.getElementById("cdVocabSearchInput");
+        const cBtn = document.getElementById("cdCloseVSearchBtn");
+        if (cBtn) cBtn.onmousedown = (ev) => { ev.preventDefault(); closeVSearch(true); };
+        if (sInp) {
+          sInp.oninput = () => {
+            vSearch.query = sInp.value;
+            vSearch.items = cdSearchVocab(activeQ, vSearch.query, inputEl.value);
+            vSearch.selectedIdx = 0;
+            renderVSearchListOnly();
+          };
+          sInp.onkeydown = (ev) => {
+            if (ev.isComposing || ev.keyCode === 229) return;
+            if (ev.key === "Escape") {
+              ev.preventDefault();
+              closeVSearch(true);
+              return;
+            }
+            if (!ev.ctrlKey && !ev.altKey && !ev.metaKey && /^[1-5]$/.test(ev.key)) {
+              const idx = Number(ev.key) - 1;
+              if (idx < vSearch.items.length) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                applyVSearchChoice(idx, ev.key);
+                return;
+              }
+            }
+            if (ev.key === "ArrowDown") {
+              ev.preventDefault();
+              if (vSearch.items.length) {
+                vSearch.selectedIdx = (vSearch.selectedIdx + 1) % vSearch.items.length;
+                renderVSearchListOnly();
+              }
+              return;
+            }
+            if (ev.key === "ArrowUp") {
+              ev.preventDefault();
+              if (vSearch.items.length) {
+                vSearch.selectedIdx = (vSearch.selectedIdx - 1 + vSearch.items.length) % vSearch.items.length;
+                renderVSearchListOnly();
+              }
+              return;
+            }
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              if (vSearch.items.length) applyVSearchChoice(vSearch.selectedIdx);
+              return;
+            }
+          };
+          sInp.focus();
+        }
+      }
+      renderVSearchListOnly();
+      return;
+    }
+
+    // Inline slash mode: show compact header + 5 items right above textarea without stealing focus
+    popupEl.innerHTML = `
+      <div class="cd-vsearch-head">
+        <span style="font-size:0.8rem; font-weight:700; color:#0369a1;">Gợi ý nhanh cho <code>/${cdEsc(query)}</code></span>
+        <span style="margin-left:auto; font-size:0.76rem; color:#475569;">Bấm phím số <strong>1–5</strong> để chèn • <strong>Esc</strong> đóng</span>
+      </div>
+      <div class="cd-vsearch-list"></div>
+    `;
+    popupEl.style.display = "block";
+    renderVSearchListOnly();
+  };
+
+  const syncInlineSlashSearch = () => {
+    if (!inputEl || vSearch.mode === "palette") return;
+    const caret = typeof inputEl.selectionStart === "number" ? inputEl.selectionStart : inputEl.value.length;
+    const before = inputEl.value.slice(0, caret);
+    const m = before.match(/([\/／・])([^\s\/／・。、．，,!?！？]{0,20})$/);
+    if (m) {
+      const slashStart = caret - m[0].length;
+      if (slashStart === vSearch.dismissedSlashPos) return;
+      openVSearch("slash", m[2], slashStart, caret);
+    } else {
+      vSearch.dismissedSlashPos = -1;
+      if (vSearch.open && vSearch.mode === "slash") closeVSearch(false);
+    }
+  };
+
+  const openVSearchBtn = document.getElementById("cdOpenVSearchBtn");
+  if (openVSearchBtn) {
+    openVSearchBtn.onmousedown = (ev) => {
+      ev.preventDefault();
+      if (vSearch.open && vSearch.mode === "palette") closeVSearch(true);
+      else openVSearch("palette", "");
+    };
+  }
+
   if (inputEl) {
-    inputEl.oninput = () => { cdState.lastInput = inputEl.value; };
+    inputEl.onbeforeinput = (ev) => {
+      if (vSearch.suppressKey && Date.now() < vSearch.suppressKey.until && ev.data === vSearch.suppressKey.ch) {
+        ev.preventDefault();
+        vSearch.suppressKey = null;
+      }
+    };
+    inputEl.onkeypress = (ev) => {
+      if (vSearch.suppressKey && Date.now() < vSearch.suppressKey.until && ev.key === vSearch.suppressKey.ch) {
+        ev.preventDefault();
+      }
+    };
+    inputEl.oninput = () => {
+      if (vSearch.suppressKey && Date.now() < vSearch.suppressKey.until) {
+        const { ch, caret } = vSearch.suppressKey;
+        const pos = typeof inputEl.selectionStart === "number" ? inputEl.selectionStart : inputEl.value.length;
+        if (pos === caret + 1 && inputEl.value[caret] === ch) {
+          inputEl.value = inputEl.value.slice(0, caret) + inputEl.value.slice(caret + 1);
+          if (typeof inputEl.setSelectionRange === "function") inputEl.setSelectionRange(caret, caret);
+        }
+        vSearch.suppressKey = null;
+      }
+      cdState.lastInput = inputEl.value;
+      syncInlineSlashSearch();
+    };
     inputEl.onkeydown = (e) => {
       if (e.isComposing || e.keyCode === 229) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (vSearch.open && vSearch.mode === "palette") closeVSearch(true);
+        else openVSearch("palette", "");
+        return;
+      }
+      if (vSearch.open && vSearch.mode === "slash") {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          vSearch.dismissedSlashPos = vSearch.slashStart;
+          closeVSearch(false);
+          return;
+        }
+        if (!e.ctrlKey && !e.altKey && !e.metaKey && /^[1-5]$/.test(e.key)) {
+          const idx = Number(e.key) - 1;
+          if (idx < vSearch.items.length) {
+            e.preventDefault();
+            e.stopPropagation();
+            applyVSearchChoice(idx, e.key);
+            return;
+          }
+        }
+        if (e.key === "ArrowDown" && vSearch.items.length) {
+          e.preventDefault();
+          vSearch.selectedIdx = (vSearch.selectedIdx + 1) % vSearch.items.length;
+          renderVSearchListOnly();
+          return;
+        }
+        if (e.key === "ArrowUp" && vSearch.items.length) {
+          e.preventDefault();
+          vSearch.selectedIdx = (vSearch.selectedIdx - 1 + vSearch.items.length) % vSearch.items.length;
+          renderVSearchListOnly();
+          return;
+        }
+        if (e.key === "Enter" && !e.shiftKey && vSearch.items.length) {
+          e.preventDefault();
+          applyVSearchChoice(vSearch.selectedIdx);
+          return;
+        }
+      }
       if (e.key === "Enter" && e.shiftKey) {
         e.preventDefault();
+        closeVSearch(false);
         if (cdState.isGradingAi) return;
         if (cdState.gradeMode === "ai") submitAiChat();
         else submitOfflineCard();
@@ -1835,6 +2349,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
         if (e.ctrlKey || e.metaKey || inputEl.value.trim().length === 0) {
           e.preventDefault();
           e.stopPropagation();
+          closeVSearch(false);
           navigateByArrow(e.key === "ArrowLeft" ? -1 : 1);
         }
       }
@@ -1842,6 +2357,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
   }
 
   // Global keyboard shortcuts for Curated Drill tab:
+  // - Ctrl + K: toggle Quick Vocab Search palette
   // - Shift + Enter: submit & grade (works even if focus is outside textarea)
   // - ArrowLeft / ArrowRight (or Ctrl + ArrowLeft / Ctrl + ArrowRight anywhere): jump to previous / next question
   window._cdKeyCtx = {
@@ -1849,7 +2365,13 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
     activeIdx,
     activeQ,
     navigateByArrow,
+    toggleVSearch: () => {
+      if (vSearch.open && vSearch.mode === "palette") closeVSearch(true);
+      else openVSearch("palette", "");
+    },
+    isVSearchOpen: () => vSearch.open,
     submit: () => {
+      closeVSearch(false);
       if (cdState.isGradingAi) return;
       if (cdState.gradeMode === "ai") submitAiChat();
       else submitOfflineCard();
@@ -1870,7 +2392,17 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
       const tag = target && target.tagName ? target.tagName.toUpperCase() : "";
       const isKeyBox = target && target.id === "cdKeyInput";
       const isAnswerBox = target && target.id === "cdAnswerInput";
-      if (isKeyBox || tag === "SELECT" || (tag === "INPUT" && !isAnswerBox)) return;
+      const isVSearchInput = target && target.id === "cdVocabSearchInput";
+      if (isKeyBox || tag === "SELECT" || (tag === "INPUT" && !isAnswerBox && !isVSearchInput)) return;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        e.stopPropagation();
+        ctx.toggleVSearch();
+        return;
+      }
+
+      if (isVSearchInput) return;
 
       if (e.key === "Enter" && e.shiftKey) {
         if (isAnswerBox) return; // already handled by inputEl.onkeydown
@@ -1881,7 +2413,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
 
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         if (cdState.isGradingAi || e.altKey) return;
-        if (isAnswerBox) return; // already handled cleanly in inputEl.onkeydown
+        if (isAnswerBox || (ctx.isVSearchOpen && ctx.isVSearchOpen())) return;
         e.preventDefault();
         ctx.navigateByArrow(e.key === "ArrowLeft" ? -1 : 1);
       }
