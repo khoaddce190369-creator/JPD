@@ -612,7 +612,8 @@ function buildSpeakingSystemInstruction(lessonId, level, mode) {
     '  "suggestedAnswer": string (1 câu trả lời gợi ý tiếng Nhật tự nhiên chuẩn JPD123 tầm Bài ' + slice.lessonId + '),',
     '  "explanationVi": string (2-3 câu giọng Sensei tận tâm: khích lệ đúng thực chất + chẩn đoán lỗi + định hướng phát triển),',
     '  "notebookNote": string (1 ghi chú lỗi <= 18 từ nếu có lỗi cần nhớ, hoặc "" nếu câu trả lời đã tốt)',
-    "}"
+    "}",
+    "QUAN TRỌNG VỀ ĐỊNH DẠNG JSON: Mọi phần tử trong goodPoints, majorErrors, minorErrors, errors, tips PHẢI là chuỗi văn bản thuần (string), TUYỆT ĐỐI KHÔNG trả về object {} bên trong mảng."
   ].filter(Boolean).join("\n");
 }
 
@@ -789,6 +790,89 @@ function buildSpeakingChatPayload({ lessonId, questionObj, activeQuestionText, l
 /* ============================================================
    4. JSON PARSER & OFFLINE FALLBACK
    ============================================================ */
+function saCoerceText(val) {
+  if (val == null) return "";
+  if (typeof val === "string") {
+    const s = val.trim();
+    return s === "[object Object]" ? "" : s;
+  }
+  if (typeof val === "number" || typeof val === "boolean") return String(val);
+  if (Array.isArray(val)) return val.map(saCoerceText).filter(Boolean).join("\n");
+  if (typeof val === "object") {
+    const direct = val.text || val.content || val.message || val.reply || val.answer || val.value;
+    if (typeof direct === "string" && direct.trim()) return direct.trim();
+    return saCoerceFeedbackItem(val);
+  }
+  return "";
+}
+
+function saCoerceFeedbackItem(item, defaultLabel = "") {
+  if (item == null) return "";
+  if (typeof item === "string") {
+    const s = item.trim();
+    return s === "[object Object]" ? "" : s;
+  }
+  if (typeof item === "number" || typeof item === "boolean") return String(item);
+  if (Array.isArray(item)) return item.map(x => saCoerceFeedbackItem(x, defaultLabel)).filter(Boolean).join("\n");
+  if (typeof item !== "object") return "";
+
+  const pick = (...keys) => {
+    for (const k of keys) {
+      const v = item[k];
+      if (typeof v === "string" && v.trim()) return v.trim();
+      if (Array.isArray(v) && v.length) {
+        const joined = v.map(saCoerceText).filter(Boolean).join("; ");
+        if (joined) return joined;
+      }
+    }
+    return "";
+  };
+
+  const label = pick("type", "category", "label", "title", "kind", "loaiLoi") || defaultLabel;
+  const wrong = pick("wrong", "error", "incorrect", "mistake", "original", "student", "studentText", "from", "sai", "cumSai", "bad");
+  const correct = pick("correct", "correction", "right", "fix", "fixed", "expected", "to", "suggested", "dung", "cumDung", "good");
+  const whyWrong = pick("whyWrong", "reasonWrong", "taiSaoSai", "cause", "why");
+  const whyRight = pick("whyRight", "reasonRight", "taiSaoDung", "rule", "grammarRule");
+  const explanation = pick("explanation", "explanationVi", "reason", "detail", "details", "description", "message", "note", "notes", "text", "content", "advice", "tip", "comment");
+  const example = pick("example", "examples", "viDu", "sample");
+
+  const lines = [];
+  if (wrong || correct) {
+    const headTag = label ? `**[${label.replace(/^\[|\]$/g, "")}]** ` : "";
+    if (wrong && correct) lines.push(`${headTag}「${wrong.replace(/^「|」$/g, "")}」 → 「${correct.replace(/^「|」$/g, "")}」`);
+    else if (wrong) lines.push(`${headTag}${wrong}`);
+    else lines.push(`${headTag}→ 「${correct.replace(/^「|」$/g, "")}」`);
+  } else if (label && (explanation || whyWrong || whyRight)) {
+    lines.push(`**[${label.replace(/^\[|\]$/g, "")}]**`);
+  }
+
+  if (whyWrong) lines.push(`• **Tại sao bạn sai:** ${whyWrong}`);
+  if (whyRight) lines.push(`• **Tại sao phải dùng dạng đúng:** ${whyRight}`);
+  if (explanation && explanation !== whyWrong && explanation !== whyRight) {
+    lines.push(lines.length ? `• **Giải thích:** ${explanation}` : explanation);
+  }
+  if (example) lines.push(`• **Ví dụ dễ nhớ:** ${example}`);
+
+  if (lines.length) return lines.join("\n");
+
+  // Ultimate fallback for any unexpected object keys (never returns "[object Object]")
+  return Object.entries(item)
+    .map(([k, v]) => {
+      const txt = saCoerceText(v);
+      return txt ? `${k}: ${txt}` : "";
+    })
+    .filter(Boolean)
+    .join("\n");
+}
+
+function saNormalizeFeedbackList(arr, maxLen = 10, defaultLabel = "") {
+  if (!Array.isArray(arr)) return [];
+  return arr
+    .map(item => saCoerceFeedbackItem(item, defaultLabel))
+    .filter(Boolean)
+    .slice(0, maxLen);
+}
+
 function parseGeminiJsonSafe(rawText) {
   let s = String(rawText || "").trim();
   if (!s) throw new Error("Empty response from Gemini");
@@ -810,11 +894,11 @@ function parseGeminiJsonSafe(rawText) {
   }
 
   const roundHalf = (n) => Math.round(Math.max(0, Math.min(10, Number(n) || 0)) * 2) / 2;
-  const rawMajor = Array.isArray(obj.majorErrors) ? obj.majorErrors.map(String).filter(Boolean).slice(0, 5) : [];
-  const rawMinor = Array.isArray(obj.minorErrors) ? obj.minorErrors.map(String).filter(Boolean).slice(0, 4) : [];
-  const rawLegacy = Array.isArray(obj.errors) ? obj.errors.map(String).filter(Boolean).slice(0, 5) : [];
-  const goodPoints = Array.isArray(obj.goodPoints) ? obj.goodPoints.map(String).filter(Boolean).slice(0, 4) : [];
-  const tips = Array.isArray(obj.tips) ? obj.tips.map(String).filter(Boolean).slice(0, 4) : [];
+  const rawMajor = saNormalizeFeedbackList(obj.majorErrors, 5, "Lỗi cần sửa");
+  const rawMinor = saNormalizeFeedbackList(obj.minorErrors, 4, "Lỗi nhỏ");
+  const rawLegacy = saNormalizeFeedbackList(obj.errors, 5, "Lỗi cần sửa");
+  const goodPoints = saNormalizeFeedbackList(obj.goodPoints, 4, "");
+  const tips = saNormalizeFeedbackList(obj.tips, 4, "");
 
   const hasStructured = Array.isArray(obj.majorErrors) || Array.isArray(obj.minorErrors);
   const majorErrors = hasStructured

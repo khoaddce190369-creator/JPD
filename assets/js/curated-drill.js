@@ -1002,7 +1002,8 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
     '  "minorErrors": string[] (mỗi lỗi giải thích rõ ràng với \\n: cụm sai → cụm đúng + Tại sao sai & cách nhớ; [] nếu không có),',
     '  "tips": string[] (2–3 góp ý sửa lỗi, mẹo tránh bẫy FE/Speaking & hướng phát triển kỹ năng),',
     '  "suggestedAnswer": string (đoạn tiếng Nhật hoàn chỉnh tự nhiên, ưu tiên giữ phần đúng của học viên và chỉ sửa chỗ sai)',
-    "}"
+    "}",
+    "QUAN TRỌNG VỀ ĐỊNH DẠNG JSON: Mọi phần tử trong goodPoints, majorErrors, minorErrors, tips BẮT BUỘC là chuỗi văn bản thuần (string), TUYỆT ĐỐI KHÔNG trả về object {} bên trong mảng."
   ].join("\n");
 
   const userMsg = [
@@ -1117,13 +1118,20 @@ async function gradeCuratedWithAI(q, userRaw) {
       if (!fb || typeof fb.score === "undefined") {
         throw new Error("Phản hồi AI không đúng định dạng chấm điểm.");
       }
-      const rawMajor = Array.isArray(fb.majorErrors) ? fb.majorErrors.map(String).filter(Boolean) : [];
-      const rawMinor = Array.isArray(fb.minorErrors) ? fb.minorErrors.map(String).filter(Boolean) : [];
-      const legacyErrs = Array.isArray(fb.errors) ? fb.errors.map(String).filter(Boolean) : [];
+      const normList = (arr, label) => typeof saNormalizeFeedbackList === "function"
+        ? saNormalizeFeedbackList(arr, 12, label)
+        : (Array.isArray(arr) ? arr.map(x => typeof x === "string" ? x.trim() : JSON.stringify(x)).filter(s => s && s !== "[object Object]") : []);
+      const rawMajor = normList(fb.majorErrors, "Lỗi cần sửa");
+      const rawMinor = normList(fb.minorErrors, "Lỗi nhỏ");
+      const legacyErrs = normList(fb.errors, "Lỗi cần sửa");
       const majorErrors = rawMajor.length ? [...rawMajor] : (rawMinor.length ? [] : (fb.severity === "minor" ? [] : [...legacyErrs]));
       const minorErrors = rawMinor.length ? [...rawMinor] : (rawMajor.length ? [] : (fb.severity === "minor" ? [...legacyErrs] : []));
-      const tips = Array.isArray(fb.tips) ? fb.tips.map(String).filter(Boolean) : (fb.explanationVi ? [String(fb.explanationVi)] : []);
-      const goodPoints = Array.isArray(fb.goodPoints) ? fb.goodPoints.map(String).filter(Boolean) : [];
+      const tips = normList(fb.tips, "");
+      if (!tips.length && fb.explanationVi) {
+        const fallbackTip = typeof saCoerceText === "function" ? saCoerceText(fb.explanationVi) : String(fb.explanationVi);
+        if (fallbackTip) tips.push(fallbackTip);
+      }
+      const goodPoints = normList(fb.goodPoints, "");
 
       const roundHalf = (n) => Math.round(Math.max(0, Math.min(10, n)) * 2) / 2;
       let scoreNum = Number(fb.score);
@@ -1813,10 +1821,13 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
     if (msg.kind === "feedback" && msg.result) {
       const r = msg.result;
       const isLast = mi === thread.length - 1;
-      const majorErrs = Array.isArray(r.majorErrors) ? r.majorErrors : (!r.passed && Array.isArray(r.errors) ? r.errors : []);
-      const minorErrs = Array.isArray(r.minorErrors) ? r.minorErrors : (r.passed && Array.isArray(r.errors) ? r.errors : []);
-      const tips = Array.isArray(r.tips) ? r.tips : [];
-      const goodPts = Array.isArray(r.goodPoints) ? r.goodPoints : [];
+      const cleanRenderList = (arr, lbl) => typeof saNormalizeFeedbackList === "function"
+        ? saNormalizeFeedbackList(arr, 12, lbl)
+        : (Array.isArray(arr) ? arr.filter(x => x && String(x) !== "[object Object]") : []);
+      const majorErrs = cleanRenderList(Array.isArray(r.majorErrors) ? r.majorErrors : (!r.passed && Array.isArray(r.errors) ? r.errors : []), "Lỗi cần sửa");
+      const minorErrs = cleanRenderList(Array.isArray(r.minorErrors) ? r.minorErrors : (r.passed && Array.isArray(r.errors) ? r.errors : []), "Lỗi nhỏ");
+      const tips = cleanRenderList(r.tips, "");
+      const goodPts = cleanRenderList(r.goodPoints, "");
       const scoreTxt = r.scoreDisplay || String(r.score);
       return `
         <div class="cd-chat-row is-bot">

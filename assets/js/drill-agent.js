@@ -479,7 +479,8 @@ function buildDrillGraderPayload({ scopeData, selectedGrammarUids, selectedVocab
     '  "suggestedAnswer": string (cách đọc Hiragana chuẩn của cả câu),',
     '  "explanationVi": string (2-3 câu giọng Sensei: khen cụm đọc đúng + giải thích điểm dễ nhầm + khích lệ),',
     '  "notebookNote": string (1 ghi chú <= 18 từ nếu sai âm On/Kun, hoặc "")',
-    "}"
+    "}",
+    "QUAN TRỌNG VỀ ĐỊNH DẠNG JSON: Mọi phần tử trong goodPoints, majorErrors, minorErrors, errors, tips BẮT BUỘC là chuỗi văn bản thuần (string), TUYỆT ĐỐI KHÔNG trả về object {} bên trong mảng."
   ].filter(Boolean).join("\n") : [
     `Bạn là Sensei AI tận tâm chấm bài dịch Việt → Nhật JPD123 (tối đa Bài ${scopeData.maxLessonId}) với phong cách giáo viên kèm 1-1: chấm chuẩn xác, phân tích lỗi cực kỳ sâu sắc dễ hiểu, giúp học viên hiểu thấu bản chất để sửa lỗi và tiến bộ.`,
     "",
@@ -521,7 +522,8 @@ function buildDrillGraderPayload({ scopeData, selectedGrammarUids, selectedVocab
     '  "suggestedAnswer": string (1 câu tiếng Nhật chuẩn tầm Bài 1..' + scopeData.maxLessonId + '),',
     '  "explanationVi": string (2-3 câu giọng Sensei tận tâm: khích lệ đúng thực chất + phân tích điểm cốt lõi + động viên),',
     '  "notebookNote": string (1 ghi chú <= 18 từ nếu có lỗi cần nhớ, hoặc "")',
-    "}"
+    "}",
+    "QUAN TRỌNG VỀ ĐỊNH DẠNG JSON: Mọi phần tử trong goodPoints, majorErrors, minorErrors, errors, tips BẮT BUỘC là chuỗi văn bản thuần (string), TUYỆT ĐỐI KHÔNG trả về object {} bên trong mảng."
   ].filter(Boolean).join("\n");
 
   const userMsg = isKanjiReading ? [
