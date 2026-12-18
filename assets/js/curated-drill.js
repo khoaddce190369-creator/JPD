@@ -13,6 +13,7 @@
 
 const CD_STORAGE_KEY = "jpd123_curated_drill_v2";
 const CD_CHAT_STORAGE_KEY = "jpd123_curated_chat_v2";
+const CD_DRAFT_STORAGE_KEY = "jpd123_curated_drafts_v2";
 
 const cdState = {
   gradeMode: "ai",       // "ai" (ChatGPT-style AI Chat) | "offline" (Fast card)
@@ -34,6 +35,7 @@ const cdState = {
   revealAnswer: false,
   isGradingAi: false,
   showKeyBox: false,
+  drafts: {},            // { [qid]: string } unsent typing drafts persisted across reloads
   chatThreads: {}        // { [qid]: Array<{ role: "assistant"|"user", kind: "prompt"|"answer"|"feedback"|"reply"|"solution"|"error", ... }> }
 };
 
@@ -65,19 +67,64 @@ function cdLoadProgress() {
     }
 
     const raw = localStorage.getItem(CD_STORAGE_KEY);
-    if (!raw) return;
-    const saved = JSON.parse(raw);
-    const validIds = new Set((typeof CURATED_DRILL_BANK !== "undefined" ? CURATED_DRILL_BANK : []).map(q => q.id));
-    if (saved.gradeMode === "ai" || saved.gradeMode === "offline") cdState.gradeMode = saved.gradeMode;
-    if (Array.isArray(saved.completedIds)) cdState.completedIds = new Set(saved.completedIds.filter(id => !validIds.size || validIds.has(id)));
-    if (Array.isArray(saved.wrongIds)) cdState.wrongIds = new Set(saved.wrongIds.filter(id => !validIds.size || validIds.has(id)));
-    if (saved.filterLesson) cdState.filterLesson = String(saved.filterLesson);
-    if (saved.filterGrammar) cdState.filterGrammar = String(saved.filterGrammar);
-    if (saved.filterStatus) cdState.filterStatus = String(saved.filterStatus);
-    if (saved.orderMode === "shuffle" || saved.orderMode === "seq") cdState.orderMode = saved.orderMode;
-    if (saved.currentId && (!validIds.size || validIds.has(String(saved.currentId)))) cdState.currentId = String(saved.currentId);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      const validIds = new Set((typeof CURATED_DRILL_BANK !== "undefined" ? CURATED_DRILL_BANK : []).map(q => q.id));
+      if (saved.gradeMode === "ai" || saved.gradeMode === "offline") cdState.gradeMode = saved.gradeMode;
+      if (Array.isArray(saved.completedIds)) cdState.completedIds = new Set(saved.completedIds.filter(id => !validIds.size || validIds.has(id)));
+      if (Array.isArray(saved.wrongIds)) cdState.wrongIds = new Set(saved.wrongIds.filter(id => !validIds.size || validIds.has(id)));
+      if (saved.filterLesson) cdState.filterLesson = String(saved.filterLesson);
+      if (saved.filterGrammar) cdState.filterGrammar = String(saved.filterGrammar);
+      if (saved.filterStatus) cdState.filterStatus = String(saved.filterStatus);
+      if (saved.orderMode === "shuffle" || saved.orderMode === "seq") cdState.orderMode = saved.orderMode;
+      if (saved.currentId && (!validIds.size || validIds.has(String(saved.currentId)))) cdState.currentId = String(saved.currentId);
+    }
   } catch (_) {}
   cdLoadChatThreads();
+  cdLoadDrafts();
+}
+
+function cdLoadDrafts() {
+  try {
+    const raw = localStorage.getItem(CD_DRAFT_STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== "object") return;
+    const validIds = new Set((typeof CURATED_DRILL_BANK !== "undefined" ? CURATED_DRILL_BANK : []).map(q => q.id));
+    const restored = {};
+    Object.keys(saved).forEach(qid => {
+      if (validIds.size && !validIds.has(qid)) return;
+      if (typeof saved[qid] === "string" && saved[qid].length > 0) {
+        restored[qid] = saved[qid];
+      }
+    });
+    cdState.drafts = restored;
+    if (cdState.currentId && restored[cdState.currentId]) {
+      cdState.lastInput = restored[cdState.currentId];
+    }
+  } catch (_) {}
+}
+
+function cdSaveDrafts() {
+  try {
+    const payload = {};
+    Object.keys(cdState.drafts || {}).forEach(qid => {
+      const val = cdState.drafts[qid];
+      if (typeof val === "string" && val.length > 0) {
+        payload[qid] = val;
+      }
+    });
+    localStorage.setItem(CD_DRAFT_STORAGE_KEY, JSON.stringify(payload));
+  } catch (_) {}
+}
+
+function cdSetDraft(qid, val) {
+  if (!qid) return;
+  const str = String(val || "");
+  if (str.length > 0) cdState.drafts[qid] = str;
+  else delete cdState.drafts[qid];
+  cdState.lastInput = str;
+  cdSaveDrafts();
 }
 
 function cdLoadChatThreads() {
@@ -801,7 +848,7 @@ async function gradeCuratedWithAI(q, userRaw) {
   const thread = cdEnsureChatThread(q);
   thread.push({ role: "user", kind: "answer", text: trimmed });
   cdSaveChatThreads();
-  cdState.lastInput = "";
+  cdSetDraft(q.id, "");
   cdState.isGradingAi = true;
   renderCuratedDrill();
 
@@ -1753,6 +1800,9 @@ function renderCuratedDrill() {
     cdState.revealAnswer = false;
   }
   const activeQ = activeIdx >= 0 ? filtered[activeIdx] : null;
+  if (activeQ) {
+    cdState.lastInput = cdState.drafts[activeQ.id] || "";
+  }
 
   const totalDone = bank.filter(q => cdState.completedIds.has(q.id)).length;
   const totalWrong = bank.filter(q => cdState.wrongIds.has(q.id)).length;
@@ -2048,7 +2098,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
   if (chatClearBtn) {
     chatClearBtn.onclick = () => {
       cdState.chatThreads[activeQ.id] = [{ role: "assistant", kind: "prompt", qid: activeQ.id }];
-      cdState.lastInput = "";
+      cdSetDraft(activeQ.id, "");
       cdState.lastResult = null;
       cdSaveChatThreads();
       if (typeof showToast === "function") showToast(`Đã xóa lịch sử chat đoạn ${activeQ.id}.`, "info");
@@ -2176,7 +2226,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
       vSearch.suppressKey = { ch: String(triggerKey), caret: nextCaret, until: Date.now() + 180 };
     }
     inputEl.value = nextVal;
-    cdState.lastInput = nextVal;
+    cdSetDraft(activeQ.id, nextVal);
     vSearch.savedStart = nextCaret;
     vSearch.savedEnd = nextCaret;
     vSearch.dismissedSlashPos = -1;
@@ -2366,7 +2416,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
         }
         vSearch.suppressKey = null;
       }
-      cdState.lastInput = inputEl.value;
+      cdSetDraft(activeQ.id, inputEl.value);
       syncInlineSlashSearch();
     };
     inputEl.onkeydown = (e) => {
