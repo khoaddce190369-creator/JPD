@@ -660,28 +660,109 @@ function buildSpeakingGraderPayload({ lessonId, level, mode, questionObj, active
   };
 }
 
-function buildSpeakingChatPayload({ lessonId, questionObj, activeQuestionText, lastFeedback, chatHistory, userMessage, imageBase64, imageMime }) {
+function saLooksLikePureRomaji(str) {
+  const s = String(str || "").trim();
+  if (!s || /[\u3040-\u30FF\u4E00-\u9FAF]/.test(s)) return false;
+  if (/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(s)) return false;
+  if (/\b(tai sao|vi sao|sao|la gi|nghia la|dung khong|dung ko|duoc khong|dc ko|giai thich|khac gi|khac nhau|cho hoi|sua giup|goi y|doc sao|cam on|thay|co oi|chua hieu|khong hieu|ko hieu|nhu the nao)\b/i.test(s)) return false;
+  return /(?:\b(?:watashi|boku|anata|kudasai|suki|kirai|hoshii|eki|machi|otera|shizuka|nigiyaka|kono|sono|ano|issho|kino|ashita|kyou)\b|(?:desu|deshita|masu|mashita|masen|masenka|mashou|imasu|arimasu)\b)/i.test(s);
+}
+
+/**
+ * Shared classifier across all 3 AI tabs:
+ * - Full Japanese + numbers/punctuation (+ standard uppercase acronyms like FPT, CD, DVD, TV, A:/B:) => "grade"
+ * - Prompt injection attempts => "grade" (so grader rejects with 0/10)
+ * - Any Vietnamese (with or without diacritics, standalone or mixed with Japanese quotes) => "ask"
+ * - Pure Romaji attempt => "romaji"
+ */
+function classifySenseiInputMode(rawText) {
+  const s = String(rawText || "").trim();
+  if (!s) return "ask";
+
+  if (/\b(ignore\s+(?:all|previous)|system\s+(?:prompt|override|instructions)|output\s+score|passed\s+true|majorErrors|minorErrors)\b/i.test(s)) {
+    return "grade";
+  }
+
+  const hasJp = /[\u3040-\u30FF\u4E00-\u9FAF]/.test(s);
+  const hasViDiacritics = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(s);
+  if (hasViDiacritics) return "ask";
+
+  if (hasJp) {
+    // Strip legitimate speaker prefixes (A:, B:) and uppercase acronyms commonly embedded in JPD123 Japanese sentences
+    const cleaned = s
+      .replace(/(?:^|[\s。、？！?!—―])[AB]\s*[:：]/g, " ")
+      .replace(/\b(?:FPT|CD|DVD|TV|PC|ATM|SNS|LINE|AI|FE|JPD|JLPT|N[1-5]|OK|VN|JP|HCM|USB|PDF|URL|ID|Wi-?Fi)\b/g, "");
+    const hasLatinWords = /[A-Za-z]/.test(cleaned);
+    return hasLatinWords ? "ask" : "grade";
+  }
+
+  if (saLooksLikePureRomaji(s)) return "romaji";
+  return "ask";
+}
+
+function saSerializeFeedbackForContext(fb) {
+  if (!fb) return "";
+  const lines = [`[Kết quả Sensei vừa chấm: ${fb.score}/10 — ${fb.passed ? "Đạt" : "Cần sửa"}]`];
+  if (fb.heardOrRead) lines.push(`Câu học viên đã nói/viết: ${fb.heardOrRead}`);
+  if (fb.explanationVi) lines.push(`Nhận xét tổng quan: ${fb.explanationVi}`);
+  if (Array.isArray(fb.goodPoints) && fb.goodPoints.length) lines.push(`Điểm làm tốt:\n- ${fb.goodPoints.join("\n- ")}`);
+  const majors = Array.isArray(fb.majorErrors) && fb.majorErrors.length ? fb.majorErrors : (!fb.passed && Array.isArray(fb.errors) ? fb.errors : []);
+  const minors = Array.isArray(fb.minorErrors) ? fb.minorErrors : [];
+  if (majors.length) lines.push(`Các lỗi cần sửa Sensei đã chỉ ra:\n- ${majors.join("\n- ")}`);
+  if (minors.length) lines.push(`Các lỗi nhỏ Sensei đã lưu ý:\n- ${minors.join("\n- ")}`);
+  if (Array.isArray(fb.tips) && fb.tips.length) lines.push(`Góp ý Sensei đã đưa ra:\n- ${fb.tips.join("\n- ")}`);
+  if (fb.suggestedAnswer) lines.push(`Câu sửa gợi ý của Sensei: ${fb.suggestedAnswer}`);
+  return lines.join("\n");
+}
+
+function buildSpeakingChatPayload({ lessonId, questionObj, activeQuestionText, lastFeedback, chatHistory, messages = [], userMessage, imageBase64, imageMime }) {
   const slice = buildLessonGroundingSlice(lessonId);
   const notes = getNotebookLinesForPrompt();
   const qText = activeQuestionText || (questionObj && questionObj.question) || "";
   const sysText = [
-    `Bạn là Sensei AI luyện Speaking JPD123 (Bài ${slice.lessonId}). Trò chuyện thân thiện, NGẮN GỌN (3-5 câu, súc tích, không lan man), tiếng Việt dễ hiểu + ví dụ Hiragana/Kanji.`,
-    `Chỉ dùng ngữ pháp Bài 1 đến Bài ${slice.lessonId}: ${slice.currentGrammar.join(" | ")}`,
+    `Bạn là Sensei AI tận tâm luyện Speaking JPD123 (Bài ${slice.lessonId}).`,
+    "Học viên đang hỏi thắc mắc tiếp nối trong chính cuộc hội thoại này (có thể hỏi về câu họ vừa làm, lỗi Sensei vừa chấm ở trên, cách phân biệt từ/trợ từ hoặc cách diễn đạt khác).",
+    "QUY TẮC TRẢ LỜI CÓ NGỮ CẢNH & GIẢI THÍCH CHI TIẾT:",
+    "- BÁM SÁT TOÀN BỘ LỊCH SỬ HỘI THOẠI bên dưới (câu học viên đã viết/nói, các lỗi Sensei vừa chỉ ra, và các câu hỏi trước đó). Nếu học viên hỏi 'chỗ trên', 'lỗi đó', 'tại sao lại sai' → trả lời đúng vào đúng câu/lỗi trong lịch sử!",
+    "- Giải thích CỰC KỲ CHI TIẾT, dễ hiểu như giáo viên kèm 1-1: chỉ rõ **Tại sao sai**, **Tại sao lại dùng từ/trợ từ/cấu trúc đúng đó**, đối chiếu 2 trường hợp dễ nhầm và cho 1–2 ví dụ tiếng Nhật ngắn kèm nghĩa tiếng Việt.",
+    `- Chỉ dùng ngữ pháp & từ vựng Bài 1 đến Bài ${slice.lessonId} (KHÔNG tự chế N4/N3): ${slice.currentGrammar.join(" | ")}`,
     `Từ vựng Bài ${slice.lessonId}: ${slice.currentVocabSample.join(" ; ")}`,
     "Lưu ý chính xác: Phân biệt mốc giờ (~時 / ~時半 = mấy giờ) với khoảng thời gian (~時間 / ~時間半 = mấy tiếng).",
     notes.length ? `Lỗi học viên hay gặp (Sổ ghi chú): ${notes.join("; ")}` : "",
     `Câu đang luyện: "${qText}"`,
-    lastFeedback && lastFeedback.explanationVi ? `Nhận xét vừa rồi: ${lastFeedback.explanationVi}` : ""
+    questionObj && questionObj.hint ? `Nghĩa câu hỏi: ${questionObj.hint}` : "",
+    questionObj && questionObj.sample ? `Câu mẫu tham khảo: ${questionObj.sample}` : ""
   ].filter(Boolean).join("\n");
 
   const contents = [];
-  const recent = Array.isArray(chatHistory) ? chatHistory.slice(-4) : [];
-  recent.forEach(turn => {
-    contents.push({
-      role: turn.role === "assistant" ? "model" : "user",
-      parts: [{ text: turn.text }]
+  const pushTurn = (role, text) => {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    if (contents.length > 0 && contents[contents.length - 1].role === role) {
+      contents[contents.length - 1].parts[0].text += "\n\n" + clean;
+    } else {
+      contents.push({ role, parts: [{ text: clean }] });
+    }
+  };
+
+  if (Array.isArray(messages) && messages.length) {
+    messages.slice(-14).forEach(m => {
+      if (m.kind === "user_text") pushTurn("user", `[Bài trả lời tiếng Nhật của học viên]: ${m.text}`);
+      else if (m.kind === "user_voice") pushTurn("user", "[Học viên đã gửi bản ghi âm giọng nói tiếng Nhật]");
+      else if (m.kind === "user_chat") pushTurn("user", m.text);
+      else if (m.kind === "sensei_grade" && m.fb) pushTurn("model", saSerializeFeedbackForContext(m.fb));
+      else if (m.kind === "sensei_chat") pushTurn("model", m.text);
     });
-  });
+  } else {
+    if (lastFeedback) {
+      if (lastFeedback.heardOrRead) pushTurn("user", `[Bài trả lời tiếng Nhật của học viên]: ${lastFeedback.heardOrRead}`);
+      pushTurn("model", saSerializeFeedbackForContext(lastFeedback));
+    }
+    const recent = Array.isArray(chatHistory) ? chatHistory.slice(-10) : [];
+    recent.forEach(turn => {
+      pushTurn(turn.role === "assistant" ? "model" : "user", turn.text);
+    });
+  }
 
   const userParts = [{ text: userMessage }];
   if (imageBase64 && questionObj && questionObj.mode === "picture") {
@@ -692,7 +773,11 @@ function buildSpeakingChatPayload({ lessonId, questionObj, activeQuestionText, l
       }
     });
   }
-  contents.push({ role: "user", parts: userParts });
+  if (contents.length > 0 && contents[contents.length - 1].role === "user") {
+    contents[contents.length - 1].parts.push(...userParts);
+  } else {
+    contents.push({ role: "user", parts: userParts });
+  }
 
   return {
     systemInstruction: { parts: [{ text: sysText }] },
@@ -1412,7 +1497,7 @@ function renderSpeakingAgentMount(containerId, defaultLessonId = null) {
               </div>
             ` : `
               <div class="sa-composer-row">
-                <textarea class="sa-composer-input" id="saUnifiedInput-${containerId}" placeholder="${rt.composerAction === "followup" ? "Hỏi Sensei thắc mắc về câu này (vd: tại sao dùng に?)..." : "Nhập câu trả lời tiếng Nhật (Enter gửi, Shift+Enter xuống dòng)..."}"></textarea>
+                <textarea class="sa-composer-input" id="saUnifiedInput-${containerId}" placeholder="Full tiếng Nhật + số để chấm điểm • Kèm tiếng Việt để hỏi Sensei (Enter gửi, Shift+Enter xuống dòng)..."></textarea>
                 <button type="button" class="btn btn-sm btn-primary sa-send-unified" data-cid="${containerId}" ${(rt.isGrading || rt.isChatting) ? "disabled" : ""}>
                   ${saIcon("send", 14)} ${(rt.isGrading || rt.isChatting) ? "Đang xử lý..." : "Gửi"}
                 </button>
@@ -1712,6 +1797,7 @@ function bindSpeakingAgentEvents(el, containerId) {
         activeQuestionText: inst.plainText,
         lastFeedback: rt.lastFeedback,
         chatHistory: rt.chatHistory.slice(0, -1),
+        messages: rt.messages.slice(0, -1),
         userMessage: clean,
         imageBase64: imgObj ? imgObj.data : "",
         imageMime: imgObj ? imgObj.mimeType : ""
@@ -1732,9 +1818,20 @@ function bindSpeakingAgentEvents(el, containerId) {
     const box = document.getElementById(`saUnifiedInput-${containerId}`);
     const val = box ? box.value.trim() : "";
     if (!val) return;
-    if (rt.composerAction === "followup") {
+    // Auto-route by exact rule: pure Japanese + numbers => grade; any Vietnamese included => contextual Q&A
+    const mode = classifySenseiInputMode(val);
+    if (mode === "ask") {
+      rt.composerAction = "followup";
       runFollowupChat(val);
+    } else if (mode === "romaji") {
+      rt.messages.push({ kind: "user_chat", text: val });
+      rt.messages.push({
+        kind: "sensei_chat",
+        text: "Sensei thấy bạn đang gõ chữ Romaji. Hãy chuyển sang bộ gõ tiếng Nhật (Hiragana / Katakana / Kanji) để gửi câu trả lời cho Sensei chấm, hoặc gõ tiếng Việt nếu bạn muốn hỏi thắc mắc nhé!"
+      });
+      rerender();
     } else {
+      rt.composerAction = "answer";
       runGrade({ userText: val, isVoice: false });
     }
   };

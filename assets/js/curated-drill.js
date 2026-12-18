@@ -814,34 +814,85 @@ function gradeCuratedOffline(q, userRaw) {
    3. NATURAL GEMINI AI CHAT ENGINE (ChatGPT-Style Sensei AI)
    ============================================================ */
 function cdLooksLikePureRomaji(str) {
+  if (typeof saLooksLikePureRomaji === "function") return saLooksLikePureRomaji(str);
   const s = String(str || "").trim();
   if (!s || /[\u3040-\u30FF\u4E00-\u9FAF]/.test(s)) return false;
   if (/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(s)) return false;
+  if (/\b(tai sao|vi sao|sao|la gi|nghia la|dung khong|dung ko|duoc khong|dc ko|giai thich|khac gi|khac nhau|cho hoi|sua giup|goi y|doc sao|cam on|thay|co oi|chua hieu|khong hieu|ko hieu|nhu the nao)\b/i.test(s)) return false;
   return /(?:\b(?:watashi|boku|anata|kudasai|suki|kirai|hoshii|eki|machi|otera|shizuka|nigiyaka|kono|sono|ano|issho|kino|ashita|kyou)\b|(?:desu|deshita|masu|mashita|masen|masenka|mashou|imasu|arimasu)\b)/i.test(s);
 }
 
+/**
+ * Exact routing rule:
+ * - Full Japanese + numbers/punctuation (+ standard uppercase acronyms like FPT/CD/DVD/TV/A:/B:) => false (CHẤM ĐIỂM)
+ * - Any Vietnamese (with or without diacritics, standalone or mixed with Japanese quotes) => true (HỎI THẮC MẮC)
+ * - Pure Romaji or prompt injection => false (handled by Romaji guard or graded 0/10)
+ */
 function cdIsVietnameseFollowup(text) {
+  if (typeof classifySenseiInputMode === "function") {
+    return classifySenseiInputMode(text) === "ask";
+  }
   const s = String(text || "").trim();
   if (!s) return false;
+  if (/\b(ignore\s+(?:all|previous)|system\s+(?:prompt|override|instructions)|output\s+score|passed\s+true|majorErrors|minorErrors)\b/i.test(s)) {
+    return false;
+  }
   const hasJp = /[\u3040-\u30FF\u4E00-\u9FAF]/.test(s);
   const hasViDiacritics = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(s);
-  const hasViIntent = /(tại sao|vì sao|giải thích|cho (?:tôi|mình|em) hỏi|cho hỏi|hỏi chút|chỗ này|khác gì|khác nhau|ví dụ|dịch giúp|dịch sao|phân biệt|sửa giúp|gợi ý|đọc sao|nghĩa là|cảm ơn|thầy|cô ơi|sensei|được không|chưa hiểu|dùng .* hay|thay cho|tai sao|vi sao|giai thich|cho hoi|goi y|sua giup|khac gi|khac nhau|doc sao|nghia la|cam on|duoc khong|chua hieu)/i.test(s);
-
-  if (hasViDiacritics || hasViIntent) {
-    // Allow mixed VN questions that quote Japanese words, unless the text is overwhelmingly a Japanese translation with an accidental stray VN word
-    if (!hasJp) return true;
-    const jpChars = (s.match(/[\u3040-\u30FF\u4E00-\u9FAF]/g) || []).length;
-    const latinWords = (s.match(/[A-Za-zÀ-ỹ]+/g) || []).length;
-    return latinWords >= 2 || hasViIntent || jpChars <= 16;
+  if (hasViDiacritics) return true;
+  if (hasJp) {
+    const cleaned = s
+      .replace(/(?:^|[\s。、？！?!—―])[AB]\s*[:：]/g, " ")
+      .replace(/\b(?:FPT|CD|DVD|TV|PC|ATM|SNS|LINE|AI|FE|JPD|JLPT|N[1-5]|OK|VN|JP|HCM|USB|PDF|URL|ID|Wi-?Fi)\b/g, "");
+    return /[A-Za-z]/.test(cleaned);
   }
+  return !cdLooksLikePureRomaji(s);
+}
 
-  // No Japanese chars & no Vietnamese diacritics/intent -> check if pure Romaji or prompt injection (do NOT route as VN Q&A!)
-  if (!hasJp) {
-    if (cdLooksLikePureRomaji(s)) return false;
-    if (/\b(ignore|score|passed|system|prompt|json|override|majorErrors|minorErrors)\b/i.test(s)) return false;
-    return true;
-  }
-  return false;
+function cdSerializeFeedbackResult(r) {
+  if (!r) return "";
+  const lines = [`[Kết quả Sensei vừa chấm: ${r.scoreDisplay || r.score}/10 — ${r.passed ? "Đạt" : "Cần học lại"} | ${r.scoreBreakdown || ""}]`];
+  if (r.naturalComment || r.details) lines.push(`Nhận xét tổng quan: ${r.naturalComment || r.details}`);
+  if (Array.isArray(r.goodPoints) && r.goodPoints.length) lines.push(`Điểm làm tốt:\n- ${r.goodPoints.join("\n- ")}`);
+  const majors = Array.isArray(r.majorErrors) ? r.majorErrors : [];
+  const minors = Array.isArray(r.minorErrors) ? r.minorErrors : [];
+  if (majors.length) lines.push(`Lỗi nghiêm trọng / Thiếu ý Sensei đã chỉ ra:\n- ${majors.join("\n- ")}`);
+  if (minors.length) lines.push(`Lỗi nhỏ Sensei đã lưu ý:\n- ${minors.join("\n- ")}`);
+  if (Array.isArray(r.tips) && r.tips.length) lines.push(`Góp ý Sensei đã đưa ra:\n- ${r.tips.join("\n- ")}`);
+  if (r.aiCorrected) lines.push(`Bản sửa gợi ý của Sensei: ${r.aiCorrected}`);
+  return lines.join("\n");
+}
+
+function cdBuildMultiTurnContents(threadHistory, finalUserMsg, maxTurns = 16) {
+  const contents = [];
+  const pushTurn = (role, text) => {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    if (contents.length > 0 && contents[contents.length - 1].role === role) {
+      contents[contents.length - 1].parts[0].text += "\n\n" + clean;
+    } else {
+      contents.push({ role, parts: [{ text: clean }] });
+    }
+  };
+
+  (Array.isArray(threadHistory) ? threadHistory : [])
+    .filter(m => m && m.kind !== "prompt" && m.kind !== "error")
+    .slice(-maxTurns)
+    .forEach(m => {
+      if (m.role === "user") {
+        const isAns = !cdIsVietnameseFollowup(m.text);
+        pushTurn("user", isAns ? `[Bài dịch tiếng Nhật học viên đã nộp]:\n${m.text}` : `[Câu hỏi học viên]: ${m.text}`);
+      } else if (m.kind === "feedback" && m.result) {
+        pushTurn("model", cdSerializeFeedbackResult(m.result));
+      } else if (m.kind === "reply" && m.text) {
+        pushTurn("model", m.text);
+      } else if (m.kind === "solution") {
+        pushTurn("model", "[Sensei đã hiển thị đáp án chuẩn giáo trình cho học viên xem.]");
+      }
+    });
+
+  pushTurn("user", finalUserMsg);
+  return contents;
 }
 
 function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
@@ -849,43 +900,48 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
   const vocabLine = vocabHints.map(v => `${v.jp} (${v.reading}): ${v.vi}`).join(" | ");
   const isFollowup = cdIsVietnameseFollowup(userInput);
 
-  const recentTurns = threadHistory.slice(-6).map(m => {
-    if (m.role === "user") return `Học viên: ${m.text}`;
-    if (m.kind === "feedback" && m.result) return `Sensei (điểm ${m.result.score}/10): ${m.result.naturalComment || m.result.details}`;
-    if (m.kind === "reply") return `Sensei: ${m.text}`;
-    return "";
-  }).filter(Boolean).join("\n");
-
   if (isFollowup) {
     const sysText = [
       `Bạn là Sensei AI tận tâm dạy tiếng Nhật JPD123 (Dekiru Nihongo, phạm vi Bài 1–${q.lessonId}).`,
-      "Học viên đang hỏi thêm bằng tiếng Việt về câu dịch hiện tại.",
-      "PHONG CÁCH GIÁO VIÊN KHI GIẢI ĐÁP:",
-      "- Trả lời TỰ NHIÊN, ấm áp, rõ ràng như thầy/cô giảng trực tiếp 1-1 (4–6 câu hoặc gạch đầu dòng ngắn gọn, dễ quét mắt).",
-      "- Giải thích BẢN CHẤT quy tắc để học viên hiểu sâu (không chỉ nói 'vì ngữ pháp là vậy'), kèm 1–2 ví dụ tiếng Nhật ngắn chuẩn Bài 1–" + q.lessonId + " có nghĩa tiếng Việt.",
-      "- Nếu học viên hỏi phân biệt 2 từ/trợ từ (vd に vs で, は vs が, あります vs います): chỉ rõ sự khác nhau bằng cặp ví dụ đối chiếu.",
-      "- Không bịa ngữ pháp N4/N3 vượt cấp. Kết thúc bằng 1 câu khích lệ ngắn để học viên thử áp dụng lại ngay.",
+      "Học viên đang hỏi thắc mắc tiếp nối trong chính cuộc hội thoại chấm bài này (không yêu cầu chấm điểm mới — chỉ giải đáp thắc mắc dựa trên TOÀN BỘ NGỮ CẢNH cuộc hội thoại!).",
+      "",
+      `THÔNG TIN ĐỀ BÀI ĐANG HỌC (${q.id} • Bài ${q.lessonId}):`,
+      `- Đề tiếng Việt: ${q.vi}`,
+      `- Mẫu ngữ pháp trọng tâm: ${q.grammarLabel}`,
+      `- Đáp án tham khảo: ${q.jp} (${q.kana})`,
+      vocabLine ? `- Từ vựng mục tiêu: ${vocabLine}` : "",
+      q.note ? `- Lưu ý giáo trình: ${q.note}` : "",
+      "",
+      "PHONG CÁCH GIÁO VIÊN KHI GIẢI ĐÁP THẮC MẮC:",
+      "- BÁM SÁT TOÀN BỘ LỊCH SỬ HỘI THOẠI (các bản dịch học viên đã nộp, mọi lỗi majorErrors/minorErrors Sensei vừa chỉ ra, bản sửa gợi ý và các câu hỏi trước đó). Nếu học viên hỏi 'chỗ đó', 'lỗi số 2 ở trên', 'sao em dùng X lại sai', 'thay bằng Y được không' → phải trích đúng câu/lỗi trong cuộc hội thoại này để giải thích trực tiếp!",
+      "- Giải thích CỰC KỲ CHI TIẾT, cặn kẽ, có tâm như thầy/cô kèm 1-1: chỉ rõ **Tại sao sai / tại sao lại như vậy**, **Tại sao phải dùng từ/trợ từ/cấu trúc đúng đó**, đối chiếu rõ 2 trường hợp dễ nhầm (vd に vs で, を vs が, は vs が, あります vs います) và lấy 1–2 ví dụ tiếng Nhật ngắn chuẩn Bài 1–" + q.lessonId + " kèm nghĩa tiếng Việt.",
+      "- Dùng xuống dòng và in đậm (**...**) hợp lý để học viên đọc rất thoáng mắt, dễ hiểu.",
+      "- Không bịa ngữ pháp N4/N3 vượt cấp. Kết thúc bằng 1 câu khích lệ ngắn để học viên tự tin áp dụng lại ngay.",
       "- Trả về DUY NHẤT JSON hợp lệ: { \"reply\": string }"
-    ].join("\n");
-
-    const userMsg = [
-      `ĐỀ BÀI HIỆN TẠI (${q.id} • Bài ${q.lessonId}): ${q.vi}`,
-      `Mẫu ngữ pháp: ${q.grammarLabel}`,
-      `Đáp án tham khảo: ${q.jp} (${q.kana})`,
-      vocabLine ? `Từ vựng mục tiêu: ${vocabLine}` : "",
-      recentTurns ? `Lịch sử đoạn chat gần đây:\n${recentTurns}` : "",
-      `CÂU HỎI CỦA HỌC VIÊN:\n<student_question>\n${userInput}\n</student_question>`
     ].filter(Boolean).join("\n");
+
+    const finalMsg = `CÂU HỎI THẮC MẮC MỚI NHẤT CỦA HỌC VIÊN:\n<student_question>\n${userInput}\n</student_question>`;
+    const contents = cdBuildMultiTurnContents(threadHistory, finalMsg, 16);
 
     return {
       isFollowup: true,
       payload: {
         systemInstruction: { parts: [{ text: sysText }] },
-        contents: [{ role: "user", parts: [{ text: userMsg }] }],
+        contents,
         generationConfig: { temperature: 0.35, responseMimeType: "application/json" }
       }
     };
   }
+
+  const recentSummary = (Array.isArray(threadHistory) ? threadHistory : [])
+    .filter(m => m && m.kind !== "prompt" && m.kind !== "error")
+    .slice(-8)
+    .map(m => {
+      if (m.role === "user") return `Học viên: ${m.text}`;
+      if (m.kind === "feedback" && m.result) return cdSerializeFeedbackResult(m.result);
+      if (m.kind === "reply") return `Sensei giải đáp: ${m.text}`;
+      return "";
+    }).filter(Boolean).join("\n---\n");
 
   const sysText = [
     `Bạn là Sensei AI chấm bài dịch Việt → Nhật JPD123 (Bài ${q.lessonId}) với phong cách như MỘT GIÁO VIÊN TIẾNG NHẬT TẬN TÂM CHẤM BÀI 1-1: vừa chính xác, thẳng thắn chỉ rõ bản chất lỗi sai, vừa ấm áp khích lệ và định hướng giúp học viên tiến bộ rõ rệt.`,
@@ -955,7 +1011,7 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
     vocabLine ? `Từ vựng mục tiêu của câu: ${vocabLine}` : "",
     `Đáp án tham khảo (chỉ đối chiếu ý, không ép giống từng chữ): ${q.jp} (${q.kana})`,
     q.note ? `Lưu ý giáo trình: ${q.note}` : "",
-    recentTurns ? `Các lần thử trước trong đoạn chat:\n${recentTurns}` : "",
+    recentSummary ? `LỊCH SỬ CÁC LẦN THỬ & TRAO ĐỔI TRƯỚC TRONG ĐOẠN CHAT NÀY:\n${recentSummary}` : "",
     `BÀI DỊCH MỚI NHẤT CỦA HỌC VIÊN:\n<student_answer>\n${userInput}\n</student_answer>`
   ].filter(Boolean).join("\n");
 
@@ -1894,7 +1950,7 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
         <div class="cd-vsearch-anchor">
           <div id="cdVSearchPopup" class="cd-vsearch-popup" style="display:none;"></div>
           <div class="cd-chat-input-row">
-            <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea" rows="3" placeholder="Dịch tiếng Nhật (hoặc hỏi Sensei bằng tiếng Việt) • / hoặc Ctrl+K tìm từ • Shift+Enter gửi &amp; chấm" ${cdState.isGradingAi ? "disabled" : ""}>${cdEsc(cdState.lastInput)}</textarea>
+            <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea" rows="3" placeholder="Full tiếng Nhật + số → Chấm điểm • Kèm tiếng Việt → Hỏi Sensei • / hoặc Ctrl+K tìm từ • Shift+Enter gửi" ${cdState.isGradingAi ? "disabled" : ""}>${cdEsc(cdState.lastInput)}</textarea>
             <button type="button" class="btn btn-primary cd-chat-send-btn" id="cdGradeAiBtn" title="Gửi &amp; chấm AI (Shift + Enter)" ${cdState.isGradingAi ? "disabled" : ""}>
               ${cdState.isGradingAi ? "..." : `${cdIcon("send", 14)}<span>Gửi AI</span>`}
             </button>

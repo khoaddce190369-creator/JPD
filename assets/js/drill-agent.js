@@ -207,11 +207,19 @@ function detectDrillUserIntent(rawText, hasActiveChallenge, forcedMode = "auto")
   if (!text) return "chat";
   if (!hasActiveChallenge) return "chat";
 
-  const hasViDiacritics = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text);
-  const hasCommandWords = /(tại sao|vì sao|cho mình|cho tôi|hãy |giải thích|khác gì|nghĩa là|câu khác|đổi |tổng hợp|bài [1-7]|mẫu |ngữ pháp|từ vựng|ngắn hơn|dài hơn|khó hơn|dễ hơn|bỏ qua|gợi ý)/i.test(text);
-  if (hasViDiacritics || hasCommandWords) return "chat";
+  if (typeof classifySenseiInputMode === "function") {
+    return classifySenseiInputMode(text) === "grade" ? "answer" : "chat";
+  }
 
-  if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(text)) return "answer";
+  const hasViDiacritics = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text);
+  if (hasViDiacritics) return "chat";
+
+  if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(text)) {
+    const cleaned = text
+      .replace(/(?:^|[\s。、？！?!—―])[AB]\s*[:：]/g, " ")
+      .replace(/\b(?:FPT|CD|DVD|TV|PC|ATM|SNS|LINE|AI|FE|JPD|JLPT|N[1-5]|OK|VN|JP|HCM|USB|PDF|URL|ID)\b/g, "");
+    return /[A-Za-z]/.test(cleaned) ? "chat" : "answer";
+  }
 
   return "chat";
 }
@@ -545,6 +553,7 @@ function buildDrillChatRouterPayload({
   activeChallenge,
   lastFeedback,
   chatHistory,
+  messages = [],
   userMessage,
   defaultChunkCount = 5
 }) {
@@ -554,10 +563,10 @@ function buildDrillChatRouterPayload({
     .map(g => `${g.uid} (${g.pattern})`);
 
   const sysText = [
-    `Bạn là trợ lý AI ôn Ngữ pháp & Từ vựng JPD123 (tối đa Bài ${scopeData.maxLessonId}).`,
-    "Người dùng đang trò chuyện trong khung chat kiểu ChatGPT/Gemini.",
-    "Hãy phân tích tin nhắn của người dùng:",
-    `- Nếu người dùng HỎI ĐÁP / THẮC MẮC về ngữ pháp, từ vựng, âm On/Kun Kanji hoặc câu vừa chấm: trả lời súc tích (3-5 câu), chỉ dùng kiến thức trong kho Bài 1..${scopeData.maxLessonId} bên dưới (không tự chế N4/N3), và ĐỂ challenges: [] rỗng.`,
+    `Bạn là Sensei AI tận tâm ôn Ngữ pháp, Từ vựng & Kanji JPD123 (tối đa Bài ${scopeData.maxLessonId}).`,
+    "Người dùng đang trò chuyện trong khung chat kèm 1-1.",
+    "Hãy phân tích tin nhắn mới nhất của người dùng dựa trên TOÀN BỘ NGỮ CẢNH CUỘC HỘI THOẠI bên dưới (đề đang làm, câu tiếng Nhật học viên vừa nộp, lỗi Sensei vừa chấm và các câu hỏi trước đó):",
+    `- Nếu người dùng HỎI ĐÁP / THẮC MẮC về ngữ pháp, từ vựng, âm On/Kun Kanji, câu họ vừa làm hoặc lỗi Sensei vừa chấm: trả lời CỰC KỲ CHI TIẾT, có tâm như giáo viên thật (giải thích rõ **Tại sao sai**, **Tại sao lại dùng từ/trợ từ/cấu trúc đúng đó**, đối chiếu dễ hiểu + 1–2 ví dụ chuẩn Bài 1..${scopeData.maxLessonId} kèm nghĩa tiếng Việt), bám chặt ngữ cảnh hội thoại và ĐỂ challenges: [] rỗng.`,
     `- Nếu người dùng YÊU CẦU LUYỆN ĐỌC KANJI / ÔN ÂM ON-KUN / SPEAKING READING: trả lời xác nhận ngắn (<= 10 từ) VÀ sinh ${defaultChunkCount} câu tiếng Nhật giàu cụm Kanji (KHÔNG ghi furigana) vào challenges[] với taskType: "kanji_reading" (vi = câu Kanji, referenceJp = cách đọc Hiragana chuẩn).`,
     `- Nếu người dùng YÊU CẦU ÔN DẠNG MỚI / ĐỔI CHỦ ĐỀ / SINH CÂU DỊCH KHÁC: trả lời xác nhận thật ngắn (<= 10 từ) VÀ sinh ${defaultChunkCount} câu tiếng Việt thuần tự nhiên với taskType: "vi_to_jp" (ưu tiên câu ghép dài hợp lý đời thực kết hợp 3–5 từ vựng & 1–3 mẫu ngữ pháp; trường vi TUYỆT ĐỐI KHÔNG chứa 'Hãy viết...', không chứa tiếng Nhật; referenceJp không dùng Romaji) vào challenges[] bám chặt kho dưới!`,
     uncovered.length ? `Ngữ pháp ưu tiên phủ: ${uncovered.slice(0, 15).join(", ")}` : "",
@@ -565,31 +574,57 @@ function buildDrillChatRouterPayload({
     `NGỮ PHÁP PHẠM VI:\n${ctx.gText}`,
     ctx.kText ? `KHO KANJI & CỤM TỪ GHÉP (On/Kun):\n${ctx.kText}\n` : "",
     `TỪ VỰNG PHẠM VI:\n${ctx.vText}`,
-    activeChallenge ? `Câu đang luyện hiện tại: "${activeChallenge.vi}" (Mẫu: ${activeChallenge.referenceJp || ""})` : "",
-    lastFeedback && lastFeedback.explanationVi ? `Nhận xét chấm vừa rồi: ${lastFeedback.explanationVi}` : "",
+    activeChallenge ? `Câu đang luyện hiện tại: "${activeChallenge.vi}" (Ngữ pháp: ${activeChallenge.targetGrammarLabel || ""} | Mẫu: ${activeChallenge.referenceJp || ""})` : "",
     "",
     "Trả về DUY NHẤT JSON hợp lệ:",
     "{",
-    '  "replyVi": string (câu trả lời trực tiếp cho người dùng),',
+    '  "replyVi": string (câu trả lời trực tiếp, giải thích chi tiết cặn kẽ nếu học viên đang hỏi thắc mắc),',
     '  "shouldReplaceQueue": boolean (true nếu thay bộ câu hỏi hiện tại bằng challenges[] mới),',
     '  "challenges": [ { "taskType": "vi_to_jp" | "kanji_reading", "vi": string, "targetGrammarUid": string, "targetGrammarLabel": string, "targetVocabWords": string[], "referenceJp": string } ] (rỗng [] nếu chỉ giải đáp)',
     "}"
   ].filter(Boolean).join("\n");
 
   const contents = [];
-  (Array.isArray(chatHistory) ? chatHistory.slice(-6) : []).forEach(turn => {
-    contents.push({
-      role: turn.role === "assistant" ? "model" : "user",
-      parts: [{ text: turn.text }]
+  const pushTurn = (role, text) => {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    if (contents.length > 0 && contents[contents.length - 1].role === role) {
+      contents[contents.length - 1].parts[0].text += "\n\n" + clean;
+    } else {
+      contents.push({ role, parts: [{ text: clean }] });
+    }
+  };
+
+  if (Array.isArray(messages) && messages.length) {
+    messages.slice(-14).forEach(m => {
+      if (m.kind === "challenge" && m.ch) {
+        pushTurn("model", `[Đề bài #${(m.idx || 0) + 1}]: ${m.ch.vi}${m.ch.referenceJp ? ` (Đáp án mẫu: ${m.ch.referenceJp})` : ""}`);
+      } else if (m.kind === "user") {
+        pushTurn("user", m.isJp ? `[Bài làm tiếng Nhật của học viên]: ${m.text}` : m.text);
+      } else if (m.kind === "grade" && m.fb) {
+        const serialized = typeof saSerializeFeedbackForContext === "function"
+          ? saSerializeFeedbackForContext(m.fb)
+          : `[Sensei chấm ${m.fb.score}/10]: ${m.fb.explanationVi || ""}`;
+        pushTurn("model", serialized);
+      } else if (m.kind === "ai_text") {
+        pushTurn("model", m.text);
+      }
     });
-  });
-  contents.push({ role: "user", parts: [{ text: userMessage }] });
+  } else {
+    if (lastFeedback && typeof saSerializeFeedbackForContext === "function") {
+      pushTurn("model", saSerializeFeedbackForContext(lastFeedback));
+    }
+    (Array.isArray(chatHistory) ? chatHistory.slice(-10) : []).forEach(turn => {
+      pushTurn(turn.role === "assistant" ? "model" : "user", turn.text);
+    });
+  }
+  pushTurn("user", userMessage);
 
   return {
     systemInstruction: { parts: [{ text: sysText }] },
     contents,
     generationConfig: {
-      temperature: 0.4,
+      temperature: 0.35,
       responseMimeType: "application/json"
     }
   };
@@ -1640,6 +1675,7 @@ function bindDrillAgentEvents(main) {
         activeChallenge: daState.activeChallenge,
         lastFeedback: daState.lastFeedback,
         chatHistory: daState.chatHistory.slice(0, -1),
+        messages: daState.messages.slice(0, -1),
         userMessage: text,
         defaultChunkCount: Math.min(10, plan.nextChunkCount || 5)
       });
