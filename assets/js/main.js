@@ -2,9 +2,44 @@
    main.js — App init, navigation, routing
    ============================================================ */
 
+const NAV_GROUPS_STORAGE_KEY = "jpd123_nav_groups_v1";
+
+function loadNavGroupStates() {
+  try {
+    const raw = localStorage.getItem(NAV_GROUPS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveNavGroupStates() {
+  try {
+    const states = {};
+    document.querySelectorAll(".nav-group[data-group]").forEach(g => {
+      states[g.dataset.group] = g.classList.contains("is-open");
+    });
+    localStorage.setItem(NAV_GROUPS_STORAGE_KEY, JSON.stringify(states));
+  } catch (e) {}
+}
+
+function setNavGroupOpen(groupEl, open) {
+  if (!groupEl) return;
+  groupEl.classList.toggle("is-open", !!open);
+  const toggle = groupEl.querySelector(".nav-group-toggle");
+  if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
 function setActiveNav(view) {
   document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.view === view);
+    const isActive = btn.dataset.view === view;
+    btn.classList.toggle("active", isActive);
+    if (isActive) {
+      const parentGroup = btn.closest(".nav-group");
+      if (parentGroup && !parentGroup.classList.contains("is-open")) {
+        setNavGroupOpen(parentGroup, true);
+      }
+    }
   });
 }
 
@@ -79,7 +114,7 @@ function initNav() {
   const renderBtn = (l) => {
     const isDone = isLessonDone(l.id);
     const checkHtml = typeof svgIcon === "function" ? svgIcon("check", 11) : "OK";
-    const bookHtml = typeof svgIcon === "function" ? svgIcon("book", 14) : "";
+    const bookHtml = typeof svgIcon === "function" ? svgIcon("book", 13) : "";
     return `
       <button class="nav-btn ${isDone ? 'nav-lesson-done' : ''}" data-view="lesson-${l.id}">
         ${bookHtml}
@@ -89,12 +124,63 @@ function initNav() {
     `;
   };
 
+  const chevronHtml = typeof svgIcon === "function" ? svgIcon("chevron", 13, "nav-group-chevron") : "";
+  const bookIcon = typeof svgIcon === "function" ? svgIcon("book", 14) : "";
+
   lessonNav.innerHTML = `
-    <div class="section-title">Chính khóa JPD123 (Bài 4–7)</div>
-    ${coreLessons.map(renderBtn).join("")}
-    <div class="section-title">Nền tảng JPD113 (Bài 1–3)</div>
-    ${foundLessons.map(renderBtn).join("")}
+    <div class="nav-group is-open" data-group="core">
+      <button type="button" class="nav-group-toggle" aria-expanded="true">
+        <span class="nav-group-left">
+          ${bookIcon}
+          <span>Chính khóa (Bài 4–7)</span>
+        </span>
+        <span class="nav-group-meta">
+          <span>${coreLessons.length}</span>
+          ${chevronHtml}
+        </span>
+      </button>
+      <div class="nav-group-items">
+        ${coreLessons.map(renderBtn).join("")}
+      </div>
+    </div>
+    <div class="nav-group" data-group="foundation">
+      <button type="button" class="nav-group-toggle" aria-expanded="false">
+        <span class="nav-group-left">
+          ${bookIcon}
+          <span>Nền tảng (Bài 1–3)</span>
+        </span>
+        <span class="nav-group-meta">
+          <span>${foundLessons.length}</span>
+          ${chevronHtml}
+        </span>
+      </button>
+      <div class="nav-group-items">
+        ${foundLessons.map(renderBtn).join("")}
+      </div>
+    </div>
   `;
+
+  // Restore saved accordion open/closed states
+  const savedGroups = loadNavGroupStates();
+  if (savedGroups && typeof savedGroups === "object") {
+    document.querySelectorAll(".nav-group[data-group]").forEach(g => {
+      const key = g.dataset.group;
+      if (typeof savedGroups[key] === "boolean") {
+        setNavGroupOpen(g, savedGroups[key]);
+      }
+    });
+  }
+
+  // Bind accordion toggle handlers
+  document.querySelectorAll(".nav-group-toggle").forEach(toggle => {
+    toggle.addEventListener("click", () => {
+      const group = toggle.closest(".nav-group");
+      if (!group) return;
+      const nextOpen = !group.classList.contains("is-open");
+      setNavGroupOpen(group, nextOpen);
+      saveNavGroupStates();
+    });
+  });
 
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.addEventListener("click", () => {

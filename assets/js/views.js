@@ -70,59 +70,98 @@ function renderHome() {
 
   const coreLessons = LESSONS.filter(l => !l.isFoundation);
   const foundLessons = LESSONS.filter(l => l.isFoundation);
+  const coreVocabCount = coreLessons.reduce((s, l) => s + (l.vocab ? l.vocab.length : 0), 0);
+  const coreKanjiCount = coreLessons.reduce((s, l) => s + (l.kanji ? l.kanji.length : 0), 0);
+  const coreGrammarCount = coreLessons.reduce((s, l) => s + (l.grammar ? l.grammar.length : 0), 0);
+  const curatedTotal = (typeof CURATED_DRILL_BANK !== "undefined" && Array.isArray(CURATED_DRILL_BANK)) ? CURATED_DRILL_BANK.length : 21;
 
   main.innerHTML = `
     <div class="page">
-      <!-- Tiến độ chung -->
-      <section class="overall-progress-card">
-        <div class="overall-progress-head">
-          <span>Tiến độ chung (${lessonDone}/${LESSONS.length} bài hoàn thành)</span>
-          <span class="overall-progress-pct">${overallPercent}%</span>
+      <!-- Dashboard Hero & Tiến độ -->
+      <section class="dash-hero">
+        <div class="dash-hero-top">
+          <div>
+            <h2 class="dash-hero-title">Tổng quan học tập JPD123</h2>
+            <div class="hint-text" style="margin-top:2px;">Hoàn thành ${lessonDone}/${LESSONS.length} bài • Tiến độ tổng thể ${overallPercent}%</div>
+          </div>
+          <div class="dash-kpi-pills">
+            <span class="badge">${curatedTotal} đoạn dịch</span>
+            <span class="badge">${coreVocabCount} từ Bài 4–7</span>
+            <span class="badge">${coreKanjiCount} Kanji</span>
+            <span class="badge">${coreGrammarCount} ngữ pháp</span>
+          </div>
         </div>
         <div class="overall-progress-bar">
           <div class="overall-progress-fill" style="width:${overallPercent}%;"></div>
         </div>
       </section>
 
-      <!-- Quick actions -->
-      <div class="quick-actions" style="margin-bottom:18px;">
-        <button class="btn btn-primary btn-lg" id="goCuratedDrill">${svgIcon("languages", 15)}<span>Ôn Dịch (21 đoạn)</span></button>
-        <button class="btn btn-secondary btn-lg" id="goSpeaking">${svgIcon("mic", 15)}<span>Speaking AI</span></button>
-        <button class="btn btn-secondary btn-lg" id="goDrillAgent">${svgIcon("sparkles", 15)}<span>AI Ôn Ngữ pháp</span></button>
-        <button class="btn btn-secondary btn-lg" id="goExam">${svgIcon("clipboard", 15)}<span>Mock Test FE</span></button>
-        <button class="btn btn-secondary btn-lg" id="goPractice">${svgIcon("layers", 15)}<span>Small Test 1 &amp; 2</span></button>
-        <button class="btn btn-secondary btn-lg" id="goCounting">${svgIcon("hash", 15)}<span>Học đếm</span></button>
-        <button class="btn btn-secondary btn-lg" id="goPrintDocs">${svgIcon("printer", 15)}<span>Tài liệu in</span></button>
+      <!-- Luyện tập AI -->
+      <div class="dash-section-label">Luyện tập AI trọng tâm</div>
+      <div class="dash-ai-grid">
+        <button type="button" class="dash-feature-card is-primary" id="goCuratedDrill">
+          <span class="dash-feature-icon">${svgIcon("languages", 18)}</span>
+          <div>
+            <div class="dash-feature-title">Ôn Dịch Tổng Hợp (${curatedTotal} đoạn)</div>
+            <div class="dash-feature-sub">Phủ 100% từ vựng &amp; ngữ pháp Bài 4–7 • Chấm AI &amp; Offline</div>
+          </div>
+        </button>
+        <button type="button" class="dash-feature-card" id="goSpeaking">
+          <span class="dash-feature-icon">${svgIcon("mic", 18)}</span>
+          <div>
+            <div class="dash-feature-title">Speaking AI &amp; Đề nói</div>
+            <div class="dash-feature-sub">175 đề chuẩn FPT • Đọc to, nhận xét &amp; luyện phản xạ</div>
+          </div>
+        </button>
+        <button type="button" class="dash-feature-card" id="goDrillAgent">
+          <span class="dash-feature-icon">${svgIcon("sparkles", 18)}</span>
+          <div>
+            <div class="dash-feature-title">AI Ôn Ngữ pháp &amp; Từ vựng</div>
+            <div class="dash-feature-sub">Tự chọn ngữ pháp, từ vựng muốn ôn • Giao tiếp tự do</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Thi thử & Công cụ -->
+      <div class="dash-section-label">Thi thử &amp; Công cụ</div>
+      <div class="dash-tools-row">
+        <button type="button" class="dash-tool-btn" id="goExam">${svgIcon("clipboard", 16)}<span>Mock Test FE</span></button>
+        <button type="button" class="dash-tool-btn" id="goPractice">${svgIcon("layers", 16)}<span>Small Test 1 &amp; 2</span></button>
+        <button type="button" class="dash-tool-btn" id="goCounting">${svgIcon("hash", 16)}<span>Học đếm tiếng Nhật</span></button>
+        <button type="button" class="dash-tool-btn" id="goPrintDocs">${svgIcon("printer", 16)}<span>Tài liệu in (4–7)</span></button>
       </div>
 
       <!-- Core JPD123 Lessons (4-7) -->
-      <section class="card" style="margin-bottom:20px;">
+      <section class="card" style="margin-bottom:14px;">
         <div class="section-head">
           <h3>Chính khóa JPD123 — Bài 4–7</h3>
-          <span class="text-muted">${coreLessons.reduce((s, l) => s + (l.vocab ? l.vocab.length : 0), 0)} Từ vựng • ${coreLessons.reduce((s, l) => s + (l.kanji ? l.kanji.length : 0), 0)} Kanji • ${coreLessons.reduce((s, l) => s + (l.grammar ? l.grammar.length : 0), 0)} Ngữ pháp</span>
+          <span class="text-muted">${coreVocabCount} Từ vựng • ${coreKanjiCount} Kanji • ${coreGrammarCount} Ngữ pháp</span>
         </div>
         <div class="lesson-overview-list">
           ${coreLessons.map(l => renderLessonProgressRowHtml(l, false)).join("")}
         </div>
       </section>
 
-      <!-- Foundation JPD113 Lessons (1-3) -->
-      <section class="card">
-        <div class="section-head" style="flex-wrap:wrap; gap:8px;">
-          <div>
-            <h3>Nền tảng JPD113 — Bài 1–3</h3>
-            <span class="text-muted">Phân loại mức độ ưu tiên cho JPD123</span>
+      <!-- Foundation JPD113 Lessons (1-3) — Collapsible -->
+      <details class="card dash-found-details">
+        <summary>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            ${svgIcon("chevron", 15, "dash-found-chevron")}
+            <div>
+              <h3 style="margin:0;">Nền tảng JPD113 — Bài 1–3</h3>
+              <span class="text-muted" style="font-size:12.5px;">Bấm để mở rộng • Phân loại mức độ ưu tiên cho JPD123</span>
+            </div>
           </div>
           <div class="priority-legend">
             <span><span class="priority-dot dot-green"></span> Quan trọng</span>
             <span><span class="priority-dot dot-yellow"></span> Nên học</span>
             <span><span class="priority-dot dot-red"></span> Bỏ qua</span>
           </div>
-        </div>
+        </summary>
         <div class="lesson-overview-list">
           ${foundLessons.map(l => renderLessonProgressRowHtml(l, true)).join("")}
         </div>
-      </section>
+      </details>
     </div>
   `;
 
