@@ -886,6 +886,67 @@ tbody tr:hover {
   background: #eff6ff;
 }
 
+/* Detailed multi-layer teacher explanation cards inside feedback lists */
+.cd-chat-list.cd-list-major,
+.cd-chat-list.cd-list-minor,
+.cd-chat-list.cd-list-good,
+.cd-chat-list.cd-list-tips,
+.sa-fb-list.cd-list-major,
+.sa-fb-list.cd-list-minor,
+.sa-fb-list.cd-list-good,
+.sa-fb-list.cd-list-tips {
+  list-style: none;
+  padding-left: 0;
+  margin: 5px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cd-chat-list.cd-list-major > li,
+.sa-fb-list.cd-list-major > li {
+  background: #ffffff;
+  border: 1px solid #fecaca;
+  border-left: 3px solid #dc2626;
+  border-radius: 8px;
+  padding: 9px 12px;
+  line-height: 1.66;
+  color: #1e293b;
+}
+
+.cd-chat-list.cd-list-minor > li,
+.sa-fb-list.cd-list-minor > li {
+  background: #ffffff;
+  border: 1px solid #bae6fd;
+  border-left: 3px solid #0284c7;
+  border-radius: 8px;
+  padding: 8px 12px;
+  line-height: 1.64;
+  color: #1e293b;
+}
+
+.cd-chat-list.cd-list-good > li,
+.sa-fb-list.cd-list-good > li {
+  background: #ffffff;
+  border: 1px solid #bbf7d0;
+  border-left: 3px solid #16a34a;
+  border-radius: 8px;
+  padding: 6px 11px;
+  line-height: 1.58;
+  color: #1e293b;
+}
+
+.cd-chat-list.cd-list-tips > li,
+.sa-fb-list.cd-list-tips > li {
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  border-left: 3px solid var(--navy);
+  border-radius: 8px;
+  padding: 7px 11px;
+  line-height: 1.6;
+  color: #1e293b;
+}
+
 .back-to-top-btn {
   background: #ffffff;
   color: var(--navy);

@@ -577,9 +577,12 @@ function buildSpeakingSystemInstruction(lessonId, level, mode) {
     "   - Đúng hoàn toàn ngữ pháp, trọng tâm & tự nhiên: 9.5–10.0 (passed: true, severity: 'none', majorErrors: [], minorErrors: []).",
     "   - Đúng ngữ pháp & đúng ý, chỉ dính 1–2 lỗi chính tả/trường âm nhẹ (minorErrors[], mỗi lỗi -0.5đ): 8.5–9.5 (passed: true, severity: 'minor', majorErrors: []).",
     "   - Có BẤT KỲ lỗi ngữ pháp, sai trợ từ (に/で/は/が/を/へ), sai chia tính từ/động từ, nhầm います/あります, sai nghĩa hoặc trả lời lạc trọng tâm → đưa vào majorErrors[], BẮT BUỘC score <= 6.0, passed = false, status = 'needs_fix', severity = 'major'.",
-    "6. PHONG CÁCH GIÁO VIÊN CÓ TÂM (GIÚP HỌC VIÊN HIỂU & TIẾN BỘ):",
-    "   - explanationVi (2–3 câu tự nhiên như thầy giáo thật): khen cụ thể điểm làm tốt (không khen sáo rỗng khi điểm < 7), chỉ thẳng lỗi cần sửa và khích lệ học viên luyện nói tiếp.",
-    "   - Mỗi lỗi trong majorErrors[] / minorErrors[] viết rõ theo mẫu: **[Loại lỗi]** 「cụm học viên nói/viết sai」 → 「cụm sửa đúng」 — Giải thích ngắn quy tắc để nhớ khi thi Speaking.",
+    "6. TIÊU CHUẨN GIẢI THÍCH LỖI CỰC KỲ CHI TIẾT, CÓ TÂM NHƯ GIÁO VIÊN KÈM 1-1 (QUAN TRỌNG NHẤT):",
+    "   - TUYỆT ĐỐI KHÔNG chỉ chỉ ra lỗi cụt lủn mà không giải thích! Với MỖI lỗi sai, phải giảng giải sâu sắc để học viên hiểu rõ TẠI SAO mình sai và TẠI SAO tiếng Nhật lại dùng cách đúng đó.",
+    "   - explanationVi (2–3 câu tự nhiên như thầy giáo thật): khen cụ thể điểm làm tốt (không khen sáo rỗng khi điểm < 7), chỉ thẳng lỗi cốt lõi cần sửa và khích lệ học viên luyện nói tiếp.",
+    "   - MỖI lỗi trong majorErrors[] BẮT BUỘC phân tích đủ 3 tầng chi tiết (dùng \\n xuống dòng):",
+    "     **[Loại lỗi]** 「cụm học viên nói/viết sai」 → 「cụm sửa đúng」\\n• **Tại sao bạn sai:** Giải thích chi tiết nguyên nhân sai (chức năng thật của từ/trợ từ bạn vừa dùng, hoặc thói quen dịch từng chữ tiếng Việt gây nhầm).\\n• **Tại sao phải dùng 「cụm đúng」:** Giải thích tường tận bản chất & quy tắc chuẩn JPD123 của cách đúng, đối chiếu rõ 2 trường hợp dễ nhầm để nhớ lâu.\\n• **Ví dụ dễ nhớ:** 1–2 câu nói ngắn chuẩn Bài 1.." + slice.lessonId + " kèm nghĩa tiếng Việt.",
+    "   - MỖI lỗi trong minorErrors[] CŨNG giải thích rõ ràng (dùng \\n): **[Lỗi nhỏ]** 「sai」 → 「đúng」\\n• **Tại sao sai & cách nhớ:** Giải thích rõ thiếu/sai âm vị nào (trường âm, âm ngắt, âm đục...), ảnh hưởng thế nào khi nói và cách phát âm/viết chuẩn.",
     "   - goodPoints[] (1–2 điểm làm tốt cụ thể có trích dẫn cụm đúng; [] nếu lạc đề/quá yếu).",
     "   - tips[] (1–2 góp ý phát triển phản xạ nói tự nhiên hơn hoặc mẹo tránh bẫy khi thi vấn đáp FPT).",
     levelInstruction,
@@ -602,8 +605,8 @@ function buildSpeakingSystemInstruction(lessonId, level, mode) {
     '  "pronunciationNote": string (nhận xét phát âm Cấp 3 cụ thể âm vị/ngữ điệu hoặc viết "" nếu Cấp 1/2),',
     '  "grammarCheck": string (nhận xét súc tích 1 câu về ngữ pháp & trợ từ trong phạm vi Bài 1..' + slice.lessonId + '),',
     '  "goodPoints": string[] (1-2 điểm làm tốt cụ thể; [] nếu lạc đề/quá yếu),',
-    '  "majorErrors": string[] (mỗi lỗi theo mẫu "**[Loại lỗi]** 「sai」 → 「đúng」 — Giải thích ngắn"; [] nếu đạt),',
-    '  "minorErrors": string[] (lỗi chính tả/trường âm nhẹ -0.5đ theo mẫu "**[Lỗi nhỏ]** 「sai」 → 「đúng」 — Nhắc nhẹ"; [] nếu không có),',
+    '  "majorErrors": string[] (mỗi lỗi giải thích CỰC CHI TIẾT đủ 3 ý với \\n: Tại sao bạn sai + Tại sao phải dùng cụm đúng + Ví dụ dễ nhớ; [] nếu đạt),',
+    '  "minorErrors": string[] (lỗi nhẹ -0.5đ giải thích rõ với \\n: cụm sai → cụm đúng + Tại sao sai & cách nhớ; [] nếu không có),',
     '  "errors": string[] (gộp majorErrors + minorErrors để tương thích; [] nếu 0 lỗi),',
     '  "tips": string[] (1-2 góp ý thực chiến giúp nói tự nhiên hơn & tránh bẫy thi Speaking),',
     '  "suggestedAnswer": string (1 câu trả lời gợi ý tiếng Nhật tự nhiên chuẩn JPD123 tầm Bài ' + slice.lessonId + '),',
@@ -842,44 +845,88 @@ function evaluateOfflineSpeaking(questionObj, userText, level) {
   const clauses = input.split(/[。？！?!、，,\n—―]+/).map(s => s.trim()).filter(Boolean);
 
   if (/あるいてで|歩いてで/.test(input)) {
-    errors.push("**[Bẫy ngữ pháp Bài 4]** 「歩いてで」 → 「歩いて」 — 「歩いて」(đi bộ) không đi kèm trợ từ 「で」.");
+    errors.push([
+      "**[Bẫy ngữ pháp Bài 4]** 「歩いてで」 → 「歩いて」",
+      "• **Tại sao bạn sai:** 「歩いて」 là động từ chia thể て (không phải danh từ phương tiện), nên gắn thêm 「で」 là sai ngữ pháp.",
+      "• **Tại sao phải dùng 「歩いて」:** Trợ từ 「で」 chỉ đi sau danh từ phương tiện (バスで, 電車で), còn 「歩いて」 tự nó đã có nghĩa 'đi bộ'.",
+      "• **Ví dụ dễ nhớ:** 「えきから あるいて 10ぷんです」(Đi bộ từ ga mất 10 phút)."
+    ].join("\n"));
     score -= 3;
   }
   const naBad = input.match(/(きれい?|綺麗|しずか|静か|にぎやか|賑やか|ゆうめい?|有名|しんせつ|親切|かんたん|簡単|すき|好き|きらい|嫌い|ひま|暇|べんり|便利|たいへん|大変)くない/);
   if (naBad) {
-    errors.push(`**[Sai tính từ đuôi な]** 「${naBad[0]}」 → 「${naBad[1]}じゃありません」 — tính từ đuôi な phủ định dùng 「じゃありません」, không dùng 「くない」.`);
+    errors.push([
+      `**[Sai tính từ đuôi な]** 「${naBad[0]}」 → 「${naBad[1]}じゃありません」`,
+      `• **Tại sao bạn sai:** Bạn đang chia 「${naBad[1]}」 theo cách của tính từ đuôi い (thêm くない), nhưng từ này thuộc nhóm tính từ đuôi な.`,
+      `• **Tại sao phải dùng 「〜じゃありません」:** Mọi tính từ đuôi な (kể cả きれい・ゆうめい・きらい dù có chữ い ở cuối) khi phủ định đều gắn 「じゃありません」 giống danh từ.`,
+      `• **Ví dụ dễ nhớ:** 「ここは きれいじゃありません / しずかじゃありません」.`
+    ].join("\n"));
     score -= 3;
   }
   if (/いいくない|いいじゃない|よくじゃない|いいかった|いいくなかった|(?:^|[\s、。はがもでと・])いくない/.test(input)) {
-    errors.push("**[Bất quy tắc いい]** Tính từ 「いい」 chia phủ định là 「よくないです」, quá khứ là 「よかったです」, quá khứ phủ định là 「よくなかったです」.");
+    errors.push([
+      "**[Bất quy tắc tính từ いい]** Sai dạng chia của 「いい」 → 「よくないです / よかったです / よくなかったです」",
+      "• **Tại sao bạn sai:** 「いい」 là tính từ bất quy tắc, không thể giữ chữ 「い」 đầu để thêm 「くない / かった / じゃない」.",
+      "• **Tại sao phải dùng gốc 「よ」:** Gốc của 「いい」 là 「よい」 nên khi chia phủ định hoặc quá khứ phải đổi về 「よ」: 「よくないです」「よかったです」「よくなかったです」.",
+      "• **Ví dụ dễ nhớ:** 「きのうの てんきは よかったです」(Thời tiết hôm qua đẹp)."
+    ].join("\n"));
     score -= 3;
   }
   const woGa = input.match(/を(すき|好き|きらい|嫌い|ほしい|欲しい|わかり|分かり|じょうず|上手|へた|下手|あります|います)/);
   if (woGa) {
-    errors.push(`**[Sai trợ từ が]** 「を${woGa[1]}」 → 「が${woGa[1]}」 — 「好き・嫌い・ほしい・わかります・あります・います」 luôn đi với trợ từ 「が」.`);
+    errors.push([
+      `**[Sai trợ từ を → が]** 「を${woGa[1]}」 → 「が${woGa[1]}」`,
+      "• **Tại sao bạn sai:** 「を」 chỉ đi với hành động tác động trực tiếp (見ます, 食べます), không đi với tính từ/trạng thái sở thích, mong muốn, năng lực.",
+      `• **Tại sao phải dùng 「が」:** Các từ 「好き・嫌い・ほしい・わかります・あります・います」 diễn tả cảm xúc/trạng thái tự nhiên nên đối tượng đi kèm luôn dùng trợ từ 「が」.`,
+      `• **Ví dụ dễ nhớ:** 「アニメを 見ます」(Xem anime) ≠ 「アニメが 好きです」(Thích anime).`
+    ].join("\n"));
     score -= 3;
   }
   const amariTrap = clauses.find(cl => /(あまり|ぜんぜん|全然)/.test(cl) && !/(ない|ません|じゃありません|ではありません|なかった)/.test(cl) && /(?:いです|すきです|好きです|きれいです|綺麗です|しずかです|静かです|にぎやかです|賑やかです|ゆうめいです|有名です|ます|ました)$/.test(cl.replace(/[よよねか]+$/, "")));
   if (amariTrap) {
-    errors.push(`**[Phó từ phủ định Bài 4]** Trong 「${amariTrap}」, 「あまり / ぜんぜん」 bắt buộc đi với thể phủ định (〜くないです / 〜じゃありません / 〜ません).`);
+    errors.push([
+      `**[Phó từ phủ định Bài 4]** 「${amariTrap}」 → phải chia cuối câu sang thể phủ định`,
+      "• **Tại sao bạn sai:** Bạn đang để 「あまり / ぜんぜん」 đi với đuôi khẳng định, làm sai quy tắc hô ứng trong tiếng Nhật.",
+      "• **Tại sao phải dùng thể phủ định:** 「あまり〜ない」(không... lắm) và 「ぜんぜん〜ない」(hoàn toàn không) bắt buộc phải kết thúc bằng thể phủ định (〜くないです / 〜じゃありません / 〜ません).",
+      "• **Ví dụ dễ nhớ:** 「あまり あつくないです」(Không nóng lắm) / 「ぜんぜん さむくないです」(Hoàn toàn không lạnh)."
+    ].join("\n"));
     score -= 3;
   }
   const animTrap = clauses.map(cl => cl.match(/(男の人|女の人|おとこのひと|おんなのひと|いぬ|犬|ねこ|猫|ともだち|友達|せんせい|先生|がくせい|学生|かぞく|家族|はは|母|ちち|父|あに|兄|あね|姉|おとうと|弟|いもうと|妹|だれ|誰|こいびと|恋人)(は|が)[^。？！?!—]{0,16}?(あります|ありません|ありました)/)).find(Boolean);
   if (animTrap) {
-    errors.push(`**[Nhầm あります / います]** 「${animTrap[0]}」 → đổi 「${animTrap[3]}」 thành 「います / いません」 — người và động vật luôn dùng 「います」.`);
+    errors.push([
+      `**[Nhầm あります / います]** 「${animTrap[0]}」 → đổi 「${animTrap[3]}」 thành 「います / いません」`,
+      `• **Tại sao bạn sai:** Tiếng Việt đều dịch là 'có/ở' nên dễ dùng nhầm 「あります」 cho 「${animTrap[1]}」. 「あります」 chỉ dùng cho vật vô tri, địa điểm, cây cối.`,
+      `• **Tại sao phải dùng 「います」:** Người và động vật (có sự sống, tự di chuyển được) bắt buộc phải dùng động từ tồn tại 「います」.`,
+      "• **Ví dụ dễ nhớ:** 「へやに つくえが あります」(Có bàn) ≠ 「へやに ともだちが います」(Có bạn)."
+    ].join("\n"));
     score -= 3;
   }
   if (clauses.some(cl => /まだ.*ませんでした/.test(cl))) {
-    errors.push("**[Ngữ pháp Bài 6]** 「まだ〜ませんでした」 → 「いいえ、まだです」 — trả lời chưa làm gì dùng 「いいえ、まだです」.");
+    errors.push([
+      "**[Ngữ pháp Bài 6]** 「まだ〜ませんでした」 → 「いいえ、まだです」",
+      "• **Tại sao bạn sai:** 「Vませんでした」 dùng để kể 1 việc đã không làm trong quá khứ, không dùng để đáp câu hỏi 「もう Vましたか」(đã làm xong chưa).",
+      "• **Tại sao phải dùng 「いいえ、まだです」:** Mẫu chuẩn Bài 6 để nói hiện tại vẫn chưa làm là 「いいえ、まだです」.",
+      "• **Ví dụ dễ nhớ:** 「もう ひるごはんを たべましたか。」— 「いいえ、まだです。」"
+    ].join("\n"));
     score -= 3;
   }
   const taiBad = input.match(/(いく|行く|たべる|食べる|のむ|飲む|みる|見る|かう|買う|する|くる|来る)たい/);
   if (taiBad) {
-    errors.push(`**[Sai chia Vたい]** 「${taiBad[0]}」 phải chia từ gốc bỏ ます (vd: 行きたいです, 食べたいです).`);
+    errors.push([
+      `**[Sai chia Vたい]** 「${taiBad[0]}」 → phải chia từ gốc bỏ 「ます」`,
+      `• **Tại sao bạn sai:** Bạn đang nối 「たい」 trực tiếp sau thể từ điển 「${taiBad[1]}」 thay vì gốc động từ thể ます.`,
+      "• **Tại sao phải dùng gốc bỏ ます:** Công thức chuẩn Bài 5 là **V(bỏ ます) + たいです** (chuyển sang ます rồi bỏ ます mới gắn たいです).",
+      "• **Ví dụ dễ nhớ:** 「行きます → 行きたいです」(Muốn đi) • 「食べます → 食べたいです」(Muốn ăn)."
+    ].join("\n"));
     score -= 2.5;
   }
   if (!/(です|ます|ました|ません|でした|か|ね|よ)[。．.！!？?]?$/.test(input)) {
-    errors.push("**[Thiếu đuôi lịch sự]** Nhớ kết thúc câu lịch sự bằng 「です」 hoặc 「ます / ました / ません」.");
+    errors.push([
+      "**[Thiếu đuôi lịch sự]** Câu chưa kết thúc bằng thể lịch sự 「です / ます」",
+      "• **Tại sao bạn sai:** Câu đang để cụt hoặc dùng thể thường, chưa phù hợp văn phong thi Speaking/FE JPD123.",
+      "• **Tại sao phải thêm 「です / ます」:** Trong giao tiếp với giáo viên và toàn bộ chương trình JPD123, câu chuẩn luôn kết thúc bằng 「です」(danh từ/tính từ) hoặc 「ます / ました / ません」(động từ)."
+    ].join("\n"));
     score -= 1.5;
   } else {
     goodPoints.push("Đã giữ đúng thể lịch sự (です／ます) chuẩn JPD123.");
@@ -1156,25 +1203,25 @@ function renderStreamMessageHtml(msg) {
         ${goodPts.length ? `
           <div style="margin-top:6px;">
             <strong style="font-size:12px; color:#15803d;">Điểm làm tốt:</strong>
-            <ul class="sa-fb-list">${goodPts.map(g => `<li>${formatSaChatHtml(g)}</li>`).join("")}</ul>
+            <ul class="sa-fb-list cd-list-good">${goodPts.map(g => `<li>${formatSaChatHtml(g)}</li>`).join("")}</ul>
           </div>
         ` : ""}
         ${majorErrs.length ? `
           <div style="margin-top:6px;">
-            <strong style="font-size:12px; color:#b91c1c;">Lỗi cần sửa (Sai → Đúng &amp; Lý do):</strong>
-            <ul class="sa-fb-list">${majorErrs.map(err => `<li>${formatSaChatHtml(err)}</li>`).join("")}</ul>
+            <strong style="font-size:12px; color:#b91c1c;">Phân tích lỗi chi tiết (Tại sao sai &amp; Tại sao dùng dạng đúng):</strong>
+            <ul class="sa-fb-list cd-list-major">${majorErrs.map(err => `<li>${formatSaChatHtml(err)}</li>`).join("")}</ul>
           </div>
         ` : ""}
         ${minorErrs.length ? `
           <div style="margin-top:6px;">
-            <strong style="font-size:12px; color:#0369a1;">Lỗi nhỏ (-0.5đ):</strong>
-            <ul class="sa-fb-list">${minorErrs.map(err => `<li>${formatSaChatHtml(err)}</li>`).join("")}</ul>
+            <strong style="font-size:12px; color:#0369a1;">Lỗi nhỏ cần lưu ý (-0.5đ):</strong>
+            <ul class="sa-fb-list cd-list-minor">${minorErrs.map(err => `<li>${formatSaChatHtml(err)}</li>`).join("")}</ul>
           </div>
         ` : ""}
         ${tips.length ? `
           <div style="margin-top:6px;">
             <strong style="font-size:12px; color:#1e3a5f;">Góp ý &amp; Phát triển từ Sensei:</strong>
-            <ul class="sa-fb-list">${tips.map(t => `<li>${formatSaChatHtml(t)}</li>`).join("")}</ul>
+            <ul class="sa-fb-list cd-list-tips">${tips.map(t => `<li>${formatSaChatHtml(t)}</li>`).join("")}</ul>
           </div>
         ` : ""}
         ${fb.suggestedAnswer ? `
