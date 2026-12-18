@@ -12,6 +12,7 @@
    ============================================================ */
 
 const CD_STORAGE_KEY = "jpd123_curated_drill_v2";
+const CD_CHAT_STORAGE_KEY = "jpd123_curated_chat_v2";
 
 const cdState = {
   gradeMode: "ai",       // "ai" (ChatGPT-style AI Chat) | "offline" (Fast card)
@@ -72,6 +73,51 @@ function cdLoadProgress() {
     if (saved.orderMode === "shuffle" || saved.orderMode === "seq") cdState.orderMode = saved.orderMode;
     if (saved.currentId && (!validIds.size || validIds.has(String(saved.currentId)))) cdState.currentId = String(saved.currentId);
   } catch (_) {}
+  cdLoadChatThreads();
+}
+
+function cdLoadChatThreads() {
+  try {
+    const raw = localStorage.getItem(CD_CHAT_STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== "object") return;
+    const validIds = new Set((typeof CURATED_DRILL_BANK !== "undefined" ? CURATED_DRILL_BANK : []).map(q => q.id));
+    const restored = {};
+    Object.keys(saved).forEach(qid => {
+      if (validIds.size && !validIds.has(qid)) return;
+      if (Array.isArray(saved[qid]) && saved[qid].length > 0) {
+        restored[qid] = saved[qid];
+      }
+    });
+    cdState.chatThreads = restored;
+  } catch (_) {}
+}
+
+function cdSaveChatThreads() {
+  try {
+    const payload = {};
+    Object.keys(cdState.chatThreads || {}).forEach(qid => {
+      const arr = cdState.chatThreads[qid];
+      if (!Array.isArray(arr) || arr.length <= 1) return; // only persist threads that have actual user/AI turns
+      const promptMsg = arr[0] && arr[0].kind === "prompt" ? arr[0] : { role: "assistant", kind: "prompt", qid };
+      const tail = arr.slice(arr[0] && arr[0].kind === "prompt" ? 1 : 0).slice(-40);
+      payload[qid] = [promptMsg, ...tail];
+    });
+    localStorage.setItem(CD_CHAT_STORAGE_KEY, JSON.stringify(payload));
+  } catch (_) {
+    // If localStorage quota is tight, trim older messages per thread and retry once
+    try {
+      const compact = {};
+      Object.keys(cdState.chatThreads || {}).forEach(qid => {
+        const arr = cdState.chatThreads[qid];
+        if (!Array.isArray(arr) || arr.length <= 1) return;
+        const promptMsg = arr[0] && arr[0].kind === "prompt" ? arr[0] : { role: "assistant", kind: "prompt", qid };
+        compact[qid] = [promptMsg, ...arr.slice(1).slice(-12)];
+      });
+      localStorage.setItem(CD_CHAT_STORAGE_KEY, JSON.stringify(compact));
+    } catch (__) {}
+  }
 }
 
 function cdSaveProgress() {
@@ -750,6 +796,7 @@ async function gradeCuratedWithAI(q, userRaw) {
 
   const thread = cdEnsureChatThread(q);
   thread.push({ role: "user", kind: "answer", text: trimmed });
+  cdSaveChatThreads();
   cdState.lastInput = "";
   cdState.isGradingAi = true;
   renderCuratedDrill();
@@ -768,6 +815,7 @@ async function gradeCuratedWithAI(q, userRaw) {
       const replyText = (fb && (fb.reply || fb.answer || fb.explanationVi || fb.naturalComment))
         || String(res.text || "").replace(/^```(?:json)?|```$/gi, "").trim();
       thread.push({ role: "assistant", kind: "reply", text: replyText, model: res.model || "Gemini" });
+      cdSaveChatThreads();
     } else {
       if (!fb || typeof fb.score === "undefined") {
         throw new Error("Phản hồi AI không đúng định dạng chấm điểm.");
@@ -884,10 +932,12 @@ async function gradeCuratedWithAI(q, userRaw) {
       }
       cdSaveProgress();
       thread.push({ role: "assistant", kind: "feedback", result: resultObj, qid: q.id });
+      cdSaveChatThreads();
     }
   } catch (err) {
     const errMsg = err && err.message ? err.message : String(err);
     thread.push({ role: "assistant", kind: "error", text: `Không gọi được Gemini AI: ${errMsg}. Bạn có thể thử gửi lại hoặc chuyển sang tab "Chấm Offline" để tiếp tục ngay.` });
+    cdSaveChatThreads();
     if (typeof showToast === "function") showToast(`Lỗi chấm AI: ${errMsg}`, "error");
   } finally {
     cdState.isGradingAi = false;
@@ -1527,7 +1577,7 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
           <button type="button" class="btn btn-xs ${isFlagged ? "btn-warn" : "btn-secondary"}" id="cdFlagBtn" title="Đánh dấu ôn lại">
             ${isFlagged ? "★ Ôn lại" : "☆ Ôn lại"}
           </button>
-          <button type="button" class="btn btn-xs btn-secondary" id="cdChatClearBtn" title="Xóa lịch sử chat đoạn này">↺</button>
+          <button type="button" class="btn btn-xs btn-secondary" id="cdChatClearBtn" title="Xóa lịch sử đoạn chat này">Xóa chat</button>
           ${!cdState.retryMode ? `
             <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" title="Đoạn trước (← hoặc Ctrl+←)" ${activeIdx <= 0 ? "disabled" : ""}>←</button>
             <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" title="Đoạn sau (→ hoặc Ctrl+→)" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>→</button>
@@ -1869,13 +1919,12 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
       cdState.retryMode = false;
       cdState.retryQueue = [];
       cdState.sessionQueue = [];
-      cdState.chatThreads = {};
       cdState.lastInput = "";
       cdState.lastResult = null;
       cdState.revealAnswer = false;
       cdState.currentId = "L4-01";
       cdSaveProgress();
-      if (typeof showToast === "function") showToast("Đã reset tiến độ bộ 21 đoạn dịch tổng hợp.", "info");
+      if (typeof showToast === "function") showToast("Đã reset tiến độ (lịch sử chat vẫn được giữ nguyên).", "info");
       renderCuratedDrill();
     };
   }
@@ -1997,6 +2046,8 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
       cdState.chatThreads[activeQ.id] = [{ role: "assistant", kind: "prompt", qid: activeQ.id }];
       cdState.lastInput = "";
       cdState.lastResult = null;
+      cdSaveChatThreads();
+      if (typeof showToast === "function") showToast(`Đã xóa lịch sử chat đoạn ${activeQ.id}.`, "info");
       renderCuratedDrill();
     };
   }
@@ -2451,6 +2502,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
     const thread = cdEnsureChatThread(activeQ);
     if (thread[thread.length - 1]?.kind !== "solution") {
       thread.push({ role: "assistant", kind: "solution", qid: activeQ.id });
+      cdSaveChatThreads();
     }
     renderCuratedDrill();
   };
