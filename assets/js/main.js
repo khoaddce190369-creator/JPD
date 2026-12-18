@@ -78,9 +78,11 @@ function initNav() {
 
   const renderBtn = (l) => {
     const isDone = isLessonDone(l.id);
-    const checkHtml = typeof svgIcon === "function" ? svgIcon("check", 12) : "OK";
+    const checkHtml = typeof svgIcon === "function" ? svgIcon("check", 11) : "OK";
+    const bookHtml = typeof svgIcon === "function" ? svgIcon("book", 14) : "";
     return `
       <button class="nav-btn ${isDone ? 'nav-lesson-done' : ''}" data-view="lesson-${l.id}">
+        ${bookHtml}
         <span class="nav-btn-text">${l.title}</span>
         ${isDone ? `<span class="nav-check-badge">${checkHtml}</span>` : ''}
       </button>

@@ -85,13 +85,14 @@ function renderHome() {
       </section>
 
       <!-- Quick actions -->
-      <div class="quick-actions" style="margin-bottom:20px;">
-        <button class="btn btn-primary btn-lg" id="goSpeaking">Speaking AI Agent</button>
-        <button class="btn btn-secondary btn-lg" id="goDrillAgent">AI Ôn Ngữ pháp &amp; Từ vựng</button>
-        <button class="btn btn-secondary btn-lg" id="goPractice">Small Test 1 &amp; 2</button>
-        <button class="btn btn-secondary btn-lg" id="goExam">Mock Test FE (30 câu)</button>
-        <button class="btn btn-secondary btn-lg" id="goCounting">Học đếm tiếng Nhật</button>
-        <button class="btn btn-secondary btn-lg" id="goPrintDocs">Tài liệu in (4–7)</button>
+      <div class="quick-actions" style="margin-bottom:18px;">
+        <button class="btn btn-primary btn-lg" id="goCuratedDrill">${svgIcon("languages", 15)}<span>Ôn Dịch (21 đoạn)</span></button>
+        <button class="btn btn-secondary btn-lg" id="goSpeaking">${svgIcon("mic", 15)}<span>Speaking AI</span></button>
+        <button class="btn btn-secondary btn-lg" id="goDrillAgent">${svgIcon("sparkles", 15)}<span>AI Ôn Ngữ pháp</span></button>
+        <button class="btn btn-secondary btn-lg" id="goExam">${svgIcon("clipboard", 15)}<span>Mock Test FE</span></button>
+        <button class="btn btn-secondary btn-lg" id="goPractice">${svgIcon("layers", 15)}<span>Small Test 1 &amp; 2</span></button>
+        <button class="btn btn-secondary btn-lg" id="goCounting">${svgIcon("hash", 15)}<span>Học đếm</span></button>
+        <button class="btn btn-secondary btn-lg" id="goPrintDocs">${svgIcon("printer", 15)}<span>Tài liệu in</span></button>
       </div>
 
       <!-- Core JPD123 Lessons (4-7) -->
@@ -125,6 +126,8 @@ function renderHome() {
     </div>
   `;
 
+  const goCuratedDrill = document.getElementById("goCuratedDrill");
+  if (goCuratedDrill && typeof renderCuratedDrill === "function") goCuratedDrill.onclick = () => renderCuratedDrill();
   document.getElementById("goCounting").onclick = () => renderCounting();
   document.getElementById("goPractice").onclick = () => renderPracticeHub();
   document.getElementById("goSpeaking").onclick = () => renderSpeaking();

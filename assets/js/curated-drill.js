@@ -8,7 +8,7 @@
         + Hỗ trợ nhắn sửa nhiều lần HOẶC hỏi đáp tiếng Việt trực tiếp với Sensei AI
      2. Chế độ Chấm Offline (Tức thì • 0 tốn API):
         + Giao diện thẻ luyện nhanh, tự bắt lỗi âm đục/trường âm/âm ngắt/Katakana/bẫy ngữ pháp
-   - Tích hợp Đánh dấu ★, Nút đánh dấu hoàn thành & Vòng lặp Ôn lại giống Flashcard
+   - Tích hợp Đánh dấu ôn lại, Nút đánh dấu hoàn thành & Vòng lặp Ôn lại giống Flashcard
    ============================================================ */
 
 const CD_STORAGE_KEY = "jpd123_curated_drill_v2";
@@ -46,6 +46,10 @@ function cdEsc(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function cdIcon(name, size = 13) {
+  return typeof svgIcon === "function" ? svgIcon(name, size) : "";
 }
 
 function cdLoadProgress() {
@@ -405,7 +409,7 @@ function cdCheckGrammarTraps(rawUser, normUser) {
   }
   if (/(いいてください|あらいて|おって|はこって|おくんで|書って|聞って|読って|飲って|遊って|呼って|運って|急って|立いて|待いて|洗いて|買いて|ひって|うたいて|すわいて|いそって|よって|きってくださ)/.test(rawUser) &&
       !/(きってください|切ってください)/.test(rawUser)) {
-    traps.push("Sai cách chia thể て động từ nhóm 1 — nhớ quy tắc: い・ち・り➔って, み・に・び➔んで, き➔いて (行きます➔行って), ぎ➔いで, し➔して.");
+    traps.push("Sai cách chia thể て động từ nhóm 1 — nhớ quy tắc: い・ち・り → って, み・に・び → んで, き → いて (行きます → 行って), ぎ → いで, し → して.");
   }
   return traps;
 }
@@ -707,7 +711,7 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
     "     + Sai 2–3 lỗi ngữ pháp nghiêm trọng: ~4.5–6.0. Sai dày đặc / mất nghĩa nhiều câu: ~2.0–4.0.",
     "4. QUY TẮC ĐẠT (passed) & CẦN HỌC LẠI:",
     "   - passed = true CHỈ KHI score >= 7.5 VÀ majorErrors là mảng rỗng [].",
-    "   - Nếu còn BẤT KỲ lỗi nào trong majorErrors[] (sai ngữ pháp trọng tâm, sai từ vựng nghiêm trọng, dịch thiếu ý) HOẶC score < 7.5 → passed = false, severity = \"major\" để hệ thống đánh dấu ★ Cần học lại.",
+    "   - Nếu còn BẤT KỲ lỗi nào trong majorErrors[] (sai ngữ pháp trọng tâm, sai từ vựng nghiêm trọng, dịch thiếu ý) HOẶC score < 7.5 → passed = false, severity = \"major\" để hệ thống đánh dấu Cần học lại.",
     "   - Nếu majorErrors = [] và có 1–3 lỗi nhỏ (minorErrors.length > 0) và score >= 7.5 → passed = true, severity = \"minor\" (vẫn cho đạt nhưng nhắc sửa).",
     "   - Nếu majorErrors = [] và minorErrors = [] và score >= 9.0 → passed = true, severity = \"none\".",
     "5. VĂN PHONG NHẬN XÉT (VỪA KHÍCH LỆ, VỪA THẲNG THẮN NGHIÊM KHẮC):",
@@ -865,7 +869,7 @@ async function gradeCuratedWithAI(q, userRaw) {
 
       // Fine-grained score calibration:
       // - Minor-only errors (0 major): deduct EXACTLY 0.5 per minor error (1 minor = 9.5, 2 minor = 9.0, 3 minor = 8.5), PASS if >= 7.5 & <= 3 minor errors
-      // - Major errors: keep proportional score (e.g., 7.5 for 1 serious trap in a 100% paragraph vs 5.0 for half missing vs 2.0 for 1 sentence vs 0 for off-topic), ALWAYS FAIL & flag ★
+      // - Major errors: keep proportional score (e.g., 7.5 for 1 serious trap in a 100% paragraph vs 5.0 for half missing vs 2.0 for 1 sentence vs 0 for off-topic), ALWAYS FAIL & flag for review
       let severity;
       if (majorErrors.length > 0 || scoreNum < 7.5 || minorErrors.length > 3) {
         severity = "major";
@@ -1025,7 +1029,7 @@ function cdRequeueCurrentAndNext(q) {
   cdState.lastResult = null;
   cdState.revealAnswer = false;
   cdSaveProgress();
-  if (typeof showToast === "function") showToast(`Đã đánh dấu ★ ${q.id} & đưa về cuối danh sách để tự quay lại sau!`, "info");
+  if (typeof showToast === "function") showToast(`Đã đánh dấu ${q.id} & đưa về cuối danh sách để tự quay lại sau!`, "info");
   renderCuratedDrill();
   const inp = document.getElementById("cdAnswerInput");
   if (inp) inp.focus();
@@ -1417,7 +1421,7 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
     if (msg.kind === "prompt") {
       return `
         <div class="cd-chat-row is-bot">
-          <div class="cd-chat-avatar">AI</div>
+          <div class="cd-chat-avatar">${cdIcon("bot", 15)}</div>
           <div class="cd-chat-bubble bot-bubble">
             <div class="cd-grammar-tag" style="margin:0 0 8px;">${cdEsc(activeQ.grammarLabel)}</div>
             <div class="cd-chat-vi-prompt">${cdEsc(activeQ.vi)}</div>
@@ -1435,7 +1439,7 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
     if (msg.kind === "reply") {
       return `
         <div class="cd-chat-row is-bot">
-          <div class="cd-chat-avatar">AI</div>
+          <div class="cd-chat-avatar">${cdIcon("bot", 15)}</div>
           <div class="cd-chat-bubble bot-bubble">
             <div class="cd-chat-sender">Sensei Gemini AI ${msg.model ? `• ${cdEsc(msg.model)}` : ""}</div>
             <div style="font-size:0.93rem; line-height:1.6; color:#0f172a; white-space:pre-line;">${cdEsc(msg.text)}</div>
@@ -1447,7 +1451,7 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
     if (msg.kind === "error") {
       return `
         <div class="cd-chat-row is-bot">
-          <div class="cd-chat-avatar" style="background:#dc2626;">!</div>
+          <div class="cd-chat-avatar" style="background:#dc2626;">${cdIcon("alertTriangle", 14)}</div>
           <div class="cd-chat-bubble bot-bubble bot-fix">
             <div class="cd-chat-sender" style="color:#b91c1c;">Thông báo hệ thống</div>
             <div style="font-size:0.9rem; color:#7f1d1d;">${cdEsc(msg.text)}</div>
@@ -1459,7 +1463,7 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
     if (msg.kind === "solution") {
       return `
         <div class="cd-chat-row is-bot">
-          <div class="cd-chat-avatar">AI</div>
+          <div class="cd-chat-avatar">${cdIcon("book", 14)}</div>
           <div class="cd-chat-bubble bot-bubble">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
               <span class="cd-chat-sender" style="color:#15803d;">Đáp án chuẩn giáo trình</span>
@@ -1483,7 +1487,7 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
       const scoreTxt = r.scoreDisplay || String(r.score);
       return `
         <div class="cd-chat-row is-bot">
-          <div class="cd-chat-avatar">${r.passed ? "✓" : "AI"}</div>
+          <div class="cd-chat-avatar">${r.passed ? cdIcon("check", 15) : cdIcon("bot", 15)}</div>
           <div class="cd-chat-bubble bot-bubble ${r.passed ? "bot-pass" : "bot-fix"}">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
               <strong style="font-size:0.95rem; color:${r.passed ? "#15803d" : "#b45309"};">${cdEsc(r.headline)}</strong>
@@ -1545,12 +1549,12 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
             ${isLast ? `
               <div class="cd-chat-inline-actions">
                 ${r.passed ? `
-                  ${canNext ? `<button type="button" class="btn btn-sm btn-done" id="cdContinueBtn">${cdState.retryMode ? (cdState.retryQueue.length <= 1 ? "Xong vòng ôn ✓" : "Đoạn tiếp →") : "Đoạn tiếp →"}</button>` : ""}
-                  ${r.severity === "minor" ? `<button type="button" class="btn btn-xs btn-secondary" id="cdRequeueFailBtn">☆ Đánh dấu ôn lại</button>` : ""}
+                  ${canNext ? `<button type="button" class="btn btn-sm btn-done" id="cdContinueBtn">${cdState.retryMode ? (cdState.retryQueue.length <= 1 ? `${cdIcon("check", 13)}<span>Xong vòng ôn</span>` : `<span>Đoạn tiếp</span>${cdIcon("arrowRight", 13)}`) : `<span>Đoạn tiếp</span>${cdIcon("arrowRight", 13)}`}</button>` : ""}
+                  ${r.severity === "minor" ? `<button type="button" class="btn btn-xs btn-secondary" id="cdRequeueFailBtn">${cdIcon("star", 13)}<span>Đánh dấu ôn lại</span></button>` : ""}
                 ` : `
-                  <button type="button" class="btn btn-xs btn-secondary" id="cdChatShowAnsBtn">Xem đáp án</button>
-                  <button type="button" class="btn btn-xs btn-warn" id="cdRequeueFailBtn">↻ Ôn lại sau</button>
-                  <button type="button" class="btn btn-xs btn-secondary" id="cdMarkUnderstoodBtn">Đã hiểu &amp; Qua</button>
+                  <button type="button" class="btn btn-xs btn-secondary" id="cdChatShowAnsBtn">${cdIcon("eye", 13)}<span>Xem đáp án</span></button>
+                  <button type="button" class="btn btn-xs btn-warn" id="cdRequeueFailBtn">${cdIcon("rotateCcw", 13)}<span>Ôn lại sau</span></button>
+                  <button type="button" class="btn btn-xs btn-secondary" id="cdMarkUnderstoodBtn">${cdIcon("check", 13)}<span>Đã hiểu &amp; Qua</span></button>
                 `}
               </div>
             ` : ""}
@@ -1567,20 +1571,20 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span class="badge badge-info">${cdState.retryMode ? `Ôn lại: ${filtered.length}` : `${activeIdx + 1}/${filtered.length}`}</span>
           <span class="badge" style="background:#f1f5f9; color:#334155;">${activeQ.id}</span>
-          ${isDone ? `<span class="badge badge-ok">✓ Xong</span>` : ""}
-          ${isFlagged ? `<span class="badge badge-warn">★ Ôn lại</span>` : ""}
+          ${isDone ? `<span class="badge badge-ok">${cdIcon("check", 12)}<span>Xong</span></span>` : ""}
+          ${isFlagged ? `<span class="badge badge-warn">${cdIcon("starFilled", 11)}<span>Ôn lại</span></span>` : ""}
         </div>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
           <button type="button" class="btn btn-xs ${isDone ? "btn-done" : "btn-secondary"}" id="cdDoneToggleBtn" title="${isDone ? "Bỏ đánh dấu hoàn thành" : "Đánh dấu đã hoàn thành"}">
-            ${isDone ? "✓ Đã xong" : "✓ Hoàn thành"}
+            ${cdIcon("check", 13)}<span>${isDone ? "Đã xong" : "Hoàn thành"}</span>
           </button>
           <button type="button" class="btn btn-xs ${isFlagged ? "btn-warn" : "btn-secondary"}" id="cdFlagBtn" title="Đánh dấu ôn lại">
-            ${isFlagged ? "★ Ôn lại" : "☆ Ôn lại"}
+            ${cdIcon(isFlagged ? "starFilled" : "star", 13)}<span>Ôn lại</span>
           </button>
-          <button type="button" class="btn btn-xs btn-secondary" id="cdChatClearBtn" title="Xóa lịch sử đoạn chat này">Xóa chat</button>
+          <button type="button" class="btn btn-xs btn-secondary" id="cdChatClearBtn" title="Xóa lịch sử đoạn chat này">${cdIcon("trash", 13)}<span>Xóa chat</span></button>
           ${!cdState.retryMode ? `
-            <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" title="Đoạn trước (← hoặc Ctrl+←)" ${activeIdx <= 0 ? "disabled" : ""}>←</button>
-            <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" title="Đoạn sau (→ hoặc Ctrl+→)" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>→</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" title="Đoạn trước (← hoặc Ctrl+←)" ${activeIdx <= 0 ? "disabled" : ""}>${cdIcon("arrowLeft", 13)}</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" title="Đoạn sau (→ hoặc Ctrl+→)" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>${cdIcon("arrowRight", 13)}</button>
           ` : ""}
         </div>
       </div>
@@ -1588,7 +1592,7 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
       ${!hasApiKey ? `
         <div class="cd-key-banner">
           <span>Cần Gemini API Key cho AI Chat (hoặc chuyển sang <strong>Offline</strong>).</span>
-          <button type="button" class="btn btn-xs btn-primary" id="cdOpenKeyInlineBtn">Dán Key</button>
+          <button type="button" class="btn btn-xs btn-primary" id="cdOpenKeyInlineBtn">${cdIcon("key", 13)}<span>Dán Key</span></button>
         </div>
       ` : ""}
 
@@ -1596,7 +1600,7 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
         ${bubblesHtml}
         ${cdState.isGradingAi ? `
           <div class="cd-chat-row is-bot">
-            <div class="cd-chat-avatar">AI</div>
+            <div class="cd-chat-avatar">${cdIcon("bot", 15)}</div>
             <div class="cd-chat-bubble bot-bubble">
               <div style="font-size:0.9rem; color:#0369a1;">Đang chấm điểm &amp; rà soát lỗi chi tiết...</div>
             </div>
@@ -1606,16 +1610,16 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
 
       <div class="cd-chat-composer">
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; align-items:center;">
-          <button type="button" class="btn btn-xs btn-secondary" id="cdOpenVSearchBtn" title="Tìm &amp; chèn từ nhanh (Ctrl + K hoặc gõ /)">🔍 Tìm từ (/ · Ctrl+K)</button>
-          <button type="button" class="btn btn-xs btn-secondary" id="cdRevealBtn">Đáp án</button>
-          <button type="button" class="btn btn-xs btn-secondary" id="cdRequeueBtn">↻ Quay lại sau</button>
+          <button type="button" class="btn btn-xs btn-secondary" id="cdOpenVSearchBtn" title="Tìm &amp; chèn từ nhanh (Ctrl + K hoặc gõ /)">${cdIcon("search", 13)}<span>Tìm từ (/ · Ctrl+K)</span></button>
+          <button type="button" class="btn btn-xs btn-secondary" id="cdRevealBtn">${cdIcon("eye", 13)}<span>Đáp án</span></button>
+          <button type="button" class="btn btn-xs btn-secondary" id="cdRequeueBtn">${cdIcon("rotateCcw", 13)}<span>Quay lại sau</span></button>
         </div>
         <div class="cd-vsearch-anchor">
           <div id="cdVSearchPopup" class="cd-vsearch-popup" style="display:none;"></div>
           <div class="cd-chat-input-row">
             <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea" rows="3" placeholder="Dịch tiếng Nhật (hoặc hỏi Sensei bằng tiếng Việt) • / hoặc Ctrl+K tìm từ • Shift+Enter gửi &amp; chấm" ${cdState.isGradingAi ? "disabled" : ""}>${cdEsc(cdState.lastInput)}</textarea>
             <button type="button" class="btn btn-primary cd-chat-send-btn" id="cdGradeAiBtn" title="Gửi &amp; chấm AI (Shift + Enter)" ${cdState.isGradingAi ? "disabled" : ""}>
-              ${cdState.isGradingAi ? "..." : "Gửi AI"}
+              ${cdState.isGradingAi ? "..." : `${cdIcon("send", 14)}<span>Gửi AI</span>`}
             </button>
           </div>
         </div>
@@ -1636,19 +1640,19 @@ function cdRenderOfflineCardBody(activeQ, activeIdx, filtered, vocabHints, isFla
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span class="badge badge-info">${cdState.retryMode ? `Ôn lại: ${filtered.length}` : `${activeIdx + 1}/${filtered.length}`}</span>
           <span class="badge" style="background:#f1f5f9; color:#334155;">${activeQ.id}</span>
-          ${isDone ? `<span class="badge badge-ok">✓ Xong</span>` : ""}
-          ${isFlagged ? `<span class="badge badge-warn">★ Ôn lại</span>` : ""}
+          ${isDone ? `<span class="badge badge-ok">${cdIcon("check", 12)}<span>Xong</span></span>` : ""}
+          ${isFlagged ? `<span class="badge badge-warn">${cdIcon("starFilled", 11)}<span>Ôn lại</span></span>` : ""}
         </div>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
           <button type="button" class="btn btn-xs ${isDone ? "btn-done" : "btn-secondary"}" id="cdDoneToggleBtn">
-            ${isDone ? "✓ Đã xong" : "✓ Hoàn thành"}
+            ${cdIcon("check", 13)}<span>${isDone ? "Đã xong" : "Hoàn thành"}</span>
           </button>
           <button type="button" class="btn btn-xs ${isFlagged ? "btn-warn" : "btn-secondary"} cd-flag-btn" id="cdFlagBtn">
-            ${isFlagged ? "★ Ôn lại" : "☆ Ôn lại"}
+            ${cdIcon(isFlagged ? "starFilled" : "star", 13)}<span>Ôn lại</span>
           </button>
           ${!cdState.retryMode ? `
-            <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" title="Đoạn trước (← hoặc Ctrl+←)" ${activeIdx <= 0 ? "disabled" : ""}>←</button>
-            <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" title="Đoạn sau (→ hoặc Ctrl+→)" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>→</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="cdPrevBtn" title="Đoạn trước (← hoặc Ctrl+←)" ${activeIdx <= 0 ? "disabled" : ""}>${cdIcon("arrowLeft", 13)}</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="cdNextBtn" title="Đoạn sau (→ hoặc Ctrl+→)" ${activeIdx >= filtered.length - 1 ? "disabled" : ""}>${cdIcon("arrowRight", 13)}</button>
           ` : ""}
         </div>
       </div>
@@ -1670,13 +1674,13 @@ function cdRenderOfflineCardBody(activeQ, activeIdx, filtered, vocabHints, isFla
           <textarea id="cdAnswerInput" class="cd-textarea jp" rows="4" placeholder="Dịch tiếng Nhật • / hoặc Ctrl+K tìm từ • Shift+Enter chấm ngay">${cdEsc(cdState.lastInput)}</textarea>
         </div>
         <div class="cd-action-bar">
-          <button type="button" class="btn btn-primary btn-sm" id="cdGradeOfflineBtn" title="Chấm Offline (Shift + Enter)">Chấm ngay</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="cdOpenVSearchBtn" title="Tìm &amp; chèn từ nhanh (Ctrl + K hoặc gõ /)">🔍 Tìm từ</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="cdRevealBtn">${cdState.revealAnswer ? "Ẩn đáp án" : "Đáp án"}</button>
-          <button type="button" class="btn btn-secondary btn-sm cd-requeue-btn" id="cdRequeueBtn">↻ Quay lại sau</button>
+          <button type="button" class="btn btn-primary btn-sm" id="cdGradeOfflineBtn" title="Chấm Offline (Shift + Enter)">${cdIcon("check", 14)}<span>Chấm ngay</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cdOpenVSearchBtn" title="Tìm &amp; chèn từ nhanh (Ctrl + K hoặc gõ /)">${cdIcon("search", 13)}<span>Tìm từ</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cdRevealBtn">${cdIcon(cdState.revealAnswer ? "eyeOff" : "eye", 13)}<span>${cdState.revealAnswer ? "Ẩn đáp án" : "Đáp án"}</span></button>
+          <button type="button" class="btn btn-secondary btn-sm cd-requeue-btn" id="cdRequeueBtn">${cdIcon("rotateCcw", 13)}<span>Quay lại sau</span></button>
           ${res && res.passed && (cdState.retryMode || activeIdx < filtered.length - 1) ? `
             <button type="button" class="btn btn-done btn-sm" id="cdContinueBtn" style="margin-left:auto;">
-              ${cdState.retryMode ? (cdState.retryQueue.length <= 1 ? "Xong vòng ôn ✓" : "Đoạn tiếp →") : "Đoạn tiếp →"}
+              ${cdState.retryMode ? (cdState.retryQueue.length <= 1 ? `${cdIcon("check", 13)}<span>Xong vòng ôn</span>` : `<span>Đoạn tiếp</span>${cdIcon("arrowRight", 13)}`) : `<span>Đoạn tiếp</span>${cdIcon("arrowRight", 13)}`}
             </button>
           ` : ""}
         </div>
@@ -1778,12 +1782,12 @@ function renderCuratedDrill() {
           </div>
           <div class="cd-toolbar-actions">
             <button type="button" class="btn btn-xs ${totalWrong > 0 ? "btn-warn" : "btn-secondary"}" id="cdRetryLoopBtn" title="Ôn lại các đoạn sai / đánh dấu">
-              ★ Ôn sai (${totalWrong})
+              ${cdIcon(totalWrong > 0 ? "starFilled" : "star", 13)}<span>Ôn sai (${totalWrong})</span>
             </button>
             <button type="button" class="btn btn-xs ${hasApiKey ? "btn-secondary" : "btn-primary"}" id="cdToggleKeyBtn" title="Cài đặt Gemini API Key">
-              ${hasApiKey ? "Key ✓" : "Gắn Key"}
+              ${cdIcon("key", 13)}<span>${hasApiKey ? "Key" : "Gắn Key"}</span>${hasApiKey ? cdIcon("check", 12) : ""}
             </button>
-            <button type="button" class="btn btn-xs btn-secondary" id="cdResetBtn" title="Reset tiến độ">Reset</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="cdResetBtn" title="Reset tiến độ">${cdIcon("rotateCcw", 13)}<span>Reset</span></button>
           </div>
         </div>
 
@@ -1815,11 +1819,11 @@ function renderCuratedDrill() {
               <select id="cdStatusSelect" class="cd-select cd-select-sm" title="Lọc trạng thái">
                 <option value="all" ${cdState.filterStatus === "all" ? "selected" : ""}>Tất cả</option>
                 <option value="todo" ${cdState.filterStatus === "todo" ? "selected" : ""}>Chưa xong</option>
-                <option value="wrong" ${cdState.filterStatus === "wrong" ? "selected" : ""}>★ Ôn lại (${totalWrong})</option>
+                <option value="wrong" ${cdState.filterStatus === "wrong" ? "selected" : ""}>Ôn lại (${totalWrong})</option>
                 <option value="done" ${cdState.filterStatus === "done" ? "selected" : ""}>Đã xong (${totalDone})</option>
               </select>
               <button type="button" class="btn btn-xs ${cdState.orderMode === "shuffle" ? "btn-primary" : "btn-secondary"}" id="cdOrderBtn" title="Xáo trộn thứ tự">
-                ${cdState.orderMode === "shuffle" ? "Xáo trộn ✓" : "Xáo trộn"}
+                ${cdIcon("shuffle", 13)}<span>Xáo trộn</span>
               </button>
             </div>
           </div>
@@ -2033,7 +2037,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
         if (typeof showToast === "function") showToast(`Đã bỏ đánh dấu câu ${activeQ.id}.`, "info");
       } else {
         cdState.wrongIds.add(activeQ.id);
-        if (typeof showToast === "function") showToast(`Đã đánh dấu ★ câu ${activeQ.id} vào danh sách ôn lại!`, "info");
+        if (typeof showToast === "function") showToast(`Đã đánh dấu đoạn ${activeQ.id} vào danh sách ôn lại!`, "info");
       }
       cdSaveProgress();
       renderCuratedDrill();
@@ -2207,7 +2211,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
           <span class="cd-vsearch-vi">— ${cdEsc(it.vi)}</span>
         </span>
         <span class="cd-vsearch-meta">
-          ${it.used ? `<span class="cd-vsearch-tag is-used">✓ Đã dùng</span>` : ""}
+          ${it.used ? `<span class="cd-vsearch-tag is-used">${cdIcon("check", 11)}<span>Đã dùng</span></span>` : ""}
           ${it.isTarget ? `<span class="cd-vsearch-tag">Đoạn này</span>` : `<span class="cd-vsearch-tag is-lesson">Bài ${it.lessonId}</span>`}
         </span>
       </button>
