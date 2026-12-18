@@ -1728,6 +1728,7 @@ function bindDrillAgentEvents(main) {
   const inpEl = document.getElementById("daChatInput");
   if (inpEl) {
     inpEl.addEventListener("keydown", (ev) => {
+      if (ev.isComposing || ev.keyCode === 229) return;
       if (ev.key === "Enter" && !ev.shiftKey) {
         ev.preventDefault();
         handleSend();

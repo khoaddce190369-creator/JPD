@@ -1950,8 +1950,8 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
         <div class="cd-vsearch-anchor">
           <div id="cdVSearchPopup" class="cd-vsearch-popup" style="display:none;"></div>
           <div class="cd-chat-input-row">
-            <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea" rows="3" placeholder="Full tiếng Nhật + số → Chấm điểm • Kèm tiếng Việt → Hỏi Sensei • / hoặc Ctrl+K tìm từ • Shift+Enter gửi" ${cdState.isGradingAi ? "disabled" : ""}>${cdEsc(cdState.lastInput)}</textarea>
-            <button type="button" class="btn btn-primary cd-chat-send-btn" id="cdGradeAiBtn" title="Gửi &amp; chấm AI (Shift + Enter)" ${cdState.isGradingAi ? "disabled" : ""}>
+            <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea" rows="3" placeholder="Full tiếng Nhật + số → Chấm • Kèm tiếng Việt → Hỏi Sensei • Enter gửi • Shift+Enter xuống hàng" ${cdState.isGradingAi ? "disabled" : ""}>${cdEsc(cdState.lastInput)}</textarea>
+            <button type="button" class="btn btn-primary cd-chat-send-btn" id="cdGradeAiBtn" title="Gửi cho AI (Enter • Shift+Enter xuống hàng)" ${cdState.isGradingAi ? "disabled" : ""}>
               ${cdState.isGradingAi ? "..." : `${cdIcon("send", 14)}<span>Gửi AI</span>`}
             </button>
           </div>
@@ -2004,10 +2004,10 @@ function cdRenderOfflineCardBody(activeQ, activeIdx, filtered, vocabHints, isFla
       <div class="cd-input-area">
         <div class="cd-vsearch-anchor">
           <div id="cdVSearchPopup" class="cd-vsearch-popup" style="display:none;"></div>
-          <textarea id="cdAnswerInput" class="cd-textarea jp" rows="4" placeholder="Dịch tiếng Nhật • / hoặc Ctrl+K tìm từ • Shift+Enter chấm ngay">${cdEsc(cdState.lastInput)}</textarea>
+          <textarea id="cdAnswerInput" class="cd-textarea jp" rows="4" placeholder="Dịch tiếng Nhật • / hoặc Ctrl+K tìm từ • Enter chấm ngay • Shift+Enter xuống hàng">${cdEsc(cdState.lastInput)}</textarea>
         </div>
         <div class="cd-action-bar">
-          <button type="button" class="btn btn-primary btn-sm" id="cdGradeOfflineBtn" title="Chấm Offline (Shift + Enter)">${cdIcon("check", 14)}<span>Chấm ngay</span></button>
+          <button type="button" class="btn btn-primary btn-sm" id="cdGradeOfflineBtn" title="Chấm Offline (Enter)">${cdIcon("check", 14)}<span>Chấm ngay</span></button>
           <button type="button" class="btn btn-secondary btn-sm" id="cdOpenVSearchBtn" title="Tìm &amp; chèn từ nhanh (Ctrl + K hoặc gõ /)">${cdIcon("search", 13)}<span>Tìm từ</span></button>
           <button type="button" class="btn btn-secondary btn-sm" id="cdRevealBtn">${cdIcon(cdState.revealAnswer ? "eyeOff" : "eye", 13)}<span>${cdState.revealAnswer ? "Ẩn đáp án" : "Đáp án"}</span></button>
           <button type="button" class="btn btn-secondary btn-sm cd-requeue-btn" id="cdRequeueBtn">${cdIcon("rotateCcw", 13)}<span>Quay lại sau</span></button>
@@ -2749,7 +2749,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
           return;
         }
       }
-      if (e.key === "Enter" && e.shiftKey) {
+      if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
         e.preventDefault();
         closeVSearch(false);
         if (cdState.isGradingAi) return;
@@ -2770,7 +2770,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
 
   // Global keyboard shortcuts for Curated Drill tab:
   // - Ctrl + K: toggle Quick Vocab Search palette
-  // - Shift + Enter: submit & grade (works even if focus is outside textarea)
+  // - Enter (inside textarea): submit & grade; Shift + Enter: newline
   // - ArrowLeft / ArrowRight (or Ctrl + ArrowLeft / Ctrl + ArrowRight anywhere): jump to previous / next question
   window._cdKeyCtx = {
     filtered,
@@ -2816,8 +2816,8 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
 
       if (isVSearchInput) return;
 
-      if (e.key === "Enter" && e.shiftKey) {
-        if (isAnswerBox) return; // already handled by inputEl.onkeydown
+      if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        if (isAnswerBox || tag === "BUTTON" || tag === "A" || tag === "SUMMARY") return; // textarea handled by inputEl.onkeydown; keep native click on buttons
         e.preventDefault();
         ctx.submit();
         return;

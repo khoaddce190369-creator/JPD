@@ -1843,6 +1843,7 @@ function bindSpeakingAgentEvents(el, containerId) {
   const unifiedBox = document.getElementById(`saUnifiedInput-${containerId}`);
   if (unifiedBox) {
     unifiedBox.addEventListener("keydown", (ev) => {
+      if (ev.isComposing || ev.keyCode === 229) return;
       if (ev.key === "Enter" && !ev.shiftKey) {
         ev.preventDefault();
         handleUnifiedSend();
