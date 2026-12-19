@@ -672,23 +672,23 @@ const DA_OFFLINE_COMPOUND_BANK = {
     { vi: "Tối thứ Bảy tôi thường xem phim ở rạp hoặc uống trà cùng bạn ở quán cà phê.", ref: "どようびの よる、よく えいがかんで えいがを みます。それから、ともだちと カフェで おちゃを のみます。" }
   ],
   4: [
-    { vi: "Hà Nội nằm ở phía bắc của Việt Nam, còn thành phố Hồ Chí Minh thì ở phía nam và rất náo nhiệt.", ref: "ハノイは ベトナムの 北です。そして、ホーチミンは 南で、とても にぎやかです。" },
-    { vi: "Từ nhà tôi đến công ty đi bằng xe buýt mất khoảng 30 phút, và gần nhà ga có siêu thị lớn.", ref: "わたしの うちから かいしゃまで バスで ３０ぷんぐらい かかります。えきの ちかくに おおきい スーパーが あります。" },
-    { vi: "Mùa hè ở thành phố tôi rất nóng, nhưng mùa thu thì mát mẻ và có nhiều chùa cổ yên tĩnh.", ref: "わたしの まちの なつは とても あついですが、あきは すずしいです。そして、しずかな ふるい おてらが たくさん あります。" },
-    { vi: "Quê tôi không náo nhiệt lắm nhưng sạch đẹp, và ở công viên gần sông có nhiều cây xanh.", ref: "わたしの まちは あまり にぎやかじゃ ありませんが、きれいです。かわの ちかくの こうえんに きが たくさん あります。" },
-    { vi: "Trong phòng tôi có bàn học, sách tiếng Nhật và máy tính, nhưng không có ti vi.", ref: "わたしの へやに つくえと にほんごの ほんと パソコンが ありますが、テレビは ありません。" }
+    { vi: "Hà Nội nằm ở phía bắc của Việt Nam, còn thành phố Hồ Chí Minh ở phía nam và rất náo nhiệt.", ref: "ハノイは ベトナムの きたです。ホーチミン市は みなみです。そして、とても にぎやかです。" },
+    { vi: "Từ nhà ga đến công ty đi bằng xe buýt mất khoảng 30 phút, và ở thành phố này có siêu thị lớn.", ref: "えきから かいしゃまで バスで 30ぷんくらい かかります。この まちに おおきい スーパーが あります。" },
+    { vi: "Mùa hè ở thành phố tôi rất nóng, nhưng mùa thu mát mẻ và có nhiều chùa cổ yên tĩnh.", ref: "わたしの まちは なつ、とても あついですが、あきは すずしいです。そして、しずかな ふるい おてらが たくさん あります。" },
+    { vi: "Thành phố tôi không náo nhiệt lắm nhưng đẹp, và có công viên lớn với nhiều màu xanh lá cây.", ref: "わたしの まちは あまり にぎやかじゃありませんが、きれいです。おおきい こうえんが あります。みどりが おおいです。" },
+    { vi: "Ở thành phố tôi có quán cà phê đẹp và nhà hàng nổi tiếng, nhưng không có suối nước nóng.", ref: "わたしの まちに きれいな きっさてんと ゆうめいな レストランが ありますが、おんせんは ありません。" }
   ],
   5: [
     { vi: "Hôm qua tôi đã ăn sáng ở nhà cùng gia đình, sau đó đi mua sắm ở trung tâm thương mại.", ref: "きのう、かぞくと うちで あさごはんを たべました。それから、デパートへ かいものに いきました。" },
-    { vi: "Cuối tuần trước tôi đã đi Đà Nẵng bằng máy bay; món ăn ở đó rất ngon nhưng hơi đắt.", ref: "せんしゅうの しゅうまつ、ひこうきで ダナンへ いきました。りょうりは とても おいしかったですが、ちょっと たかかったです。" },
-    { vi: "Kỳ nghỉ hè năm ngoái không nóng lắm nên tôi muốn đi du lịch Nhật Bản cùng bạn vào mùa thu.", ref: "きょねんの なつやすみは あまり あつくなかったですから、あきに ともだちと にほんへ りょこうに いきたいです。" },
-    { vi: "Tôi rất thích trà xanh Nhật Bản và đồ ngọt, nhưng lúc này tôi chỉ muốn uống một ly nước lạnh.", ref: "わたしは にほんの おちゃと おかしが すきですが、いまは つめたい みずが ほしいです。" }
+    { vi: "Tuần trước tôi đã đi Đà Nẵng bằng máy bay; món ăn ở đó rất ngon nhưng hơi đắt.", ref: "せんしゅう、ひこうきで ダナンへ いきました。りょうりは とても おいしかったですが、すこし たかかったです。" },
+    { vi: "Năm ngoái tôi đã leo núi cùng bạn, rất vui nên năm nay tôi muốn đi du lịch Nhật Bản.", ref: "きょねん、ともだちと やまに のぼりました。とても たのしかったですから、ことし にほんへ りょこうしたいです。" },
+    { vi: "Tôi rất thích trà xanh Nhật Bản và sô-cô-la, nhưng bây giờ tôi chỉ muốn có nước lạnh.", ref: "わたしは にほんの おちゃと チョコレートが すきですが、いまは つめたい みずが ほしいです。" }
   ],
   6: [
-    { vi: "Cuối tuần này tại công viên có lễ hội hoa rất lớn, tối thứ Bảy chúng ta cùng đi xem nhé?", ref: "こんしゅうの しゅうまつ、こうえんで おおきい はなの まつりが あります。どようびの よる、いっしょに みに いきませんか。" },
-    { vi: "Giữa tàu điện ngầm và xe buýt thì cái nào tiện hơn? Tàu điện ngầm nhanh hơn xe buýt nhiều.", ref: "ちかてつと バスと どちらが べんりですか。ちかてつの ほうが バスより ずっと はやいです。" },
-    { vi: "Trong các món ăn Nhật Bản thì bạn thích nhất món nào? Tôi thích sushi nhất nhưng mì ramen cũng ngon.", ref: "にほんの りょうりの なかで なにが いちばん すきですか。すしが いちばん すきですが、ラーメンも おいしいです。" },
-    { vi: "Bạn đã viết xong báo cáo và mua vé xem phim chưa? Vé thì tôi đã mua 2 tấm rồi.", ref: "もう レポートを かきましたか。えいがの きっぷは もう ２まい かいました。" }
+    { vi: "Tuần này tại công viên có lễ hội rất lớn, tối thứ Bảy chúng ta cùng đi xem nhé?", ref: "こんしゅう、こうえんで おおきい おまつりが あります。どようびの よる、いっしょに みに いきませんか。" },
+    { vi: "Giữa tàu điện ngầm và xe buýt thì cái nào nhanh hơn? Tàu điện ngầm nhanh hơn xe buýt nhiều.", ref: "ちかてつと バスと どちらが はやいですか。ちかてつの ほうが バスより ずっと はやいです。" },
+    { vi: "Trong các món ăn Nhật Bản thì bạn thích nhất món nào? Tôi thích sushi nhất nhưng mì ramen cũng ngon.", ref: "にほんの りょうりで なにが いちばん すきですか。おすしが いちばん すきですが、ラーメンも おいしいです。" },
+    { vi: "Bạn đã làm bài tập về nhà và mua vé xem phim chưa? Vé thì tôi đã mua 2 tấm rồi.", ref: "もう しゅくだいを しましたか。えいがの チケットは もう 2まい かいました。" }
   ],
   7: [
     { vi: "Xin lỗi, bạn có biết cách viết chữ Kanji này không? Hãy chỉ giúp tôi một chút nhé.", ref: "すみません、この かんじの かきかたが わかりますか。ちょっと おしえて ください。" },
