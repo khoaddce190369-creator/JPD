@@ -100,6 +100,18 @@ function getDrillScopeItems(scopeKey = "core47", includeYellowFound = false) {
     });
   });
 
+  // Essential L1-3 words that frequently appear in JPD123 Speaking / Reading / FE (time, seasons, core verbs & nouns)
+  const ESSENTIAL_FOUNDATION_WORDS = new Set([
+    "私", "国", "日本", "大学", "学生", "先生", "学校", "会社", "本", "コーヒー", "おちゃ", "水",
+    "料理", "えいが", "公園", "スーパー", "レストラン", "きっさてん", "パーティー", "テスト",
+    "休み", "時間", "今", "あさ", "ひる", "よる", "毎日", "しゅうまつ", "バス", "みせ",
+    "〜月", "〜日", "〜時", "〜分", "〜時半", "〜曜日", "春", "夏", "あき", "ふゆ",
+    "行きます", "来ます", "帰ります", "食べます", "飲みます", "見ます", "買います", "します",
+    "聞きます", "読みます", "勉強します", "はたらきます", "おきます", "ねます",
+    "はい", "いいえ", "すみません", "どこ", "だれ", "何", "いつ", "どちら", "おいしい", "いいですね",
+    "ここ／こちら", "そこ／そちら", "あそこ／あちら", "これ", "それ", "あれ", "この", "その", "あの"
+  ]);
+
   const maxLid = Math.max(...lessonIds);
   const backgroundVocab = [];
   if (maxLid > 1) {
@@ -107,7 +119,10 @@ function getDrillScopeItems(scopeKey = "core47", includeYellowFound = false) {
       .filter(l => Number(l.id) < maxLid && !lessonIds.includes(Number(l.id)))
       .forEach(pl => {
         (pl.vocab || []).forEach(v => {
-          if (pl.isFoundation && v.priority !== "green") return;
+          if (pl.isFoundation) {
+            if (v.priority !== "green") return;
+            if (!ESSENTIAL_FOUNDATION_WORDS.has(v.jp)) return;
+          }
           backgroundVocab.push(v.reading && v.reading !== v.jp ? `${v.jp}(${v.reading})=${v.vi}` : `${v.jp}=${v.vi}`);
         });
       });
@@ -389,9 +404,9 @@ function buildDrillBatchPayload({
     "",
     "NHIỆM VỤ: Sinh bộ câu tiếng Việt tự nhiên (văn phong giao tiếp/speaking hàng ngày) để học viên TỰ DỊCH sang tiếng Nhật.",
     "",
-    "QUY TẮC CHỐNG ẢO GIÁC BẮT BUỘC:",
-    `1. CHỈ ĐƯỢC dùng Từ vựng, Kanji và Ngữ pháp trong kho tài liệu cung cấp bên dưới (kèm đại từ/trợ từ cơ bản như わたし, これ/それ, は/が/を/に/で/へ/と/から/まで). TUYỆT ĐỐI KHÔNG tự chế từ vựng lạ ngoài kho hoặc ngữ pháp N4/N3 (như と思います, てみます, ながら, ほうがいい, bị động/sai khiến).`,
-    "2. GỘP TỪ, CỤM KANJI & GHÉP CÂU THÔNG MINH: Ưu tiên sinh CÂU GHÉP / CÂU DÀI ĐỦ Ý kết hợp tự nhiên 3–5 từ vựng (ưu tiên ý của các cụm Kanji như 食事, 買い物, 休みの日, 見学, 会話, 牛肉, 小学校, 外国...) và 1–3 mẫu ngữ pháp vào cùng 1 câu tiếng Việt.",
+    "QUY TẮC CHỐNG ẢO GIÁC & TẬP TRUNG ĐÚNG TRỌNG TÂM BÀI:",
+    `1. CHỈ ĐƯỢC dùng Từ vựng, Kanji và Ngữ pháp trong kho tài liệu cung cấp bên dưới (kèm đại từ/trợ từ cơ bản như わたし, これ/それ, は/が/を/に/で/へ/と/から/まで). TUYỆT ĐỐI KHÔNG tự chế từ vựng lạ ngoài kho JPD123 hoặc ngữ pháp N4/N3 (như と思います, てみます, ながら, Vたほうがいい, bị động/sai khiến).`,
+    "2. TẬP TRUNG TỐI ĐA VÀO TỪ VỰNG & NGỮ PHÁP CỦA CHÍNH BÀI ĐANG CHỌN — HẠN CHẾ TỪ BÀI 1–3 & BÀI KHÁC: Ưu tiên ghép các từ chưa phủ trong KHO TỪ VỰNG ĐƯỢC CHỌN (3–5 từ/câu) để cộng toàn bộ bộ câu lại PHỦ 100% từ vựng & ngữ pháp của bài đó. Hạn chế tối đa dùng từ Bài 1, 2, 3 (chỉ dùng các từ nền tảng cốt lõi như thứ/ngày/tháng/giờ/mùa, động từ cơ bản, không đưa từ lan man Bài 1–3). Cũng ít đưa từ của bài khác (4–7) vào, chỉ thi thoảng dùng khi ngữ cảnh thật sự cần chứ không cố ý nhồi.",
     "3. CHỈ XUẤT CÂU TIẾNG VIỆT THUẦN: Trường vi CHỈ là 1 câu tiếng Việt hoàn chỉnh để học viên dịch. TUYỆT ĐỐI KHÔNG viết 'Hãy viết...', 'Sử dụng mẫu...', KHÔNG chèn chữ tiếng Nhật (Hiragana/Katakana/Kanji) hay gợi ý ngữ pháp vào trong trường vi. Trong referenceJp chỉ dùng chữ Nhật chuẩn (không viết Romaji như Tanaka).",
     "4. Không sinh trùng ý với các câu đã có trước đó.",
     "5. TÍNH HỢP LÝ ĐỜI THỰC: Các vế trong câu ghép phải hợp logic thực tế (vd không hỏi 'cây bút cái nào rộng hơn'; dùng 'rộng/yên tĩnh' cho phòng/công viên, dùng 'đắt/rẻ/mới' cho đồ vật).",
