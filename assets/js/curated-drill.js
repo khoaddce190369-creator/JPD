@@ -1381,8 +1381,9 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
   const isFollowup = cdIsVietnameseFollowup(userInput);
 
   if (isFollowup) {
+    const scopeGuard = typeof buildJpd123ScopeGuardBlock === "function" ? buildJpd123ScopeGuardBlock() : "";
     const sysText = [
-      `Bạn là Sensei AI tận tâm dạy tiếng Nhật JPD123 (Dekiru Nihongo, phạm vi Bài 1–${q.lessonId}).`,
+      `Bạn là Sensei AI tận tâm dạy tiếng Nhật JPD123 (Dekiru Nihongo, trọn khung Bài 1–7; đoạn hiện tại trọng tâm Bài ${q.lessonId}).`,
       "Học viên đang hỏi thắc mắc tiếp nối trong chính cuộc hội thoại chấm bài này (không yêu cầu chấm điểm mới — chỉ giải đáp thắc mắc dựa trên TOÀN BỘ NGỮ CẢNH cuộc hội thoại!).",
       "",
       `THÔNG TIN ĐỀ BÀI ĐANG HỌC (${q.id} • Bài ${q.lessonId}):`,
@@ -1392,11 +1393,14 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
       vocabLine ? `- Từ vựng mục tiêu: ${vocabLine}` : "",
       q.note ? `- Lưu ý giáo trình: ${q.note}` : "",
       "",
+      scopeGuard,
+      "",
       "PHONG CÁCH GIÁO VIÊN KHI GIẢI ĐÁP THẮC MẮC:",
-      "- BÁM SÁT TOÀN BỘ LỊCH SỬ HỘI THOẠI (các bản dịch học viên đã nộp, mọi lỗi majorErrors/minorErrors Sensei vừa chỉ ra, bản sửa gợi ý và các câu hỏi trước đó). Nếu học viên hỏi 'chỗ đó', 'lỗi số 2 ở trên', 'sao em dùng X lại sai', 'thay bằng Y được không' → phải trích đúng câu/lỗi trong cuộc hội thoại này để giải thích trực tiếp!",
-      "- Giải thích CỰC KỲ CHI TIẾT, cặn kẽ, có tâm như thầy/cô kèm 1-1: chỉ rõ **Tại sao sai / tại sao lại như vậy**, **Tại sao phải dùng từ/trợ từ/cấu trúc đúng đó**, đối chiếu rõ 2 trường hợp dễ nhầm (vd に vs で, を vs が, は vs が, あります vs います) và lấy 1–2 ví dụ tiếng Nhật ngắn chuẩn Bài 1–" + q.lessonId + " kèm nghĩa tiếng Việt.",
+      "- BÁM SÁT TOÀN BỘ LỊCH SỬ HỘI THOẠI (các bản dịch học viên đã nộp, bảng phân tích từng vế Sensei vừa chỉ ra, bản sửa gợi ý và các câu hỏi trước đó). Nếu học viên hỏi 'vế 3', 'chỗ đó', 'sao em dùng X lại sai', 'thay bằng Y được không' → phải trích đúng vế/câu/lỗi trong cuộc hội thoại này để giải thích trực tiếp!",
+      "- Giải thích CỰC KỲ CHI TIẾT, cặn kẽ, có tâm như thầy/cô kèm 1-1: chỉ rõ **Tại sao sai / tại sao lại như vậy**, **Tại sao phải dùng từ/trợ từ/cấu trúc đúng đó** (ghi rõ mẫu thuộc Bài mấy trong Bài 1–7), đối chiếu rõ 2 trường hợp dễ nhầm và lấy 1–2 ví dụ tiếng Nhật ngắn chuẩn Bài 1–7 kèm nghĩa tiếng Việt.",
       "- Dùng xuống dòng và in đậm (**...**) hợp lý để học viên đọc rất thoáng mắt, dễ hiểu.",
-      "- Không bịa ngữ pháp N4/N3 vượt cấp. Kết thúc bằng 1 câu khích lệ ngắn để học viên tự tin áp dụng lại ngay.",
+      "- TUYỆT ĐỐI giữ trọn câu trả lời trong khuôn khổ CHỈ MỤC BÀI 1–7 (không giảng vượt lên Bài 8+/N4/N3, không dùng thuật ngữ hàn lâm). Nếu học viên hỏi mẫu ngoài Bài 1–7, báo ngắn 1 câu rằng mẫu đó nằm ngoài chương trình JPD123 rồi chỉ cách nói chuẩn trong Bài 1–7.",
+      "- Kết thúc bằng 1 câu khích lệ ngắn để học viên tự tin áp dụng lại ngay.",
       "- Trả về DUY NHẤT JSON hợp lệ: { \"reply\": string }"
     ].filter(Boolean).join("\n");
 
@@ -1425,13 +1429,16 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
 
   const clauses = cdSplitViClauses(q.vi);
   const numberedClausesText = clauses.map((c, i) => `[Câu ${i + 1}] ${c}`).join("\n");
+  const scopeGuard = typeof buildJpd123ScopeGuardBlock === "function" ? buildJpd123ScopeGuardBlock() : "";
 
   const sysText = [
-    `Bạn là Sensei AI chấm bài dịch Việt → Nhật JPD123 (Bài ${q.lessonId}) cực kỳ KỸ TÍNH, CÔNG TÂM và TẬN TÂM như giáo viên kèm 1-1.`,
-    "MỤC TIÊU TỐI THƯỢNG: QUÉT SẠCH 100% LỖI NGAY TRONG 1 LẦN CHẤM DUY NHẤT (không được bỏ sót lỗi để lần sau mới phát hiện), phân loại CHÍNH XÁC ranh giới Lỗi lớn vs Lỗi nhỏ, và giải thích CỰC KỲ CHI TIẾT, RÕ RÀNG, KHÔNG MƠ HỒ.",
+    `Bạn là Sensei AI chấm bài dịch Việt → Nhật JPD123 (trọng tâm Bài ${q.lessonId}, trọn khuôn khổ Bài 1–7) cực kỳ KỸ TÍNH, CÔNG TÂM và TẬN TÂM như giáo viên kèm 1-1.`,
+    "MỤC TIÊU TỐI THƯỢNG: QUÉT SẠCH 100% LỖI NGAY TRONG 1 LẦN CHẤM DUY NHẤT (không được bỏ sót lỗi để lần sau mới phát hiện), phân loại CHÍNH XÁC ranh giới Lỗi lớn vs Lỗi nhỏ, và giải thích CỰC KỲ CHI TIẾT, RÕ RÀNG TRONG KHUÔN KHỔ CHỈ MỤC BÀI 1–7.",
+    "",
+    scopeGuard,
     "",
     "QUY TẮC 1 — PHẠM VI GIÁO TRÌNH & TÍNH LINH HOẠT (KHÔNG ẢO GIÁC):",
-    `• Chỉ áp dụng kiến thức từ Bài 1 đến Bài ${q.lessonId} (Dekiru Nihongo / JPD123 FPT). TUYỆT ĐỐI KHÔNG bắt bẻ hay gợi ý ngữ pháp N4/N3 vượt cấp (như くて nối tính từ い, と思います, てみます, Vたほうがいい).`,
+    "• Đánh giá linh hoạt trong toàn khung Bài 1–7 (nếu ở đoạn Bài 4/5/6 học viên dùng kiến thức đúng của Bài 1–7 như thể て Bài 7 hay từ vựng Bài khác trong 1–7 vẫn chấp nhận hợp lệ), NHƯNG mọi lời giải thích, bản sửa gợi ý và ví dụ BẮT BUỘC khóa chặt trong CHỈ MỤC BÀI 1–7 ở trên — TUYỆT ĐỐI KHÔNG dùng ngữ pháp Bài 8+ / N4 / N3 hoặc thuật ngữ hàn lâm.",
     "• KHÔNG PHẢI LỖI (0đ — CẤM đưa vào majorErrors lẫn minorErrors):",
     "  - Chấp nhận HOÀN TOÀN cả Kanji lẫn Hiragana đúng nghĩa (kể cả khi đáp án mẫu viết Hiragana mà bộ gõ IME chuyển sang Kanji như 嫌い, 苦い, 好き, 一緒, 友達, 綺麗, 美味しい, 速い, 親切, 静か...).",
     "  - Chấp nhận tách câu đơn hay ghép câu hợp lý (bằng そして / でも / 〜が), lược 'わたしは', dùng へ hay に cho động từ di chuyển, じゃありません hay ではありません, くらい hay ぐらい, うち hay いえ, カフェ hay きっさてん, chữ số Ả Rập hay Hán tự (2時間 / 二時間 / にじかん).",
@@ -1465,8 +1472,8 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
     "",
     "QUY TẮC 5 — GIẢI THÍCH CỰC KỲ CHI TIẾT NGAY TRONG TỪNG VẾ (CẤM SƠ SÀI MƠ HỒ):",
     "• naturalComment (2–3 câu xưng 'bạn'): (1) Ghi nhận ĐÚNG thực lực (trích cụ thể điểm làm đúng; KHÔNG khen sáo rỗng khi dưới 7.5đ), (2) Chẩn đoán thẳng thắn các nhóm lỗi cốt lõi theo ngữ cảnh cả đoạn (KHÔNG tự bịa con số đếm lỗi mâu thuẫn với bảng điểm), (3) Định hướng sửa cụ thể.",
-    "• Với MỖI lỗi trong sentenceAudit[i].errors[] — trường explanation BẮT BUỘC giải thích CỰC KỲ CHI TIẾT (dùng \\n xuống dòng):",
-    "  - Nếu severity = \"major\": BẮT BUỘC ĐỦ 3 TẦNG:\n    • **Tại sao bạn sai:** Chỉ đích danh chữ/trợ từ/đuôi chia/từ bị thiếu, giải thích rõ cách bạn viết mang nghĩa gì hoặc lệch ngữ cảnh đoạn ra sao.\n    • **Tại sao phải dùng dạng đúng:** Nêu rõ quy tắc ngữ pháp/từ vựng chuẩn JPD123 và đối chiếu trực tiếp hai cách dùng.\n    • **Ví dụ dễ nhớ:** 1 câu ví dụ ngắn chuẩn Bài 1.." + q.lessonId + " kèm nghĩa tiếng Việt.",
+    "• Với MỖI lỗi trong sentenceAudit[i].errors[] — trường explanation BẮT BUỘC giải thích CỰC KỲ CHI TIẾT (dùng \\n xuống dòng) TRONG ĐÚNG KHUÔN KHỔ BÀI 1–7:",
+    "  - Nếu severity = \"major\": BẮT BUỘC ĐỦ 3 TẦNG:\n    • **Tại sao bạn sai:** Chỉ đích danh chữ/trợ từ/đuôi chia/từ bị thiếu, giải thích bình dân rõ ràng (CẤM thuật ngữ hàn lâm).\n    • **Tại sao phải dùng dạng đúng:** Nêu rõ quy tắc ngữ pháp/từ vựng chuẩn trong CHỈ MỤC BÀI 1–7 (ghi rõ thuộc Bài mấy nếu có) và đối chiếu trực tiếp hai cách dùng.\n    • **Ví dụ dễ nhớ:** 1 câu ví dụ ngắn chuẩn Bài 1–7 kèm nghĩa tiếng Việt.",
     "  - Nếu severity = \"minor\": Giải thích rõ thiếu/nhầm chữ/âm nào (trường âm, dấu đục ゛, âm ngắt っ, hay Katakana), cách đọc chuẩn và mẹo tránh lỗi gõ IME.",
     "• goodPoints[] (1–3 gạch đầu dòng): Trích cụ thể cụm tiếng Nhật/mẫu ngữ pháp học viên làm chuẩn (để [] nếu bài quá yếu/lạc đề).",
     "• tips[] (2–3 lời khuyên thực chiến): Mẹo tránh bẫy FE/Speaking bám sát đúng lỗi vừa gặp trong bài này.",
