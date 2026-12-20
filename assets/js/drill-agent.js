@@ -1090,9 +1090,6 @@ function renderDrillAgent() {
         ${daState.showKeyBox ? `
           <div class="sa-key-bar" style="margin:0 14px 10px;">
             <input type="password" class="sa-key-input" id="daKeyInput" value="${daEsc(apiKey)}" placeholder="Dán Gemini API Key..." />
-            <select class="sa-select" id="daModelSelect">
-              ${(typeof DEFAULT_GEMINI_MODELS !== "undefined" ? DEFAULT_GEMINI_MODELS : ["gemini-3.5-flash-lite"]).map(m => `<option value="${m}" ${(typeof getPreferredGeminiModel === "function" && getPreferredGeminiModel() === m) ? "selected" : ""}>${m}</option>`).join("")}
-            </select>
             <button type="button" class="btn btn-xs btn-primary" id="daSaveKeyBtn">Lưu Key</button>
           </div>
         ` : ""}
@@ -1317,9 +1314,7 @@ function bindDrillAgentEvents(main) {
   if (saveKeyBtn) {
     saveKeyBtn.onclick = () => {
       const kInp = document.getElementById("daKeyInput");
-      const mSel = document.getElementById("daModelSelect");
       if (kInp && typeof setGeminiApiKey === "function") setGeminiApiKey(kInp.value);
-      if (mSel && typeof setPreferredGeminiModel === "function") setPreferredGeminiModel(mSel.value);
       daState.showKeyBox = false;
       if (typeof showToast === "function") showToast("Đã lưu Gemini API Key!", "success");
       rerender();
@@ -1554,7 +1549,7 @@ function bindDrillAgentEvents(main) {
           count: batchCount,
           drillMode: activeDrillMode
         });
-        const res = await callGeminiWithFallback(payload, key);
+        const res = await callGeminiWithFallback(payload, key, { deepGrading: true });
         const parsed = parseDrillBatchJsonSafe(res.text);
         const validated = validateAndGroundDrillBatch(
           parsed.challenges,
@@ -1612,7 +1607,7 @@ function bindDrillAgentEvents(main) {
           challenge: ch,
           userJpText
         });
-        const res = await callGeminiWithFallback(payload, key);
+        const res = await callGeminiWithFallback(payload, key, { deepGrading: true });
         fb = parseGeminiJsonSafe(res.text);
         fb.modelUsed = res.model;
       }
@@ -1696,7 +1691,7 @@ function bindDrillAgentEvents(main) {
         userMessage: text,
         defaultChunkCount: Math.min(10, plan.nextChunkCount || 5)
       });
-      const res = await callGeminiWithFallback(payload, key);
+      const res = await callGeminiWithFallback(payload, key, { deepGrading: true });
       const parsed = parseDrillBatchJsonSafe(res.text);
       if (parsed.replyVi) {
         daState.messages.push({ kind: "ai_text", text: parsed.replyVi });

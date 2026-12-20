@@ -967,3 +967,153 @@ tbody tr:hover {
   .dash-ai-grid { grid-template-columns: 1fr; }
   .dash-tools-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* ============================================================
+   Sentence-by-Sentence Audit Box & Model Chip (21-Paragraph AI)
+   ============================================================ */
+.cd-model-chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #475569;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.cd-audit-box {
+  margin: 8px 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.cd-audit-box > summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #1e3a5f;
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cd-audit-box > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cd-audit-box > summary::after {
+  content: "Xem từng câu";
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.cd-audit-box[open] > summary {
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.cd-audit-box[open] > summary::after {
+  content: "Thu gọn";
+}
+
+.cd-audit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.cd-audit-row {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left-width: 3px;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.cd-audit-row.st-ok {
+  border-left-color: #16a34a;
+}
+
+.cd-audit-row.st-minor {
+  border-left-color: #0284c7;
+}
+
+.cd-audit-row.st-major {
+  border-left-color: #dc2626;
+}
+
+.cd-audit-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cd-audit-num {
+  font-weight: 700;
+  color: #1e3a5f;
+  white-space: nowrap;
+}
+
+.cd-audit-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.cd-audit-badge.st-ok {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.cd-audit-badge.st-minor {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.cd-audit-badge.st-major {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.cd-audit-vi {
+  color: #334155;
+  flex: 1 1 220px;
+}
+
+.cd-audit-detail {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.82rem;
+}
+
+.cd-audit-wrong {
+  color: #b91c1c;
+}
+
+.cd-audit-fix {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.cd-audit-note {
+  color: #475569;
+}

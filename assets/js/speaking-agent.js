@@ -13,11 +13,11 @@ const GEMINI_MODEL_PREF_STORAGE = "jpd123_gemini_model";
 // Người dùng dán key 1 lần vào ô API Key (lưu localStorage) hoặc mở URL kèm #<hash> key=.
 const DEFAULT_GEMINI_API_KEY = "";
 const DEFAULT_GEMINI_MODELS = [
+  "gemini-3-flash-preview",
+  "gemini-3.5-flash",
   "gemini-3.1-flash-lite",
   "gemini-3.1-flash-lite-preview",
-  "gemini-flash-lite-latest",
-  "gemini-3.5-flash-lite",
-  "gemini-3-flash-preview"
+  "gemini-flash-lite-latest"
 ];
 
 function saEscapeHtml(str) {
@@ -87,19 +87,12 @@ function consumeKeyFromUrlHash() {
 consumeKeyFromUrlHash();
 
 function getPreferredGeminiModel() {
-  try {
-    const saved = (localStorage.getItem(GEMINI_MODEL_PREF_STORAGE) || "").trim();
-    return DEFAULT_GEMINI_MODELS.includes(saved) ? saved : DEFAULT_GEMINI_MODELS[0];
-  } catch (e) {
-    return DEFAULT_GEMINI_MODELS[0];
-  }
+  return DEFAULT_GEMINI_MODELS[0];
 }
 
-function setPreferredGeminiModel(model) {
+function setPreferredGeminiModel() {
   try {
-    if (DEFAULT_GEMINI_MODELS.includes(model)) {
-      localStorage.setItem(GEMINI_MODEL_PREF_STORAGE, model);
-    }
+    localStorage.removeItem(GEMINI_MODEL_PREF_STORAGE);
   } catch (e) {
     // ignore storage errors
   }
@@ -1171,60 +1164,83 @@ async function fetchImageAsBase64(imgSrc) {
   }
 }
 
-async function callGeminiWithFallback(payload, apiKey, opts = {}) {
-  let savedPref = "";
-  try {
-    savedPref = (localStorage.getItem(GEMINI_MODEL_PREF_STORAGE) || "").trim();
-  } catch (e) {
-    savedPref = "";
+function saBuildPayloadForModel(payload, model, opts = {}) {
+  const deepGrading = !!opts.deepGrading;
+  const clone = Object.assign({}, payload || {});
+  const gc = Object.assign({}, (payload && payload.generationConfig) || {});
+  if (!opts.skipThinking && !gc.thinkingConfig) {
+    if (/^gemini-3-flash/i.test(model)) {
+      gc.thinkingConfig = { thinkingLevel: "LOW" };
+    } else if (/^gemini-3\.1-flash-lite/i.test(model)) {
+      gc.thinkingConfig = { thinkingLevel: deepGrading ? "MEDIUM" : "LOW" };
+    }
   }
+  clone.generationConfig = gc;
+  return clone;
+}
+
+function saIsInvalidApiKeyError(status, msg) {
+  if (status !== 400 && status !== 401 && status !== 403) return false;
+  return /API_KEY_INVALID|API key not valid|API key expired|invalid API key/i.test(String(msg || ""));
+}
+
+async function callGeminiWithFallback(payload, apiKey, opts = {}) {
   const hasAudio = !!(payload && Array.isArray(payload.contents) && payload.contents.some(c =>
     Array.isArray(c.parts) && c.parts.some(p => p.inlineData && String(p.inlineData.mimeType || "").startsWith("audio/"))
   ));
-  const fastOrder = ["gemini-3.1-flash-lite", "gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-3-flash-preview"];
-  const voiceOrder = ["gemini-3.1-flash-lite", "gemini-3.1-flash-lite-preview", "gemini-3-flash-preview", "gemini-3.5-flash"];
-  const baseOrder = hasAudio ? voiceOrder : fastOrder;
-  const order = savedPref && baseOrder.includes(savedPref)
-    ? [savedPref, ...baseOrder.filter(m => m !== savedPref)]
-    : baseOrder;
-  const timeoutMs = hasAudio ? 28000 : 22000;
+  const deepGrading = !!opts.deepGrading;
+  // Luôn ưu tiên mô hình mạnh nhất trước; chỉ tự động hạ bậc khi gặp 403/429/503 quá tải, hết quota hoặc lỗi model
+  const order = Array.isArray(opts.models) && opts.models.length
+    ? opts.models
+    : DEFAULT_GEMINI_MODELS;
+  const timeoutMs = opts.timeoutMs || (deepGrading ? 45000 : (hasAudio ? 32000 : 25000));
   let lastError = null;
 
   for (const model of order) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: controller ? controller.signal : undefined
-      });
-      if (timer) clearTimeout(timer);
-      const json = await res.json().catch(() => ({}));
-      if (res.ok) {
-        const text = json.candidates &&
-          json.candidates[0] &&
-          json.candidates[0].content &&
-          Array.isArray(json.candidates[0].content.parts)
-          ? json.candidates[0].content.parts.map(p => p.text || "").join("")
-          : "";
-        if (!text) throw new Error(`Model ${model} không trả về nội dung.`);
-        return { model, text };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const skipThinking = attempt === 1;
+      const reqPayload = saBuildPayloadForModel(payload, model, { deepGrading, skipThinking });
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(reqPayload),
+          signal: controller ? controller.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        const json = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const text = json.candidates &&
+            json.candidates[0] &&
+            json.candidates[0].content &&
+            Array.isArray(json.candidates[0].content.parts)
+            ? json.candidates[0].content.parts.map(p => p.text || "").join("")
+            : "";
+          if (!text) throw new Error(`Model ${model} không trả về nội dung.`);
+          return { model, text };
+        }
+        const msg = (json.error && json.error.message) || `HTTP ${res.status}`;
+        lastError = new Error(`[${model}] ${msg}`);
+        if (saIsInvalidApiKeyError(res.status, msg)) return Promise.reject(lastError);
+        // Nếu model không hỗ trợ thinkingConfig → thử lại chính model đó không kèm thinkingConfig
+        if (attempt === 0 && res.status === 400 && /thinkingConfig|thinkingLevel|thinking/i.test(msg)) {
+          continue;
+        }
+        // 403 (quá tải/quota/hạn chế model), 429, 503, 500, 404 → hạ sang model tiếp theo
+        if (res.status === 403 || res.status === 429 || res.status === 503) {
+          await new Promise(r => setTimeout(r, 300));
+        }
+        break;
+      } catch (err) {
+        if (timer) clearTimeout(timer);
+        lastError = err && err.name === "AbortError"
+          ? new Error(`[${model}] Hết thời gian chờ phản hồi (${Math.round(timeoutMs / 1000)}s).`)
+          : err;
+        break;
       }
-      const msg = (json.error && json.error.message) || `HTTP ${res.status}`;
-      lastError = new Error(`[${model}] ${msg}`);
-      if (res.status === 400 && /API key|API_KEY_INVALID/i.test(msg)) break;
-      if (res.status === 403 && /API key/i.test(msg)) break;
-      if (res.status === 503 || res.status === 429) {
-        await new Promise(r => setTimeout(r, 350));
-      }
-    } catch (err) {
-      if (timer) clearTimeout(timer);
-      lastError = err && err.name === "AbortError"
-        ? new Error(`[${model}] Hết thời gian chờ phản hồi (${Math.round(timeoutMs / 1000)}s).`)
-        : err;
     }
   }
   throw lastError || new Error("Không gọi được Gemini API.");
@@ -1447,9 +1463,6 @@ function renderSpeakingAgentMount(containerId, defaultLessonId = null) {
       ${rt.showKeyBox ? `
         <div class="sa-key-bar">
           <input type="password" class="sa-key-input" id="saKeyInput-${containerId}" value="${saEscapeHtml(apiKey)}" placeholder="Dán Gemini API Key (lưu tại trình duyệt)..." />
-          <select class="sa-select" id="saModelSelect-${containerId}">
-            ${DEFAULT_GEMINI_MODELS.map(m => `<option value="${m}" ${getPreferredGeminiModel() === m ? "selected" : ""}>${m}</option>`).join("")}
-          </select>
           <button type="button" class="btn btn-xs btn-primary sa-save-key" data-cid="${containerId}">Lưu Key</button>
           <button type="button" class="btn btn-xs btn-secondary sa-test-key" data-cid="${containerId}">Kiểm tra</button>
         </div>
@@ -1651,9 +1664,7 @@ function bindSpeakingAgentEvents(el, containerId) {
   el.querySelectorAll(".sa-save-key").forEach(btn => {
     btn.onclick = () => {
       const inp = document.getElementById(`saKeyInput-${containerId}`);
-      const sel = document.getElementById(`saModelSelect-${containerId}`);
       if (inp) setGeminiApiKey(inp.value);
-      if (sel) setPreferredGeminiModel(sel.value);
       rt.showKeyBox = false;
       if (typeof showToast === "function") {
         showToast(getGeminiApiKey() ? "Đã lưu Gemini API Key tại trình duyệt!" : "Đã xóa Gemini API Key.", "success");
@@ -1665,9 +1676,7 @@ function bindSpeakingAgentEvents(el, containerId) {
   el.querySelectorAll(".sa-test-key").forEach(btn => {
     btn.onclick = async () => {
       const inp = document.getElementById(`saKeyInput-${containerId}`);
-      const sel = document.getElementById(`saModelSelect-${containerId}`);
       if (inp) setGeminiApiKey(inp.value);
-      if (sel) setPreferredGeminiModel(sel.value);
       const key = getGeminiApiKey();
       if (!key) {
         if (typeof showToast === "function") showToast("Vui lòng nhập API Key trước.", "info");
