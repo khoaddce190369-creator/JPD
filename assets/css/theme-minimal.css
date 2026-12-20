@@ -1117,3 +1117,136 @@ tbody tr:hover {
 .cd-audit-note {
   color: #475569;
 }
+
+
+/* ============================================================
+   Unified Clause-by-Clause Detailed Grading View
+   ============================================================ */
+.cd-audit-unified {
+  margin: 10px 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.cd-audit-unified-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.cd-audit-unified-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e3a5f;
+}
+
+.cd-audit-filter-btn {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #1e3a5f;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cd-audit-filter-btn:hover {
+  background: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+.cd-audit-unified.is-errors-only .cd-audit-row.is-ok-row {
+  display: none;
+}
+
+.cd-audit-unified-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+
+.cd-audit-ok-jp {
+  margin-top: 3px;
+  font-size: 0.83rem;
+  color: #15803d;
+}
+
+.cd-audit-line {
+  line-height: 1.5;
+}
+
+.cd-audit-lbl {
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.cd-audit-lbl.is-w {
+  color: #b91c1c;
+}
+
+.cd-audit-lbl.is-r {
+  color: #15803d;
+}
+
+.cd-clause-errs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cd-clause-err {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left-width: 3px;
+  border-radius: 7px;
+  padding: 7px 10px;
+}
+
+.cd-clause-err.st-major {
+  border-left-color: #dc2626;
+  background: #fffbfb;
+}
+
+.cd-clause-err.st-minor {
+  border-left-color: #0284c7;
+  background: #f8fbff;
+}
+
+.cd-clause-err-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.cd-err-pair {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.cd-err-w {
+  color: #b91c1c;
+}
+
+.cd-err-r {
+  color: #15803d;
+}
+
+.cd-clause-err-body {
+  font-size: 0.83rem;
+  line-height: 1.58;
+  color: #1e293b;
+}
