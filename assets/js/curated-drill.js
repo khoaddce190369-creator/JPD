@@ -1064,9 +1064,25 @@ function cdFinalizeUnifiedAudit(sentenceAudit, fallbackMajor, fallbackMinor, gra
   let promotedCount = 0;
   const audit = Array.isArray(sentenceAudit) ? sentenceAudit : [];
 
+  // Filter out false-positive pedantic complaints where student used an equally valid Bài 4-7 form (e.g. 2時間半くらいです vs かかります)
+  const isDurationDesuFalsePositive = (e) => {
+    if (!e) return false;
+    const w = String(e.wrong || "").replace(/\s+/g, "");
+    const r = String(e.right || "").replace(/\s+/g, "");
+    const exp = String(e.explanation || "");
+    const wDur = /(?:時間|じかん|分|ふん|ぷん|半|はん|どのくらい)(?:くらい|ぐらい)?です(?:か)?$/.test(w);
+    const rKakaru = /(?:時間|じかん|分|ふん|ぷん|半|はん|どのくらい)(?:くらい|ぐらい)?かかります(?:か)?$/.test(r);
+    if (wDur && rKakaru) return true;
+    if (/かかります/.test(r) && /です/.test(w) && /thiếu\s*động\s*từ|thay\s*vì\s*động\s*từ.*かかります|dùng.*です.*thay\s*vì.*かかります/i.test(`${e.type || ""} ${exp}`)) {
+      return true;
+    }
+    return false;
+  };
+
   // Count promotions/demotions already applied during clause coercion + deduplicate minor inside each clause
   audit.forEach(a => {
     if (!Array.isArray(a.errors)) a.errors = [];
+    a.errors = a.errors.filter(e => !isDurationDesuFalsePositive(e));
     a.errors.forEach(e => {
       if (e._demoted) demotedCount++;
       if (e._promoted) promotedCount++;
@@ -1442,7 +1458,8 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
     "• Đánh giá linh hoạt trong toàn khung Bài 1–7 (nếu ở đoạn Bài 4/5/6 học viên dùng kiến thức đúng của Bài 1–7 như thể て Bài 7 hay từ vựng Bài khác trong 1–7 vẫn chấp nhận hợp lệ), NHƯNG mọi lời giải thích, bản sửa gợi ý và ví dụ BẮT BUỘC khóa chặt trong CHỈ MỤC BÀI 1–7 ở trên — TUYỆT ĐỐI KHÔNG dùng ngữ pháp Bài 8+ / N4 / N3 hoặc thuật ngữ hàn lâm.",
     "• KHÔNG PHẢI LỖI (0đ — CẤM đưa vào majorErrors lẫn minorErrors):",
     "  - Chấp nhận HOÀN TOÀN cả Kanji lẫn Hiragana đúng nghĩa (kể cả khi đáp án mẫu viết Hiragana mà bộ gõ IME chuyển sang Kanji như 嫌い, 苦い, 好き, 一緒, 友達, 綺麗, 美味しい, 速い, 親切, 静か...).",
-    "  - Chấp nhận tách câu đơn hay ghép câu hợp lý (bằng そして / でも / 〜が), lược 'わたしは', dùng へ hay に cho động từ di chuyển, じゃありません hay ではありません, くらい hay ぐらい, うち hay いえ, カフェ hay きっさてん, chữ số Ả Rập hay Hán tự (2時間 / 二時間 / にじかん).",
+    "  - Chấp nhận tách câu đơn hay ghép câu hợp lý (bằng そして / でも / 〜が), lược 'わたしは', dùng へ hay に cho động từ di chuyển, じゃありません hay ではありません, 〜くないです hay 〜くありません (〜くなかったです hay 〜くありませんでした), くらい hay ぐらい, うち hay いえ, カフェ hay きっさてん, chữ số Ả Rập hay Hán tự (2時間 / 二時間 / にじかん).",
+    "  - QUAN TRỌNG (BÀI 4 THỜI GIAN DI CHUYỂN): Chấp nhận HOÀN TOÀN CẢ HAI dạng [Thời gian](くらい/ぐらい)です VÀ [Thời gian](くらい/ぐらい)かかります (vd 「2時間半くらいです」 = 「2時間半くらいかかります」, 「10分です」 = 「10分かかります」, 「どのくらいですか」 = 「どのくらいかかりますか」). TUYỆT ĐỐI KHÔNG bắt lỗi 'thiếu động từ かかります' khi học viên viết đúng 「〜時間/分(くらい)です」!",
     "",
     `QUY TẮC 2 — CHẤM THEO NGỮ CẢNH TOÀN ĐOẠN & GỘP PHÂN TÍCH CHI TIẾT VÀO TỪNG VẾ (VẾ 1 → ${clauses.length}):`,
     "• NGUYÊN TẮC NGỮ CẢNH TOÀN ĐOẠN (CỰC KỲ QUAN TRỌNG — KHÔNG CHẤM ĐỘC LẬP RỜI RẠC TỪNG VẾ):",
