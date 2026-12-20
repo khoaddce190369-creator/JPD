@@ -43,7 +43,7 @@ const CURATED_DRILL_BANK = [
       "L4-v45", "L4-v50", "L4-v85"
     ],
     grammarLabel: "Bài 4 • Đoạn 2/5 (Đủ 8/8 NP): Đi lại gần nhà ga, tòa nhà & con người",
-    vi: "Nhà ga ở phía đông thành phố. Từ trường học đến nhà ga đi bộ mất bao lâu? — Đi bộ mất 10 phút; còn từ nhà ga đến trường đại học đi xe buýt 15 phút, đi taxi 5 phút, đi tàu điện khoảng 10 phút và đi ô tô khoảng 15 phút. Khu phố này là nơi như thế nào? — Ở khu phố này có tòa nhà mới, lớn và cao; nhưng tòa nhà kia cũ, không lớn, nhỏ và thấp. Và người đàn ông kia cùng người phụ nữ kia là những người rất thân thiện! Mùa đông ở đây không lạnh lắm đâu. Tòa nhà mới kia thế nào? — Đẹp nhỉ!",
+    vi: "Nhà ga ở phía đông thành phố. Từ trường học đến nhà ga đi bộ mất bao lâu? — Đi bộ mất 10 phút; còn từ nhà ga đến trường đại học đi xe buýt 15 phút, đi taxi 5 phút, đi tàu điện khoảng 10 phút và đi ô tô khoảng 15 phút. Khu phố này là nơi như thế nào? — Ở khu phố này có tòa nhà mới. Tòa nhà này lớn; và nó cũng cao. Nhưng tòa nhà kia cũ. Nó không lớn; nó nhỏ nhưng thấp. Và người đàn ông kia cùng người phụ nữ kia là những người rất thân thiện! Mùa đông ở đây không lạnh lắm đâu. Tòa nhà mới kia thế nào? — Đẹp nhỉ!",
     jp: "駅は 町の 東です。学校から 駅まで あるいて どのくらいですか。— あるいて 10分です。駅から 大学まで バスで 15分です。タクシーで 5分です。でんしゃで 10分くらいです。くるまで 15分くらいです。この 町は どんな ところですか。— この 町に 新しい ビルが あります。この ビルは 大きいです。たかいです。でも、あの ビルは 古いです。大きくないです。小さいですが、ひくいです。そして、あの 男の人と 女の人は とても しんせつな 人です。ふゆは あまり さむくないですよ。あの 新しい ビルは どうですか。— きれいですね。",
     kana: "えきは まちの ひがしです。がっこうから えきまで あるいて どのくらいですか。あるいて 10ぷんです。えきから だいがくまで バスで 15ふんです。タクシーで 5ふんです。でんしゃで 10ぷんくらいです。くるまで 15ふんくらいです。この まちは どんな ところですか。この まちに あたらしい ビルが あります。この ビルは おおきいです。たかいです。でも、あの ビルは ふるいです。おおきくないです。ちいさいですが、ひくいです。そして、あの おとこのひとと おんなのひとは とても しんせつな ひとです。ふゆは あまり さむくないですよ。あの あたらしい ビルは どうですか。きれいですね。",
     accepts: [
@@ -67,7 +67,7 @@ const CURATED_DRILL_BANK = [
       "L4-v47", "L4-v48", "L4-v49", "L4-v51"
     ],
     grammarLabel: "Bài 4 • Đoạn 3/5 (Đủ 8/8 NP): Thành phố quê hương & Các địa danh nổi tiếng",
-    vi: "Thành phố tôi ở phía tây Nhật Bản. Từ Tokyo đến thành phố tôi đi tàu điện mất bao lâu? — Mất khoảng 2 tiếng. Thành phố bạn là nơi như thế nào? — Thành phố tôi ít người nhưng nhiều cây xanh; không náo nhiệt, là nơi yên tĩnh và đẹp. Ở thành phố tôi có sông đẹp và núi cao; và còn có chùa cổ, đền Thần, nhà thờ, lâu đài, bảo tàng mỹ thuật nổi tiếng và suối nước nóng nổi tiếng nữa! Mùa thu ở đây rất mát mẻ đấy. Suối nước nóng ở đó thế nào? — Rất tốt nhỉ!",
+    vi: "Thành phố tôi ở phía tây Nhật Bản. Từ Tokyo đến thành phố tôi đi tàu điện mất bao lâu? — Mất khoảng 2 tiếng. Thành phố bạn là nơi như thế nào? — Thành phố tôi ít người nhưng nhiều cây xanh; không náo nhiệt. Đó là một nơi yên tĩnh, và cũng là nơi đẹp. Ở thành phố tôi có sông đẹp và núi cao; và còn có chùa cổ, đền Thần, nhà thờ, lâu đài, bảo tàng mỹ thuật nổi tiếng và suối nước nóng nổi tiếng nữa! Mùa thu ở đây rất mát mẻ đấy. Suối nước nóng ở đó thế nào? — Rất tốt nhỉ!",
     jp: "わたしの 町は 日本の にしです。とうきょうから わたしの 町まで でんしゃで どのくらいですか。— 2時間くらいです。あなたの 町は どんな ところですか。— わたしの 町は 人が すくないですが、みどりが おおいです。にぎやかじゃありません。しずかな ところです。そして、きれいな ところです。わたしの 町に きれいな かわや たかい 山が あります。古い お寺、じんじゃ、きょうかい、おしろも あります。ゆうめいな びじゅつかんや ゆうめいな おんせんも あります。あきは とても すずしいですよ。その おんせんは どうですか。— とても いいですね。",
     kana: "わたしの まちは にほんの にしです。とうきょうから わたしの まちまで でんしゃで どのくらいですか。2じかんくらいです。あなたの まちは どんな ところですか。わたしの まちは ひとが すくないですが、みどりが おおいです。にぎやかじゃありません。しずかな ところです。そして、きれいな ところです。わたしの まちに きれいな かわや たかい やまが あります。ふるい おてら、じんじゃ、きょうかい、おしろも あります。ゆうめいな びじゅつかんや ゆうめいな おんせんも あります。あきは とても すずしいですよ。その おんせんは どうですか。とても いいですね。",
     accepts: [
@@ -194,7 +194,7 @@ const CURATED_DRILL_BANK = [
       "L5-v43", "L5-v44", "L5-v45", "L5-v46", "L5-v47", "L5-v65", "L5-v66"
     ],
     grammarLabel: "Bài 5 • Đoạn 3/5 (Đủ 10/10 NP): Lý do nghỉ học, cảm nhận quá khứ & mong muốn",
-    vi: "Cuối tuần của bạn thế nào, bạn có đi đâu không? — Không rảnh rỗi đâu, đã rất bận và vất vả, tôi không đi đâu cả. Nhưng bộ phim đã rất thú vị, quần áo không đắt mà rẻ, bài kiểm tra cũng không khó mà đơn giản. Tại sao sáng nay bạn không đến trường? — Vì tôi bị cảm cúm. Còn hôm nay vì buồn ngủ nên tôi quên sách ở nhà rồi; sau đó tôi đi mua cà phê cùng bạn. Tôi thích phim hay nhưng ghét cà phê đắng; bây giờ tôi muốn có thời gian nghỉ, ngày mai tôi muốn ngủ ở nhà.",
+    vi: "Cuối tuần của bạn thế nào, bạn có đi đâu không? — Không rảnh rỗi đâu, tôi đã rất bận. Và cũng vất vả nữa; tôi không đi đâu cả. Nhưng bộ phim đã rất thú vị, quần áo không đắt mà rẻ, bài kiểm tra cũng không khó mà đơn giản. Tại sao sáng nay bạn không đến trường? — Vì tôi bị cảm cúm. Còn hôm nay vì buồn ngủ nên tôi quên sách ở nhà rồi; sau đó tôi đi mua cà phê cùng bạn. Tôi thích phim hay nhưng ghét cà phê đắng; bây giờ tôi muốn có thời gian nghỉ, ngày mai tôi muốn ngủ ở nhà.",
     jp: "しゅうまつは どうでしたか。どこかへ 行きましたか。— ひまじゃありませんでした。とても いそがしかったです。たいへんでした。どこへも 行きませんでした。でも、えいがは とても おもしろかったです。ふくは たかくなかったです。やすかったです。テストも むずかしくなかったです。かんたんでした。どうして けさ 学校へ 来ませんでしたか。— 風邪でしたから。今日、ねむかったですから、うちに 本を わすれました。それから、友達と コーヒーを 買いに 行きました。おもしろい えいがが 好きですが、にがい コーヒーが きらいです。いま じかんが ほしいです。あした うちで ねたいです。",
     kana: "しゅうまつは どうでしたか。どこかへ いきましたか。ひまじゃありませんでした。とても いそがしかったです。たいへんでした。どこへも いきませんでした。でも、えいがは とても おもしろかったです。ふくは たかくなかったです。やすかったです。テストも むずかしくなかったです。かんたんでした。どうして けさ がっこうへ きませんでしたか。かぜでしたから。きょう、ねむかったですから、うちに ほんを わすれました。それから、ともだちと コーヒーを かいに いきました。おもしろい えいがが すきですが、にがい コーヒーが きらいです。いま じかんが ほしいです。あした うちで ねたいです。",
     accepts: [

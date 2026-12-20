@@ -1081,11 +1081,40 @@ function cdFinalizeUnifiedAudit(sentenceAudit, fallbackMajor, fallbackMinor, gra
     return false;
   };
 
+  // Hard guard: strip/rewrite any accidental N4 「〜くて」 i-adjective chaining leaked by fallback models
+  const I_ADJ_KUTE_RE = /(新し|あたらし|大き|おおき|小さ|ちいさ|高|たか|安|やす|古|ふる|暑|熱|あつ|寒|さむ|冷た|つめた|暖か|あたたか|涼し|すずし|おいし|美味し|楽し|たのし|面白|おもしろ|忙し|いそがし|難し|むずかし|やさし|近|ちか|遠|とお|速|早|はや|遅|おそ|広|ひろ|狭|せま|低|ひく|辛|から|甘|あま|苦|にが|重|おも|軽|かる|長|なが|短|みじか|悪|わる|良)くて(?:、|\s)*/g;
+  const KUTE_RULE_LEAK_RE = /[^。\n•]*(?:bỏ\s*[「"'`]?い[」"'`]?\s*\+\s*[「"'`]?くて[」"'`]?|dạng\s*[「"'`]?[^「」"'`\n]{0,12}くて[」"'`]?|liệt\s*kê\s*tính\s*từ[^\n]*くて)[^\n]*/gi;
+  const rewriteKuteChain = (jpStr) => {
+    const s = String(jpStr || "");
+    if (!I_ADJ_KUTE_RE.test(s)) return s;
+    I_ADJ_KUTE_RE.lastIndex = 0;
+    return s.replace(I_ADJ_KUTE_RE, "$1いです。そして、");
+  };
+  const sanitizeKuteInError = (e) => {
+    if (!e) return;
+    if (e.right && I_ADJ_KUTE_RE.test(e.right)) {
+      I_ADJ_KUTE_RE.lastIndex = 0;
+      e.right = rewriteKuteChain(e.right);
+    }
+    if (e.explanation && (KUTE_RULE_LEAK_RE.test(e.explanation) || I_ADJ_KUTE_RE.test(e.explanation))) {
+      KUTE_RULE_LEAK_RE.lastIndex = 0;
+      I_ADJ_KUTE_RE.lastIndex = 0;
+      e.explanation = e.explanation
+        .replace(KUTE_RULE_LEAK_RE, "Theo Bài 4 (chương trình Bài 1–7 chưa học mẫu nối tính từ 「〜くて」), khi miêu tả nhiều đặc điểm, hãy tách thành các câu đơn lịch sự kết thúc bằng 「です」 và nối bằng 「そして」(và) hoặc 「〜が / でも」(nhưng).")
+        .replace(I_ADJ_KUTE_RE, "$1いです。そして、");
+    }
+  };
+
   // Count promotions/demotions already applied during clause coercion + deduplicate minor inside each clause
   audit.forEach(a => {
     if (!Array.isArray(a.errors)) a.errors = [];
     a.errors = a.errors.filter(e => !isDurationDesuFalsePositive(e));
+    if (a.fix && I_ADJ_KUTE_RE.test(a.fix)) {
+      I_ADJ_KUTE_RE.lastIndex = 0;
+      a.fix = rewriteKuteChain(a.fix);
+    }
     a.errors.forEach(e => {
+      sanitizeKuteInError(e);
       if (e._demoted) demotedCount++;
       if (e._promoted) promotedCount++;
       delete e._demoted;
@@ -1468,6 +1497,7 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
     "  - Chấp nhận HOÀN TOÀN cả Kanji lẫn Hiragana đúng nghĩa (kể cả khi đáp án mẫu viết Hiragana mà bộ gõ IME chuyển sang Kanji như 嫌い, 苦い, 好き, 一緒, 友達, 綺麗, 美味しい, 速い, 親切, 静か...).",
     "  - Chấp nhận tách câu đơn hay ghép câu hợp lý (bằng そして / でも / 〜が), lược 'わたしは', dùng へ hay に cho động từ di chuyển, じゃありません hay ではありません, 〜くないです hay 〜くありません (〜くなかったです hay 〜くありませんでした), くらい hay ぐらい, うち hay いえ, カフェ hay きっさてん, chữ số Ả Rập hay Hán tự (2時間 / 二時間 / にじかん).",
     "  - QUAN TRỌNG (BÀI 4 THỜI GIAN DI CHUYỂN): Chấp nhận HOÀN TOÀN CẢ HAI dạng [Thời gian](くらい/ぐらい)です VÀ [Thời gian](くらい/ぐらい)かかります (vd 「2時間半くらいです」 = 「2時間半くらいかかります」, 「10分です」 = 「10分かかります」, 「どのくらいですか」 = 「どのくらいかかりますか」). TUYỆT ĐỐI KHÔNG bắt lỗi 'thiếu động từ かかります' khi học viên viết đúng 「〜時間/分(くらい)です」!",
+    "  - CẢNH BÁO ĐỎ VỀ NỐI TÍNH TỪ (CẤM TUYỆT ĐỐI 「〜くて」): Chương trình Bài 1–7 CHƯA HỌC dạng nối tính từ 「〜くて」(như 新しくて、大きくて、高いビル). TUYỆT ĐỐI KHÔNG BAO GIỜ viết 「〜くて」 hay bịa quy tắc 'bỏ い + くて' trong suggestedAnswer, fix hay explanation! Khi nói nhiều tính chất, BẮT BUỘC tách thành các câu đơn lịch sự kết thúc bằng 「です」 và nối bằng 「そして」 hoặc 「〜が / でも」 (vd: 「この町に 新しい ビルが あります。この ビルは 大きいです。そして、たかいです。」).",
     "",
     `QUY TẮC 2 — CHẤM THEO NGỮ CẢNH TOÀN ĐOẠN & GỘP PHÂN TÍCH CHI TIẾT VÀO TỪNG VẾ (VẾ 1 → ${clauses.length}):`,
     "• NGUYÊN TẮC NGỮ CẢNH TOÀN ĐOẠN (CỰC KỲ QUAN TRỌNG — KHÔNG CHẤM ĐỘC LẬP RỜI RẠC TỪNG VẾ):",
@@ -1841,7 +1871,7 @@ async function gradeCuratedWithAI(q, userRaw) {
         globalExtraMinor: unified.globalExtraMinor || [],
         errors: allErrors,
         tips,
-        aiCorrected: String(fb.suggestedAnswer || fb.correctedJp || fb.sampleJp || "").trim(),
+        aiCorrected: String(fb.suggestedAnswer || fb.correctedJp || fb.sampleJp || "").trim().replace(/(新し|あたらし|大き|おおき|小さ|ちいさ|高|たか|安|やす|古|ふる|暑|熱|あつ|寒|さむ|冷た|つめた|暖か|あたたか|涼し|すずし|おいし|美味し|楽し|たのし|面白|おもしろ|忙し|いそがし|難し|むずかし|やさし|近|ちか|遠|とお|速|早|はや|遅|おそ|広|ひろ|狭|せま|低|ひく|辛|から|甘|あま|苦|にが|重|おも|軽|かる|長|なが|短|みじか|悪|わる|良)くて(?:、|\s)*/g, "$1いです。そして、"),
         missingTokens: [],
         model: res.model || "Gemini"
       };
