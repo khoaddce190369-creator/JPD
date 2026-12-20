@@ -14,9 +14,9 @@ const GEMINI_MODEL_PREF_STORAGE = "jpd123_gemini_model";
 const DEFAULT_GEMINI_API_KEY = "";
 const DEFAULT_GEMINI_MODELS = [
   "gemini-3-flash-preview",
-  "gemini-3.5-flash",
   "gemini-3.1-flash-lite",
   "gemini-3.1-flash-lite-preview",
+  "gemini-3.5-flash",
   "gemini-flash-lite-latest"
 ];
 
