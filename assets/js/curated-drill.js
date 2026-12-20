@@ -1066,7 +1066,9 @@ function cdFinalizeUnifiedAudit(sentenceAudit, fallbackMajor, fallbackMinor, gra
   let promotedCount = 0;
   const audit = Array.isArray(sentenceAudit) ? sentenceAudit : [];
 
-  // Filter out false-positive pedantic complaints where student used an equally valid Bài 4-7 form (e.g. 2時間半くらいです vs かかります)
+  // Filter out false-positive pedantic complaints where student used an equally valid Bài 4-7 form:
+  // (1) Duration: [Thời gian](くらい/ぐらい)です === [Thời gian](くらい/ぐらい)かかります
+  // (2) Weather/Season topic: [Nơi]は[Mùa/Tháng]、Aです === [Mùa/Tháng]は Aです (official Bài 4 pattern!)
   const isDurationDesuFalsePositive = (e) => {
     if (!e) return false;
     const w = String(e.wrong || "").replace(/\s+/g, "");
@@ -1076,6 +1078,11 @@ function cdFinalizeUnifiedAudit(sentenceAudit, fallbackMajor, fallbackMinor, gra
     const rKakaru = /(?:時間|じかん|分|ふん|ぷん|半|はん|どのくらい)(?:くらい|ぐらい)?かかります(?:か)?$/.test(r);
     if (wDur && rKakaru) return true;
     if (/かかります/.test(r) && /です/.test(w) && /thiếu\s*động\s*từ|thay\s*vì\s*động\s*từ.*かかります|dùng.*です.*thay\s*vì.*かかります/i.test(`${e.type || ""} ${exp}`)) {
+      return true;
+    }
+    const wSeasonTopic = /(?:ここ|そこ|あそこ|くに|国|まち|町|ところ|ダナン|ハノイ|ホーチミン|ソウル|日本|ベトナム|東京|大阪|とうきょう|おおさか)は(?:はる|春|なつ|夏|あき|秋|ふゆ|冬|[0-9０-９一二三四五六七八九十]+(?:月|がつ)|いちねんじゅう|一年中)/.test(w);
+    const rSeasonOnly = /^(?:はる|春|なつ|夏|あき|秋|ふゆ|冬|[0-9０-９一二三四五六七八九十]+(?:月|がつ))は/.test(r);
+    if (wSeasonTopic && rSeasonOnly && !/(?:さむい|あつい|あたたかい|すずしい)/.test(w)) {
       return true;
     }
     return false;
@@ -1497,6 +1504,7 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
     "  - Chấp nhận HOÀN TOÀN cả Kanji lẫn Hiragana đúng nghĩa (kể cả khi đáp án mẫu viết Hiragana mà bộ gõ IME chuyển sang Kanji như 嫌い, 苦い, 好き, 一緒, 友達, 綺麗, 美味しい, 速い, 親切, 静か...).",
     "  - Chấp nhận tách câu đơn hay ghép câu hợp lý (bằng そして / でも / 〜が), lược 'わたしは', dùng へ hay に cho động từ di chuyển, じゃありません hay ではありません, 〜くないです hay 〜くありません (〜くなかったです hay 〜くありませんでした), くらい hay ぐらい, うち hay いえ, カフェ hay きっさてん, chữ số Ả Rập hay Hán tự (2時間 / 二時間 / にじかん).",
     "  - QUAN TRỌNG (BÀI 4 THỜI GIAN DI CHUYỂN): Chấp nhận HOÀN TOÀN CẢ HAI dạng [Thời gian](くらい/ぐらい)です VÀ [Thời gian](くらい/ぐらい)かかります (vd 「2時間半くらいです」 = 「2時間半くらいかかります」, 「10分です」 = 「10分かかります」, 「どのくらいですか」 = 「どのくらいかかりますか」). TUYỆT ĐỐI KHÔNG bắt lỗi 'thiếu động từ かかります' khi học viên viết đúng 「〜時間/分(くらい)です」!",
+    "  - QUAN TRỌNG (BÀI 4 THỜI TIẾT THEO MÙA/THÁNG): Công thức chuẩn Bài 4 là 「[Nơi] は [Mùa/Tháng/一年中]、A です」 (vd 「ここは ふゆ、あまり さむくないですよ」「わたしの くには 8月、とても あついです」). Chấp nhận HOÀN TOÀN CẢ 「[Nơi]は[Mùa]、Aです」, 「[Nơi]の[Mùa]は Aです」 LẪN dạng lược nơi 「[Mùa]は Aです」! TUYỆT ĐỐI KHÔNG bắt lỗi 「ここはふゆ、〜」 là 'không tự nhiên' hay 'sai trợ từ chủ đề'!",
     "  - CẢNH BÁO ĐỎ VỀ NỐI TÍNH TỪ (CẤM TUYỆT ĐỐI 「〜くて」): Chương trình Bài 1–7 CHƯA HỌC dạng nối tính từ 「〜くて」(như 新しくて、大きくて、高いビル). TUYỆT ĐỐI KHÔNG BAO GIỜ viết 「〜くて」 hay bịa quy tắc 'bỏ い + くて' trong suggestedAnswer, fix hay explanation! Khi nói nhiều tính chất, BẮT BUỘC tách thành các câu đơn lịch sự kết thúc bằng 「です」 và nối bằng 「そして」 hoặc 「〜が / でも」 (vd: 「この町に 新しい ビルが あります。この ビルは 大きいです。そして、たかいです。」).",
     "",
     `QUY TẮC 2 — CHẤM THEO NGỮ CẢNH TOÀN ĐOẠN & GỘP PHÂN TÍCH CHI TIẾT VÀO TỪNG VẾ (VẾ 1 → ${clauses.length}):`,
