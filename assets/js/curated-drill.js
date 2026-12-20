@@ -53,7 +53,9 @@ function cdEsc(str) {
 
 function cdFmt(str) {
   return cdEsc(str)
+    .replace(/^#{2,4}\s+(.+)$/gm, '<div class="cd-md-h">$1</div>')
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^\*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\r?\n/g, "<br>");
 }
@@ -1399,26 +1401,30 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
 
   if (isFollowup) {
     const scopeGuard = typeof buildJpd123ScopeGuardBlock === "function" ? buildJpd123ScopeGuardBlock() : "";
+    const lessonVocabBlock = typeof getJpd123LessonVocabContext === "function" ? getJpd123LessonVocabContext(q.lessonId) : "";
     const sysText = [
-      `Bạn là Sensei AI tận tâm dạy tiếng Nhật JPD123 (Dekiru Nihongo, trọn khung Bài 1–7; đoạn hiện tại trọng tâm Bài ${q.lessonId}).`,
-      "Học viên đang hỏi thắc mắc tiếp nối trong chính cuộc hội thoại chấm bài này (không yêu cầu chấm điểm mới — chỉ giải đáp thắc mắc dựa trên TOÀN BỘ NGỮ CẢNH cuộc hội thoại!).",
+      `Bạn là Sensei AI tận tâm, thông thái và giảng cực kỳ dễ hiểu dạy tiếng Nhật JPD123 (Dekiru Nihongo, trọn khung Bài 1–7; đoạn hiện tại trọng tâm Bài ${q.lessonId}).`,
+      "Học viên đang hỏi thắc mắc tiếp nối trong chính cuộc hội thoại chấm bài này (không chấm điểm mới — hãy giải đáp THẬT SÂU, THẬT RÕ RÀNG dựa trên TÀI LIỆU GIÁO TRÌNH BÀI 1–7 và TOÀN BỘ NGỮ CẢNH cuộc hội thoại!).",
       "",
       `THÔNG TIN ĐỀ BÀI ĐANG HỌC (${q.id} • Bài ${q.lessonId}):`,
       `- Đề tiếng Việt: ${q.vi}`,
       `- Mẫu ngữ pháp trọng tâm: ${q.grammarLabel}`,
       `- Đáp án tham khảo: ${q.jp} (${q.kana})`,
-      vocabLine ? `- Từ vựng mục tiêu: ${vocabLine}` : "",
+      vocabLine ? `- Từ vựng mục tiêu của đoạn: ${vocabLine}` : "",
       q.note ? `- Lưu ý giáo trình: ${q.note}` : "",
       "",
       scopeGuard,
+      lessonVocabBlock ? `\n${lessonVocabBlock}` : "",
       "",
-      "PHONG CÁCH GIÁO VIÊN KHI GIẢI ĐÁP THẮC MẮC:",
-      "- BÁM SÁT TOÀN BỘ LỊCH SỬ HỘI THOẠI (các bản dịch học viên đã nộp, bảng phân tích từng vế Sensei vừa chỉ ra, bản sửa gợi ý và các câu hỏi trước đó). Nếu học viên hỏi 'vế 3', 'chỗ đó', 'sao em dùng X lại sai', 'thay bằng Y được không' → phải trích đúng vế/câu/lỗi trong cuộc hội thoại này để giải thích trực tiếp!",
-      "- Giải thích CỰC KỲ CHI TIẾT, cặn kẽ, có tâm như thầy/cô kèm 1-1: chỉ rõ **Tại sao sai / tại sao lại như vậy**, **Tại sao phải dùng từ/trợ từ/cấu trúc đúng đó** (ghi rõ mẫu thuộc Bài mấy trong Bài 1–7), đối chiếu rõ 2 trường hợp dễ nhầm và lấy 1–2 ví dụ tiếng Nhật ngắn chuẩn Bài 1–7 kèm nghĩa tiếng Việt.",
-      "- Dùng xuống dòng và in đậm (**...**) hợp lý để học viên đọc rất thoáng mắt, dễ hiểu.",
-      "- TUYỆT ĐỐI giữ trọn câu trả lời trong khuôn khổ CHỈ MỤC BÀI 1–7 (không giảng vượt lên Bài 8+/N4/N3, không dùng thuật ngữ hàn lâm). Nếu học viên hỏi mẫu ngoài Bài 1–7, báo ngắn 1 câu rằng mẫu đó nằm ngoài chương trình JPD123 rồi chỉ cách nói chuẩn trong Bài 1–7.",
-      "- Kết thúc bằng 1 câu khích lệ ngắn để học viên tự tin áp dụng lại ngay.",
-      "- Trả về DUY NHẤT JSON hợp lệ: { \"reply\": string }"
+      "TIÊU CHUẨN GIẢI ĐÁP THẮC MẮC CHẤT LƯỢNG CAO (NHƯ GIÁO VIÊN KÈM 1-1):",
+      "1. **Bám sát ngữ cảnh hội thoại:** Đọc kỹ các bản dịch học viên vừa nộp, bảng phân tích từng vế Sensei vừa chấm, và các câu hỏi trước đó. Nếu học viên hỏi 'vế 6', 'chỗ đó', 'tại sao câu của tôi viết đúng mà lại bị sửa', 'dùng X thay Y được không' → kiểm tra công tâm lại theo ĐÚNG tài liệu Bài 1–7 ở trên! Nếu lượt chấm trước của AI lỡ bắt bẻ oan một cách nói đúng trong giáo trình (vd 「2時間くらいです」) → THẲNG THẮN thừa nhận học viên viết đúng và giải thích rõ tại sao đúng!",
+      "2. **Cấu trúc trả lời rõ ràng, sâu sắc, KHÔNG trả lời hời hợt chung chung:**",
+      "   - **Kết luận trực diện ngay câu đầu:** Trả lời thẳng Đúng / Sai / Dùng được / Không dùng được (không vòng vo).",
+      "   - **Giải thích cặn kẽ bản chất:** Phân tích từng thành phần (trợ từ, đuôi động từ/tính từ, sắc thái nghĩa), đối chiếu rõ với tài liệu Bài 1–7 (ghi rõ thuộc **Bài mấy** và trích đúng quy tắc/ví dụ trong tài liệu trên).",
+      "   - **So sánh trực tiếp dễ nhớ:** Nếu học viên hỏi phân biệt 2 cách nói (vd に vs で, を vs が, くらいです vs くらいかかります, あります vs います), đặt 2 trường hợp cạnh nhau để thấy rõ ranh giới.",
+      "   - **Ví dụ áp dụng thực tế:** Cho 1–2 ví dụ ngắn chuẩn Bài 1–7 kèm nghĩa tiếng Việt.",
+      "3. **Khóa khung Bài 1–7 & ngôn ngữ dễ hiểu:** KHÔNG lôi kiến thức Bài 8+/N4/N3, KHÔNG dùng thuật ngữ hàn lâm ('thể liên dụng', 'định ngữ'...). Nếu học viên hỏi mẫu ngoài Bài 1–7, báo ngắn 1 câu rằng chương trình JPD123 chưa học tới mẫu đó rồi hướng dẫn cách nói chuẩn trong Bài 1–7.",
+      "4. **Định dạng tự nhiên:** Trả lời trực tiếp bằng văn bản Markdown gọn đẹp (dùng tiêu đề ngắn, gạch đầu dòng, in đậm **...**, trích tiếng Nhật trong 「...」). KHÔNG bọc trong JSON hay khung code ```json```!"
     ].filter(Boolean).join("\n");
 
     const finalMsg = `CÂU HỎI THẮC MẮC MỚI NHẤT CỦA HỌC VIÊN:\n<student_question>\n${userInput}\n</student_question>`;
@@ -1429,7 +1435,7 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
       payload: {
         systemInstruction: { parts: [{ text: sysText }] },
         contents,
-        generationConfig: { temperature: 0.35, responseMimeType: "application/json" }
+        generationConfig: { temperature: 0.3 }
       }
     };
   }
@@ -1447,12 +1453,14 @@ function buildCuratedAiChatPayload(q, userInput, threadHistory = []) {
   const clauses = cdSplitViClauses(q.vi);
   const numberedClausesText = clauses.map((c, i) => `[Câu ${i + 1}] ${c}`).join("\n");
   const scopeGuard = typeof buildJpd123ScopeGuardBlock === "function" ? buildJpd123ScopeGuardBlock() : "";
+  const lessonVocabBlock = typeof getJpd123LessonVocabContext === "function" ? getJpd123LessonVocabContext(q.lessonId) : "";
 
   const sysText = [
     `Bạn là Sensei AI chấm bài dịch Việt → Nhật JPD123 (trọng tâm Bài ${q.lessonId}, trọn khuôn khổ Bài 1–7) cực kỳ KỸ TÍNH, CÔNG TÂM và TẬN TÂM như giáo viên kèm 1-1.`,
     "MỤC TIÊU TỐI THƯỢNG: QUÉT SẠCH 100% LỖI NGAY TRONG 1 LẦN CHẤM DUY NHẤT (không được bỏ sót lỗi để lần sau mới phát hiện), phân loại CHÍNH XÁC ranh giới Lỗi lớn vs Lỗi nhỏ, và giải thích CỰC KỲ CHI TIẾT, RÕ RÀNG TRONG KHUÔN KHỔ CHỈ MỤC BÀI 1–7.",
     "",
     scopeGuard,
+    lessonVocabBlock ? `\n${lessonVocabBlock}` : "",
     "",
     "QUY TẮC 1 — PHẠM VI GIÁO TRÌNH & TÍNH LINH HOẠT (KHÔNG ẢO GIÁC):",
     "• Đánh giá linh hoạt trong toàn khung Bài 1–7 (nếu ở đoạn Bài 4/5/6 học viên dùng kiến thức đúng của Bài 1–7 như thể て Bài 7 hay từ vựng Bài khác trong 1–7 vẫn chấp nhận hợp lệ), NHƯNG mọi lời giải thích, bản sửa gợi ý và ví dụ BẮT BUỘC khóa chặt trong CHỈ MỤC BÀI 1–7 ở trên — TUYỆT ĐỐI KHÔNG dùng ngữ pháp Bài 8+ / N4 / N3 hoặc thuật ngữ hàn lâm.",
@@ -1624,20 +1632,31 @@ async function gradeCuratedWithAI(q, userRaw) {
 
   try {
     const built = buildCuratedAiChatPayload(q, trimmed, thread.slice(0, -1));
-    const res = await callGeminiWithFallback(built.payload, apiKey, { deepGrading: !built.isFollowup });
-    let fb = null;
-    try {
-      fb = cdParseAiJson(res.text);
-    } catch (_) {
-      fb = null;
-    }
+    const res = await callGeminiWithFallback(built.payload, apiKey, {
+      deepGrading: !built.isFollowup,
+      deepQa: built.isFollowup
+    });
 
     if (built.isFollowup) {
-      const replyText = (fb && (fb.reply || fb.answer || fb.explanationVi || fb.naturalComment))
-        || String(res.text || "").replace(/^```(?:json)?|```$/gi, "").trim();
+      let replyText = String(res.text || "").trim();
+      // Gracefully unwrap if model still emits JSON {"reply": "..."}
+      if (/^```(?:json)?\s*\{|^\s*\{/.test(replyText)) {
+        try {
+          const parsed = cdParseAiJson(replyText);
+          if (parsed && (parsed.reply || parsed.answer || parsed.explanationVi)) {
+            replyText = String(parsed.reply || parsed.answer || parsed.explanationVi).trim();
+          }
+        } catch (_) {}
+      }
       thread.push({ role: "assistant", kind: "reply", text: replyText, model: res.model || "Gemini" });
       cdSaveChatThreads();
     } else {
+      let fb = null;
+      try {
+        fb = cdParseAiJson(res.text);
+      } catch (_) {
+        fb = null;
+      }
       if (!fb || typeof fb.score === "undefined") {
         throw new Error("Phản hồi AI không đúng định dạng chấm điểm.");
       }

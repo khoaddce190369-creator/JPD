@@ -1434,3 +1434,11 @@ tbody tr:hover {
   background: #fef9c3;
   box-shadow: inset 0 -2px 0 #38bdf8;
 }
+
+
+.cd-md-h {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1e3a5f;
+  margin: 8px 0 3px;
+}

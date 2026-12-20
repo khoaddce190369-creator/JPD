@@ -21,33 +21,57 @@ const DEFAULT_GEMINI_MODELS = [
 ];
 
 let _jpd123SyllabusIndexCache = "";
+const _jpd123LessonVocabCache = {};
 
 function getJpd123FullSyllabusIndex() {
   if (_jpd123SyllabusIndexCache) return _jpd123SyllabusIndexCache;
   const lessonsArr = typeof LESSONS !== "undefined" && Array.isArray(LESSONS) ? LESSONS : [];
-  const lines = lessonsArr
+  const blocks = lessonsArr
     .filter(L => Number(L.id) >= 1 && Number(L.id) <= 7)
     .sort((a, b) => Number(a.id) - Number(b.id))
     .map(L => {
-      const gs = (L.grammar || []).map(g => g.title || g.pattern || g.name).filter(Boolean);
-      return `- Bài ${L.id} (${L.title || ""}): ${gs.join(" ; ")}`;
+      const rows = (L.grammar || []).map(g => {
+        const pat = g.pattern || g.title || g.name || "";
+        const use = g.use || g.meaning || g.explain || "";
+        const ex = g.example || "";
+        return `  • ${pat}${use ? ` => ${use}` : ""}${ex ? ` | VD: ${ex}` : ""}`;
+      }).filter(Boolean);
+      return `- Bài ${L.id} (${L.title || ""}):\n${rows.join("\n")}`;
     });
-  _jpd123SyllabusIndexCache = lines.join("\n");
+  _jpd123SyllabusIndexCache = blocks.join("\n");
   return _jpd123SyllabusIndexCache;
+}
+
+function getJpd123LessonVocabContext(lessonId) {
+  const lid = Number(lessonId);
+  if (!lid) return "";
+  if (_jpd123LessonVocabCache[lid]) return _jpd123LessonVocabCache[lid];
+  const lessonsArr = typeof LESSONS !== "undefined" && Array.isArray(LESSONS) ? LESSONS : [];
+  const L = lessonsArr.find(x => Number(x.id) === lid);
+  if (!L || !Array.isArray(L.vocab) || !L.vocab.length) return "";
+  const list = L.vocab.map(v => {
+    const jp = v.jp || v.word || "";
+    const rd = v.reading && v.reading !== jp ? `(${v.reading})` : "";
+    const vi = v.vi || v.meaning || "";
+    return `${jp}${rd}:${vi}`;
+  }).filter(Boolean).join(" ; ");
+  _jpd123LessonVocabCache[lid] = `KHO TỪ VỰNG CHÍNH THỨC BÀI ${lid} (${L.vocab.length} từ trong data.js):\n${list}`;
+  return _jpd123LessonVocabCache[lid];
 }
 
 function buildJpd123ScopeGuardBlock() {
   const idx = getJpd123FullSyllabusIndex();
   return [
-    "CHỈ MỤC TÀI LIỆU CHÍNH THỨC BÀI 1–7 (DEKIRU NIHONGO / JPD113 + JPD123 FPT):",
+    "CHỈ MỤC TÀI LIỆU CHÍNH THỨC BÀI 1–7 (TRÍCH NGUYÊN VĂN MẪU + CÁCH DÙNG + VÍ DỤ TỪ DEKIRU NIHONGO / data.js):",
     idx || "(Bài 1–7 Dekiru Nihongo cơ bản)",
     "",
-    "RÀNG BUỘC CỨNG VỀ KHUÔN KHỔ GIẢI THÍCH (CHỈ TRONG BÀI 1–7, KHÔNG NÂNG CAO QUÁ MỨC):",
-    "1. Mọi lời giải thích, quy tắc, câu sửa gợi ý, mẹo nhớ và ví dụ minh họa BẮT BUỘC chỉ được nằm gọn trong CHỈ MỤC BÀI 1–7 ở trên (nên ghi rõ 'theo Bài X' để học viên dễ tra lại đúng bài trong web).",
-    "2. Linh hoạt trong khung Bài 1–7: Được phép liên hệ chéo tự nhiên giữa Bài 1, 2, 3, 4, 5, 6, 7 (nếu học viên dùng đúng mẫu của bài khác trong phạm vi Bài 1–7 thì vẫn hợp lệ), nhưng KHÓA CỨNG TRẦN Ở HẾT BÀI 7.",
-    "3. CẤM TUYỆT ĐỐI VƯỢT BÀI 7 (BÀI 8+ / N4 / N3): KHÔNG dùng, KHÔNG giải thích lan man và KHÔNG gợi ý các mẫu chưa học như: nối 2 tính từ bằng 〜くて / 〜で (chỉ dùng câu đơn hoặc そして / 〜が), thể ngắn/thể thông thường (普通形), 〜と思います / 〜と言います, 〜でしょう / 〜かもしれません, 〜ので / 〜のに / 〜なら / 〜たら / 〜ば, 〜ながら, 〜たり〜たり, 〜てみます / 〜ておきます / 〜てしまいます / 〜てあげます / 〜てもらいます / 〜てくれます, Vたことがあります / Vたほうがいい, Vことができます / V前に / Vときに, Vないでください / Vなければなりません, thể khả năng / bị động / sai khiến / kính ngữ.",
+    "RÀNG BUỘC CỨNG VỀ KHUÔN KHỔ GIẢI THÍCH (CHỈ TRONG BÀI 1–7, BÁM SÁT NGUYÊN VĂN TÀI LIỆU TRÊN):",
+    "1. ĐỌC KỸ NGUYÊN VĂN CÁCH DÙNG & VÍ DỤ CHUẨN ở trên! TUYỆT ĐỐI KHÔNG phán ngược hoặc sửa oan những cách diễn đạt đã có trong ví dụ giáo trình (vd 「2時間くらいです」 trong Bài 4 là hoàn toàn đúng ngang với 「2時間くらいかかります」; 「歩いて 10分です」 không dùng で; 「いい → よくない / よかった」; 「あまり / ぜんぜん」 đi với phủ định).",
+    "2. Mọi lời giải thích, quy tắc, câu sửa gợi ý, mẹo nhớ và ví dụ minh họa BẮT BUỘC chỉ được nằm gọn trong TÀI LIỆU BÀI 1–7 ở trên (ghi rõ 'theo Bài X' để học viên tra lại đúng bài trong web).",
+    "3. Linh hoạt trong khung Bài 1–7: Được phép liên hệ chéo tự nhiên giữa Bài 1, 2, 3, 4, 5, 6, 7 (nếu học viên dùng đúng mẫu của bài khác trong phạm vi Bài 1–7 thì vẫn hợp lệ), nhưng KHÓA CỨNG TRẦN Ở HẾT BÀI 7.",
+    "4. CẤM TUYỆT ĐỐI VƯỢT BÀI 7 (BÀI 8+ / N4 / N3): KHÔNG dùng, KHÔNG giải thích lan man và KHÔNG gợi ý các mẫu chưa học như: nối 2 tính từ bằng 〜くて / 〜で (chỉ dùng câu đơn hoặc そして / 〜が), thể ngắn/thể thông thường (普通形), 〜と思います / 〜と言います, 〜でしょう / 〜かもしれません, 〜ので / 〜のに / 〜なら / 〜たら / 〜ば, 〜ながら, 〜たり〜たり, 〜てみます / 〜ておきます / 〜てしまいます / 〜てあげます / 〜てもらいます / 〜てくれます, Vたことがあります / Vたほうがいい, Vことができます / V前に / Vときに, Vないでください / Vなければなりません, thể khả năng / bị động / sai khiến / kính ngữ.",
     "   - Nếu học viên CHỦ ĐỘNG hỏi một mẫu vượt Bài 7 (vd 'dùng 〜くて / 〜と思います / 〜ので được không?'): chỉ trả lời ngắn 1 câu rằng mẫu đó nằm ngoài phạm vi Bài 1–7 (chương trình JPD123 chưa học tới, không cần dùng khi thi), rồi hướng dẫn ngay cách diễn đạt chuẩn trong khuôn khổ Bài 1–7 thay thế — TUYỆT ĐỐI KHÔNG giảng sâu kiến thức N4/N3.",
-    "4. CẤM THUẬT NGỮ HÀN LÂM KHÓ HIỂU: Không dùng các từ như 'thể liên dụng', 'định ngữ', 'vị ngữ danh từ hóa', 'phó từ tình thái', 'mệnh đề phụ thuộc'. Hãy giải thích bình dân, đúng tên mẫu trong Bài 1–7 (vd: 'động từ bỏ ます + に + 行きます', 'tính từ đuôi い bỏ い + かったです', 'tính từ đuôi な + な + danh từ')."
+    "5. CẤM THUẬT NGỮ HÀN LÂM KHÓ HIỂU: Không dùng các từ như 'thể liên dụng', 'định ngữ', 'vị ngữ danh từ hóa', 'phó từ tình thái', 'mệnh đề phụ thuộc'. Hãy giải thích bình dân, đúng tên mẫu trong Bài 1–7 (vd: 'động từ bỏ ます + に + 行きます', 'tính từ đuôi い bỏ い + かったです', 'tính từ đuôi な + な + danh từ')."
   ].join("\n");
 }
 
@@ -1201,13 +1225,14 @@ async function fetchImageAsBase64(imgSrc) {
 
 function saBuildPayloadForModel(payload, model, opts = {}) {
   const deepGrading = !!opts.deepGrading;
+  const deepQa = !!opts.deepQa;
   const clone = Object.assign({}, payload || {});
   const gc = Object.assign({}, (payload && payload.generationConfig) || {});
   if (!opts.skipThinking && !gc.thinkingConfig) {
     if (/^gemini-3-flash/i.test(model)) {
-      gc.thinkingConfig = { thinkingLevel: "LOW" };
+      gc.thinkingConfig = { thinkingLevel: deepQa ? "MEDIUM" : "LOW" };
     } else if (/^gemini-3\.1-flash-lite/i.test(model)) {
-      gc.thinkingConfig = { thinkingLevel: deepGrading ? "MEDIUM" : "LOW" };
+      gc.thinkingConfig = { thinkingLevel: deepQa ? "HIGH" : (deepGrading ? "MEDIUM" : "LOW") };
     }
   }
   clone.generationConfig = gc;
@@ -1224,18 +1249,19 @@ async function callGeminiWithFallback(payload, apiKey, opts = {}) {
     Array.isArray(c.parts) && c.parts.some(p => p.inlineData && String(p.inlineData.mimeType || "").startsWith("audio/"))
   ));
   const deepGrading = !!opts.deepGrading;
+  const deepQa = !!opts.deepQa;
   // Luôn ưu tiên mô hình mạnh nhất trước; chỉ tự động hạ bậc khi gặp 403/429/503 quá tải, hết quota hoặc lỗi model
   const order = Array.isArray(opts.models) && opts.models.length
     ? opts.models
     : DEFAULT_GEMINI_MODELS;
-  const timeoutMs = opts.timeoutMs || (deepGrading ? 45000 : (hasAudio ? 32000 : 25000));
+  const timeoutMs = opts.timeoutMs || (deepGrading ? 45000 : (deepQa ? 35000 : (hasAudio ? 32000 : 25000)));
   let lastError = null;
 
   for (const model of order) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     for (let attempt = 0; attempt < 2; attempt++) {
       const skipThinking = attempt === 1;
-      const reqPayload = saBuildPayloadForModel(payload, model, { deepGrading, skipThinking });
+      const reqPayload = saBuildPayloadForModel(payload, model, { deepGrading, deepQa, skipThinking });
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
       try {
@@ -1870,7 +1896,7 @@ function bindSpeakingAgentEvents(el, containerId) {
           imageBase64: imgObj ? imgObj.data : "",
           imageMime: imgObj ? imgObj.mimeType : ""
         });
-        const res = await callGeminiWithFallback(payload, key);
+        const res = await callGeminiWithFallback(payload, key, { deepGrading: true });
         const parsed = parseGeminiJsonSafe(res.text);
         parsed.modelUsed = res.model;
         gradedFb = parsed;
@@ -1930,7 +1956,7 @@ function bindSpeakingAgentEvents(el, containerId) {
         imageBase64: imgObj ? imgObj.data : "",
         imageMime: imgObj ? imgObj.mimeType : ""
       });
-      const res = await callGeminiWithFallback(payload, key);
+      const res = await callGeminiWithFallback(payload, key, { deepQa: true });
       const replyText = res.text.trim();
       rt.chatHistory.push({ role: "assistant", text: replyText });
       rt.messages.push({ kind: "sensei_chat", text: replyText });

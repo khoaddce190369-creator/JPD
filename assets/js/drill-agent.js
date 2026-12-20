@@ -1693,7 +1693,7 @@ function bindDrillAgentEvents(main) {
         userMessage: text,
         defaultChunkCount: Math.min(10, plan.nextChunkCount || 5)
       });
-      const res = await callGeminiWithFallback(payload, key, { deepGrading: true });
+      const res = await callGeminiWithFallback(payload, key, { deepQa: true });
       const parsed = parseDrillBatchJsonSafe(res.text);
       if (parsed.replyVi) {
         daState.messages.push({ kind: "ai_text", text: parsed.replyVi });
