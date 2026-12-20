@@ -1250,3 +1250,187 @@ tbody tr:hover {
   line-height: 1.58;
   color: #1e293b;
 }
+
+
+/* ============================================================
+   Edit Old Submission & Mirrored Yellow Highlight Textarea
+   ============================================================ */
+.cd-user-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.cd-user-head .cd-chat-sender {
+  margin-bottom: 0;
+}
+
+.cd-user-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cd-user-edit-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.cd-edit-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  background: #fefce8;
+  border: 1px solid #fde047;
+  border-radius: 8px;
+  font-size: 0.81rem;
+  color: #854d0e;
+}
+
+.cd-edit-banner.is-cleared {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.cd-edit-banner-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cd-edit-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cd-edit-jump-btn,
+.cd-edit-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #1e3a5f;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cd-edit-jump-btn:hover,
+.cd-edit-close-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.cd-edit-close-btn {
+  padding: 3px 5px;
+}
+
+.cd-hl-editor {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cd-hl-editor.is-highlighting {
+  border-color: #eab308;
+  box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.16);
+}
+
+.cd-hl-editor:focus-within {
+  border-color: var(--accent, #1e3a5f);
+  box-shadow: var(--shadow-input, 0 0 0 3px rgba(30, 58, 95, 0.12));
+}
+
+.cd-hl-backdrop,
+.cd-hl-textarea {
+  font-family: inherit;
+  font-size: 14.5px !important;
+  line-height: 1.6 !important;
+  letter-spacing: normal;
+  word-spacing: normal;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  tab-size: 2;
+}
+
+.cd-hl-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  color: transparent;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-color: transparent transparent;
+}
+
+.cd-hl-backdrop::-webkit-scrollbar {
+  background: transparent;
+}
+
+.cd-hl-backdrop::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+.cd-hl-textarea {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: block;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  resize: vertical;
+  color: #0f172a;
+  caret-color: #0f172a;
+}
+
+.cd-hl-mark {
+  color: transparent;
+  border-radius: 3px;
+  padding: 0;
+}
+
+.cd-hl-mark.is-major {
+  background: #fef08a;
+  box-shadow: inset 0 -2px 0 #f59e0b;
+}
+
+.cd-hl-mark.is-minor {
+  background: #fef9c3;
+  box-shadow: inset 0 -2px 0 #38bdf8;
+}

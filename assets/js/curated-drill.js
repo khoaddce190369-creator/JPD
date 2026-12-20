@@ -36,6 +36,7 @@ const cdState = {
   isGradingAi: false,
   showKeyBox: false,
   drafts: {},            // { [qid]: string } unsent typing drafts persisted across reloads
+  editHighlights: {},    // { [qid]: { spans: Array<{phrase, severity, hint?, clauseJp?}>, cursorIdx: number, totalInitial: number } }
   chatThreads: {}        // { [qid]: Array<{ role: "assistant"|"user", kind: "prompt"|"answer"|"feedback"|"reply"|"solution"|"error", ... }> }
 };
 
@@ -1582,6 +1583,9 @@ async function gradeCuratedWithAI(q, userRaw) {
   thread.push({ role: "user", kind: "answer", text: trimmed });
   cdSaveChatThreads();
   cdSetDraft(q.id, "");
+  if (cdState.editHighlights && cdState.editHighlights[q.id]) {
+    delete cdState.editHighlights[q.id];
+  }
 
   // Friendly zero-API Sensei guidance when user accidentally types pure Romaji
   if (cdLooksLikePureRomaji(trimmed)) {
@@ -2276,19 +2280,209 @@ function cdSearchVocab(activeQ, rawQuery, currentText = "") {
 }
 
 /* ============================================================
+   4B. EDIT-OLD-SUBMISSION & LIVE YELLOW HIGHLIGHT ENGINE
+   ============================================================ */
+function cdCleanHighlightSnippet(s) {
+  let clean = String(s || "").trim()
+    .replace(/^[「『"'\s]+|[」』"'\s]+$/g, "")
+    .replace(/(?:\.{2,}|…+)$/g, "")
+    .trim();
+  if (!clean) return "";
+  // Must contain Japanese characters (skip pure Vietnamese meta-notes like "thiếu 'また'")
+  if (!/[\u3040-\u30FF\u4E00-\u9FAF]/.test(clean)) return "";
+  if (/^(?:thiếu|bỏ sót|sai|nhầm|dùng)\s/i.test(clean)) return "";
+  return clean;
+}
+
+function cdFindFeedbackForUserMsg(thread, userMsgIdx) {
+  if (!Array.isArray(thread) || userMsgIdx < 0) return null;
+  for (let i = userMsgIdx + 1; i < thread.length; i++) {
+    const m = thread[i];
+    if (!m) continue;
+    if (m.role === "user") break;
+    if (m.kind === "feedback" && m.result) return m.result;
+  }
+  return null;
+}
+
+function cdFindUserMsgForFeedback(thread, fbMsgIdx) {
+  if (!Array.isArray(thread) || fbMsgIdx < 0) return -1;
+  for (let i = fbMsgIdx - 1; i >= 0; i--) {
+    const m = thread[i];
+    if (!m) continue;
+    if (m.role === "user" && m.text && !cdIsVietnameseFollowup(m.text)) return i;
+    if (m.kind === "feedback") break;
+  }
+  return -1;
+}
+
+function cdMakeSpaceFlexibleRegex(phrase) {
+  const compact = String(phrase || "").replace(/\s+/g, "");
+  if (!compact) return null;
+  const escapedChars = [...compact].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return new RegExp(escapedChars.join("\\s*"), "g");
+}
+
+function cdExtractWrongSpansFromFeedback(userText, fbResult) {
+  const spans = [];
+  if (!userText || !fbResult) return spans;
+  const seenKey = new Set();
+  const pushSpan = (rawPhrase, severity, clauseJp = "") => {
+    const phrase = cdCleanHighlightSnippet(rawPhrase);
+    if (!phrase || phrase.replace(/\s+/g, "").length < 2) return;
+    const key = phrase.replace(/\s+/g, "");
+    if (seenKey.has(key)) return;
+    const re = cdMakeSpaceFlexibleRegex(phrase);
+    if (!re || !re.test(userText)) return;
+    seenKey.add(key);
+    spans.push({
+      phrase,
+      severity: severity === "minor" ? "minor" : "major",
+      clauseJp: cdCleanHighlightSnippet(clauseJp)
+    });
+  };
+
+  // 1. Prefer rich per-clause errors inside sentenceAudit
+  if (Array.isArray(fbResult.sentenceAudit) && fbResult.sentenceAudit.length) {
+    fbResult.sentenceAudit.forEach(a => {
+      if (!a || a.status === "ok") return;
+      const clauseJp = a.studentJp || "";
+      const errs = Array.isArray(a.errors) ? a.errors : [];
+      if (errs.length) {
+        errs.forEach(e => {
+          const sev = e.severity === "minor" ? "minor" : "major";
+          const beforeLen = spans.length;
+          if (e.wrong) pushSpan(e.wrong, sev, clauseJp);
+          // Fallback: if e.wrong is empty or didn't match (e.g. missing keyword like から/ぜんぜん/また), highlight the clause itself
+          if (spans.length === beforeLen && clauseJp) {
+            pushSpan(clauseJp, sev, clauseJp);
+          }
+        });
+      } else if (clauseJp) {
+        pushSpan(clauseJp, a.status === "minor" ? "minor" : "major", clauseJp);
+      }
+    });
+  }
+
+  // 2. Fallback for legacy majorErrors / minorErrors strings (for older saved chat threads)
+  if (!spans.length) {
+    const extractFromStrings = (arr, sev) => {
+      (Array.isArray(arr) ? arr : []).forEach(str => {
+        const s = String(str || "");
+        const arrowPart = s.split(/→|->/)[0] || s;
+        const quotes = arrowPart.match(/「([^」]{2,})」/g) || [];
+        quotes.forEach(q => {
+          const inner = q.slice(1, -1);
+          inner.split(/\s*\/\s*/).forEach(part => pushSpan(part, sev));
+        });
+      });
+    };
+    extractFromStrings(fbResult.majorErrors, "major");
+    extractFromStrings(fbResult.minorErrors, "minor");
+  }
+
+  return spans;
+}
+
+function cdFindHighlightRanges(text, spans) {
+  const src = String(text || "");
+  if (!src || !Array.isArray(spans) || !spans.length) return [];
+  const rawRanges = [];
+
+  spans.forEach(sp => {
+    const re = cdMakeSpaceFlexibleRegex(sp.phrase);
+    if (!re) return;
+    const matches = [];
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      if (m[0].length > 0) matches.push({ start: m.index, end: m.index + m[0].length });
+      if (re.lastIndex === m.index) re.lastIndex++;
+    }
+    if (!matches.length) return;
+    let chosen = matches[0];
+    // If multiple occurrences exist, pick the one inside the matching clauseJp
+    if (matches.length > 1 && sp.clauseJp) {
+      const cre = cdMakeSpaceFlexibleRegex(sp.clauseJp);
+      const cm = cre ? cre.exec(src) : null;
+      if (cm) {
+        const cStart = cm.index;
+        const cEnd = cm.index + cm[0].length;
+        const inside = matches.find(x => x.start >= cStart - 2 && x.end <= cEnd + 2);
+        if (inside) chosen = inside;
+      }
+    }
+    rawRanges.push({ start: chosen.start, end: chosen.end, severity: sp.severity === "minor" ? "minor" : "major" });
+  });
+
+  if (!rawRanges.length) return [];
+  rawRanges.sort((a, b) => a.start - b.start || b.end - a.end);
+
+  // Merge overlapping ranges (major overrides minor on overlap)
+  const merged = [];
+  rawRanges.forEach(r => {
+    if (!merged.length) {
+      merged.push({ ...r });
+      return;
+    }
+    const prev = merged[merged.length - 1];
+    if (r.start <= prev.end) {
+      prev.end = Math.max(prev.end, r.end);
+      if (r.severity === "major") prev.severity = "major";
+    } else {
+      merged.push({ ...r });
+    }
+  });
+  return merged;
+}
+
+function cdBuildHighlightBackdropHtml(text, spans) {
+  const src = String(text || "");
+  const ranges = cdFindHighlightRanges(src, spans);
+  if (!ranges.length) {
+    return { html: cdEsc(src) + "\n", ranges: [], matchCount: 0 };
+  }
+  let html = "";
+  let pos = 0;
+  ranges.forEach(r => {
+    if (r.start > pos) html += cdEsc(src.slice(pos, r.start));
+    const cls = r.severity === "minor" ? "cd-hl-mark is-minor" : "cd-hl-mark is-major";
+    html += `<mark class="${cls}">${cdEsc(src.slice(r.start, r.end))}</mark>`;
+    pos = r.end;
+  });
+  if (pos < src.length) html += cdEsc(src.slice(pos));
+  return { html: html + "\n", ranges, matchCount: ranges.length };
+}
+
+/* ============================================================
    5. RENDER HELPERS: AI CHAT (ChatGPT-Style) vs OFFLINE FAST CARD
    ============================================================ */
 function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged, hasApiKey) {
   const thread = cdEnsureChatThread(activeQ);
   const canNext = cdState.retryMode || activeIdx < filtered.length - 1;
   const isDone = cdState.completedIds.has(activeQ.id);
+  const activeHlState = cdState.editHighlights && cdState.editHighlights[activeQ.id] ? cdState.editHighlights[activeQ.id] : null;
+  const activeHlInfo = activeHlState
+    ? cdBuildHighlightBackdropHtml(cdState.lastInput, activeHlState.spans)
+    : { html: cdEsc(cdState.lastInput) + "\n", ranges: [], matchCount: 0 };
 
   const bubblesHtml = thread.map((msg, mi) => {
     if (msg.role === "user") {
+      const isJpAttempt = !cdIsVietnameseFollowup(msg.text);
+      const pairedFb = isJpAttempt ? cdFindFeedbackForUserMsg(thread, mi) : null;
+      const editTitle = pairedFb
+        ? "Đưa đoạn văn này xuống khung sửa & tô vàng các chỗ AI chấm sai"
+        : "Đưa đoạn văn này xuống khung nhập để sửa lại";
       return `
         <div class="cd-chat-row is-user">
           <div class="cd-chat-bubble user-bubble">
-            <div class="cd-chat-sender">Bạn</div>
+            <div class="cd-user-head">
+              <span class="cd-chat-sender">Bạn</span>
+              ${isJpAttempt ? `
+                <button type="button" class="cd-user-edit-btn" data-msg-idx="${mi}" title="${editTitle}">
+                  ${cdIcon("pencil", 12)}<span>Sửa bài</span>
+                </button>
+              ` : ""}
+            </div>
             <div class="jp cd-chat-user-text">${cdEsc(msg.text)}</div>
           </div>
         </div>
@@ -2543,18 +2737,26 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
               </div>
             ` : ""}
 
-            ${isLast ? `
+            ${isLast ? (() => {
+              const pairedUserIdx = cdFindUserMsgForFeedback(thread, mi);
+              const editBtnHtml = pairedUserIdx >= 0
+                ? `<button type="button" class="btn btn-xs ${r.passed ? "btn-secondary" : "btn-primary"} cd-user-edit-btn-inline" data-msg-idx="${pairedUserIdx}" title="Đưa bài vừa nộp xuống khung sửa &amp; tô vàng chỗ sai">${cdIcon("pencil", 13)}<span>Sửa bài vừa nộp</span></button>`
+                : "";
+              return `
               <div class="cd-chat-inline-actions">
                 ${r.passed ? `
                   ${canNext ? `<button type="button" class="btn btn-sm btn-done" id="cdContinueBtn">${cdState.retryMode ? (cdState.retryQueue.length <= 1 ? `${cdIcon("check", 13)}<span>Xong vòng ôn</span>` : `<span>Đoạn tiếp</span>${cdIcon("arrowRight", 13)}`) : `<span>Đoạn tiếp</span>${cdIcon("arrowRight", 13)}`}</button>` : ""}
+                  ${r.severity === "minor" ? editBtnHtml : ""}
                   ${r.severity === "minor" ? `<button type="button" class="btn btn-xs btn-secondary" id="cdRequeueFailBtn">${cdIcon("star", 13)}<span>Đánh dấu ôn lại</span></button>` : ""}
                 ` : `
+                  ${editBtnHtml}
                   <button type="button" class="btn btn-xs btn-secondary" id="cdChatShowAnsBtn">${cdIcon("eye", 13)}<span>Xem đáp án</span></button>
                   <button type="button" class="btn btn-xs btn-warn" id="cdRequeueFailBtn">${cdIcon("rotateCcw", 13)}<span>Ôn lại sau</span></button>
                   <button type="button" class="btn btn-xs btn-secondary" id="cdMarkUnderstoodBtn">${cdIcon("check", 13)}<span>Đã hiểu &amp; Qua</span></button>
                 `}
               </div>
-            ` : ""}
+            `;
+            })() : ""}
           </div>
         </div>
       `;
@@ -2605,16 +2807,33 @@ function cdRenderAiChatBody(activeQ, activeIdx, filtered, vocabHints, isFlagged,
         ` : ""}
       </div>
 
-      <div class="cd-chat-composer">
+      <div class="cd-chat-composer" id="cdChatComposer">
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; align-items:center;">
           <button type="button" class="btn btn-xs btn-secondary" id="cdOpenVSearchBtn" title="Tìm &amp; chèn từ nhanh (Ctrl + K hoặc gõ /)">${cdIcon("search", 13)}<span>Tìm từ (/ · Ctrl+K)</span></button>
           <button type="button" class="btn btn-xs btn-secondary" id="cdRevealBtn">${cdIcon("eye", 13)}<span>Đáp án</span></button>
           <button type="button" class="btn btn-xs btn-secondary" id="cdRequeueBtn">${cdIcon("rotateCcw", 13)}<span>Quay lại sau</span></button>
         </div>
+        ${activeHlState ? `
+          <div class="cd-edit-banner ${activeHlInfo.matchCount === 0 ? "is-cleared" : ""}" id="cdEditBanner">
+            <span class="cd-edit-banner-text" id="cdEditBannerText">
+              ${cdIcon(activeHlInfo.matchCount === 0 ? "check" : "pencil", 13)}
+              <span>${activeHlInfo.matchCount > 0
+                ? `Đang sửa bài cũ • Còn <strong>${activeHlInfo.matchCount}</strong> chỗ sai được tô vàng`
+                : "Đã sửa hết các cụm được tô vàng — bấm Gửi AI để chấm lại!"}</span>
+            </span>
+            <div class="cd-edit-banner-actions">
+              ${activeHlInfo.matchCount > 0 ? `<button type="button" class="cd-edit-jump-btn" id="cdJumpHighlightBtn" title="Nhảy con trỏ tới chỗ tô vàng tiếp theo">${cdIcon("arrowDown", 12)}<span>Tới lỗi</span></button>` : ""}
+              <button type="button" class="cd-edit-close-btn" id="cdClearHighlightBtn" title="Tắt tô vàng">${cdIcon("x", 12)}</button>
+            </div>
+          </div>
+        ` : ""}
         <div class="cd-vsearch-anchor">
           <div id="cdVSearchPopup" class="cd-vsearch-popup" style="display:none;"></div>
           <div class="cd-chat-input-row">
-            <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea" rows="3" placeholder="Full tiếng Nhật + số → Chấm • Kèm tiếng Việt → Hỏi Sensei • Enter gửi • Shift+Enter xuống hàng" ${cdState.isGradingAi ? "disabled" : ""}>${cdEsc(cdState.lastInput)}</textarea>
+            <div class="cd-hl-editor ${activeHlState ? "is-highlighting" : ""}">
+              <div id="cdHighlightBackdrop" class="cd-hl-backdrop jp" aria-hidden="true">${activeHlInfo.html}</div>
+              <textarea id="cdAnswerInput" class="cd-textarea jp cd-chat-textarea cd-hl-textarea" rows="${activeHlState ? 5 : 3}" placeholder="Full tiếng Nhật + số → Chấm • Kèm tiếng Việt → Hỏi Sensei • Enter gửi • Shift+Enter xuống hàng" ${cdState.isGradingAi ? "disabled" : ""}>${cdEsc(cdState.lastInput)}</textarea>
+            </div>
             <button type="button" class="btn btn-primary cd-chat-send-btn" id="cdGradeAiBtn" title="Gửi cho AI (Enter • Shift+Enter xuống hàng)" ${cdState.isGradingAi ? "disabled" : ""}>
               ${cdState.isGradingAi ? "..." : `${cdIcon("send", 14)}<span>Gửi AI</span>`}
             </button>
@@ -3061,6 +3280,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
     chatClearBtn.onclick = () => {
       cdState.chatThreads[activeQ.id] = [{ role: "assistant", kind: "prompt", qid: activeQ.id }];
       cdSetDraft(activeQ.id, "");
+      if (cdState.editHighlights) delete cdState.editHighlights[activeQ.id];
       cdState.lastResult = null;
       cdSaveChatThreads();
       if (typeof showToast === "function") showToast(`Đã xóa lịch sử chat đoạn ${activeQ.id}.`, "info");
@@ -3189,6 +3409,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
     }
     inputEl.value = nextVal;
     cdSetDraft(activeQ.id, nextVal);
+    if (typeof syncHighlightBackdrop === "function") syncHighlightBackdrop();
     vSearch.savedStart = nextCaret;
     vSearch.savedEnd = nextCaret;
     vSearch.dismissedSlashPos = -1;
@@ -3356,7 +3577,122 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
     };
   }
 
+  const backdropEl = document.getElementById("cdHighlightBackdrop");
+  const syncHighlightBackdrop = () => {
+    const hlState = cdState.editHighlights && cdState.editHighlights[activeQ.id];
+    if (!inputEl || !backdropEl) return;
+    if (!hlState) {
+      backdropEl.innerHTML = cdEsc(inputEl.value) + "\n";
+      return;
+    }
+    const info = cdBuildHighlightBackdropHtml(inputEl.value, hlState.spans);
+    backdropEl.innerHTML = info.html;
+    backdropEl.scrollTop = inputEl.scrollTop;
+    backdropEl.scrollLeft = inputEl.scrollLeft;
+    const bannerEl = document.getElementById("cdEditBanner");
+    const textEl = document.getElementById("cdEditBannerText");
+    const jumpEl = document.getElementById("cdJumpHighlightBtn");
+    if (bannerEl) bannerEl.classList.toggle("is-cleared", info.matchCount === 0);
+    if (textEl) {
+      textEl.innerHTML = `${cdIcon(info.matchCount === 0 ? "check" : "pencil", 13)}<span>${info.matchCount > 0
+        ? `Đang sửa bài cũ • Còn <strong>${info.matchCount}</strong> chỗ sai được tô vàng`
+        : "Đã sửa hết các cụm được tô vàng — bấm Gửi AI để chấm lại!"}</span>`;
+    }
+    if (jumpEl) jumpEl.style.display = info.matchCount > 0 ? "" : "none";
+  };
+
+  const jumpToHighlight = (preferredIdx = null) => {
+    const hlState = cdState.editHighlights && cdState.editHighlights[activeQ.id];
+    if (!hlState || !inputEl) return;
+    const ranges = cdFindHighlightRanges(inputEl.value, hlState.spans);
+    if (!ranges.length) return;
+    const idx = preferredIdx !== null ? (preferredIdx % ranges.length) : (hlState.cursorIdx % ranges.length);
+    const target = ranges[idx];
+    hlState.cursorIdx = (idx + 1) % ranges.length;
+    inputEl.focus();
+    if (typeof inputEl.setSelectionRange === "function") {
+      inputEl.setSelectionRange(target.start, target.end);
+    }
+    // Center the highlighted <mark> vertically inside the scrollable textarea + backdrop
+    if (backdropEl) {
+      const marks = backdropEl.querySelectorAll("mark.cd-hl-mark");
+      const markEl = marks[idx];
+      if (markEl) {
+        const desiredTop = Math.max(0, markEl.offsetTop - Math.round(inputEl.clientHeight / 3));
+        inputEl.scrollTop = desiredTop;
+        backdropEl.scrollTop = inputEl.scrollTop;
+      }
+    }
+  };
+
+  const startEditFromMsgIdx = (msgIdx) => {
+    const thread = cdEnsureChatThread(activeQ);
+    const msg = thread[msgIdx];
+    if (!msg || !msg.text) return;
+    const pairedFb = cdFindFeedbackForUserMsg(thread, msgIdx);
+    const spans = cdExtractWrongSpansFromFeedback(msg.text, pairedFb);
+    cdSetDraft(activeQ.id, msg.text);
+    cdState.editHighlights[activeQ.id] = {
+      spans,
+      cursorIdx: 0,
+      totalInitial: spans.length
+    };
+    renderCuratedDrill();
+    setTimeout(() => {
+      const comp = document.getElementById("cdChatComposer");
+      if (comp && typeof comp.scrollIntoView === "function") {
+        comp.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      const inp = document.getElementById("cdAnswerInput");
+      const bd = document.getElementById("cdHighlightBackdrop");
+      if (inp) {
+        const hl = cdState.editHighlights[activeQ.id];
+        const ranges = hl ? cdFindHighlightRanges(inp.value, hl.spans) : [];
+        inp.focus();
+        if (ranges.length && typeof inp.setSelectionRange === "function") {
+          inp.setSelectionRange(ranges[0].start, ranges[0].end);
+          hl.cursorIdx = ranges.length > 1 ? 1 : 0;
+          if (bd) {
+            const firstMark = bd.querySelector("mark.cd-hl-mark");
+            if (firstMark) {
+              const top = Math.max(0, firstMark.offsetTop - Math.round(inp.clientHeight / 3));
+              inp.scrollTop = top;
+              bd.scrollTop = inp.scrollTop;
+            }
+          }
+        }
+      }
+    }, 30);
+  };
+
+  document.querySelectorAll(".cd-user-edit-btn, .cd-user-edit-btn-inline").forEach(btn => {
+    btn.onclick = () => startEditFromMsgIdx(Number(btn.dataset.msgIdx));
+  });
+
+  const jumpHlBtn = document.getElementById("cdJumpHighlightBtn");
+  if (jumpHlBtn) {
+    jumpHlBtn.onclick = () => jumpToHighlight(null);
+  }
+
+  const clearHlBtn = document.getElementById("cdClearHighlightBtn");
+  if (clearHlBtn) {
+    clearHlBtn.onclick = () => {
+      if (cdState.editHighlights && cdState.editHighlights[activeQ.id]) {
+        delete cdState.editHighlights[activeQ.id];
+      }
+      renderCuratedDrill();
+      const inp = document.getElementById("cdAnswerInput");
+      if (inp) inp.focus();
+    };
+  }
+
   if (inputEl) {
+    inputEl.onscroll = () => {
+      if (backdropEl) {
+        backdropEl.scrollTop = inputEl.scrollTop;
+        backdropEl.scrollLeft = inputEl.scrollLeft;
+      }
+    };
     inputEl.onbeforeinput = (ev) => {
       if (vSearch.suppressKey && Date.now() < vSearch.suppressKey.until && ev.data === vSearch.suppressKey.ch) {
         ev.preventDefault();
@@ -3379,6 +3715,7 @@ function cdBindEvents(filtered, activeIdx, activeQ) {
         vSearch.suppressKey = null;
       }
       cdSetDraft(activeQ.id, inputEl.value);
+      syncHighlightBackdrop();
       syncInlineSlashSearch();
     };
     inputEl.onkeydown = (e) => {
