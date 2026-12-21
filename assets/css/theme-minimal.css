@@ -1442,3 +1442,316 @@ tbody tr:hover {
   color: #1e3a5f;
   margin: 8px 0 3px;
 }
+
+
+/* ============================================================
+   Dedicated 6-Stage Counting Practice Tab
+   ============================================================ */
+.cnt-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.cnt-stage-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #1e3a5f;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cnt-stage-btn:hover {
+  border-color: #1e3a5f;
+  background: #f8fafc;
+}
+
+.cnt-stage-btn.active {
+  color: #ffffff;
+  background: #1e3a5f;
+  border-color: #1e3a5f;
+}
+
+.cnt-stage-mini {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.cnt-stage-btn.active .cnt-stage-mini {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.cnt-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.cnt-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cnt-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cnt-mode-btn.active {
+  color: #ffffff;
+  background: #0f2744;
+  border-color: #0f2744;
+}
+
+.cnt-mode-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cnt-toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cnt-toggle-chip.is-on {
+  background: #eff6ff;
+  border-color: #1e3a5f;
+  color: #1e3a5f;
+}
+
+.cnt-toggle-chip input {
+  margin: 0;
+  accent-color: #1e3a5f;
+}
+
+.cnt-rule-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-left: 3px solid #1e3a5f;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.cnt-known-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.cnt-known-mini.is-on {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+.counting-card.is-known {
+  border-color: #86efac;
+  background: #f7fef9;
+}
+
+.counting-card.is-wrong-card {
+  border-color: #fbbf24;
+}
+
+.cnt-learn-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.cnt-fc-shell,
+.cnt-typ-shell,
+.cnt-empty-box {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.cnt-fc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cnt-fc-card {
+  text-align: center;
+  padding: 28px 20px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.cnt-fc-card:hover {
+  border-color: #1e3a5f;
+}
+
+.cnt-fc-card.is-flipped {
+  background: #ffffff;
+  border-color: #1e3a5f;
+}
+
+.cnt-fc-group {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.cnt-fc-prompt-num,
+.cnt-typ-num {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #0f2744;
+  line-height: 1.2;
+}
+
+.cnt-fc-prompt-jp,
+.cnt-typ-kanji {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #334155;
+  margin-top: 6px;
+}
+
+.cnt-fc-tap-hint {
+  margin-top: 18px;
+  font-size: 0.84rem;
+  color: #64748b;
+}
+
+.cnt-fc-answer {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.cnt-fc-reading {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #1e3a5f;
+}
+
+.cnt-fc-note {
+  margin-top: 6px;
+  font-size: 0.86rem;
+  color: #475569;
+}
+
+.cnt-fc-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.cnt-typ-prompt {
+  text-align: center;
+  padding: 20px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.cnt-typ-form {
+  display: flex;
+  gap: 8px;
+}
+
+.cnt-typ-input {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 1.05rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  outline: none;
+}
+
+.cnt-typ-input:focus {
+  border-color: #1e3a5f;
+  box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
+}
+
+.cnt-typ-fb {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 0.9rem;
+}
+
+.cnt-typ-fb.is-ok {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+
+.cnt-typ-fb.is-wrong {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
