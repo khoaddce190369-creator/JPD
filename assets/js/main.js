@@ -47,6 +47,7 @@ function renderView(view) {
   window.scrollTo({ top: 0, behavior: "instant" });
   if (view === "home") renderHome();
   else if (view === "counting") renderCounting();
+  else if (view === "kata-kanji" && typeof renderKataKanjiHub === "function") renderKataKanjiHub();
   else if (view === "speaking") renderSpeaking();
   else if (view === "drill-agent" && typeof renderDrillAgent === "function") renderDrillAgent();
   else if (view === "curated-drill" && typeof renderCuratedDrill === "function") renderCuratedDrill();

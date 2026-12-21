@@ -128,6 +128,7 @@ function renderHome() {
         <button type="button" class="dash-tool-btn" id="goExam">${svgIcon("clipboard", 16)}<span>Mock Test FE</span></button>
         <button type="button" class="dash-tool-btn" id="goPractice">${svgIcon("layers", 16)}<span>Small Test 1 &amp; 2</span></button>
         <button type="button" class="dash-tool-btn" id="goCounting">${svgIcon("hash", 16)}<span>Học đếm tiếng Nhật</span></button>
+        <button type="button" class="dash-tool-btn" id="goKataKanji">${svgIcon("book", 16)}<span>Katakana &amp; Kanji</span></button>
         <button type="button" class="dash-tool-btn" id="goPrintDocs">${svgIcon("printer", 16)}<span>Tài liệu in (4–7)</span></button>
       </div>
 
@@ -168,6 +169,8 @@ function renderHome() {
   const goCuratedDrill = document.getElementById("goCuratedDrill");
   if (goCuratedDrill && typeof renderCuratedDrill === "function") goCuratedDrill.onclick = () => renderCuratedDrill();
   document.getElementById("goCounting").onclick = () => renderCounting();
+  const goKataKanji = document.getElementById("goKataKanji");
+  if (goKataKanji && typeof renderKataKanjiHub === "function") goKataKanji.onclick = () => renderKataKanjiHub();
   document.getElementById("goPractice").onclick = () => renderPracticeHub();
   document.getElementById("goSpeaking").onclick = () => renderSpeaking();
   const goDrillAgent = document.getElementById("goDrillAgent");

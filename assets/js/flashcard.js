@@ -14,6 +14,7 @@ let _studyIndex = 0;
 let _studyFlipped = false;
 let _studyMode = "flashcard-jp"; // "flashcard-jp" | "flashcard-vi" | "quiz"
 let _studyHideReading = false;
+let _studyRevealOnFlip = false;
 let _studyReadingRevealed = false;
 let _studyModalTitle = "Học từ vựng";
 let _studyKnown = new Set();
@@ -256,6 +257,7 @@ function openVocabStudy(vocabList, opts = {}) {
   _studyCardFormat = opts.cardFormat || "standard";
   _studyMode = "flashcard-jp";
   _studyHideReading = !!opts.hideReading;
+  _studyRevealOnFlip = !!opts.revealOnFlip;
   _studyReadingRevealed = false;
   _studyModalTitle = opts.title || (_studyHideReading ? "Flashcard Từ vựng Kanji" : "Học từ vựng");
   _studyIndex = 0;
@@ -270,6 +272,7 @@ function openVocabStudy(vocabList, opts = {}) {
 function openKanjiStudy(kanjiList, opts = {}) {
   openVocabStudy(kanjiList, {
     hideReading: true,
+    revealOnFlip: opts.revealOnFlip !== undefined ? !!opts.revealOnFlip : true,
     cardFormat: "standard",
     title: opts.title || "Flashcard Từ vựng Kanji",
     fullPool: opts.fullPool || kanjiList
@@ -296,6 +299,9 @@ function studyHidePillText() {
   if (_studyCardFormat === "raw_kanji") {
     return _studyHideReading ? "Che On/Kun 2 chiều: BẬT" : "Che On/Kun: TẮT";
   }
+  if (_studyRevealOnFlip) {
+    return _studyHideReading ? "Hiragana ở mặt sau: BẬT" : "Hiragana ở mặt sau: TẮT";
+  }
   return _studyHideReading ? "Che Hiragana 2 chiều: BẬT" : "Che Hiragana: TẮT";
 }
 
@@ -313,7 +319,9 @@ function renderStudyModal() {
   const tabViLabel = isRaw ? "Thẻ (Nghĩa → Kanji/Âm)" : "Thẻ (Việt → Nhật)";
   const pillTitle = isRaw
     ? "Bắt buộc đoán âm Hán Việt & phát âm Kun/On ở cả 2 chiều"
-    : "Bắt buộc đoán cách đọc Hiragana ở cả 2 chiều";
+    : (_studyRevealOnFlip
+      ? "Ẩn Hiragana ở mặt có Kanji — lật thẻ để thấy cách đọc ngay lập tức"
+      : "Bắt buộc đoán cách đọc Hiragana ở cả 2 chiều");
 
   modal.innerHTML = `
     <div class="study-modal">
@@ -483,33 +491,46 @@ function renderFlashcardMode(body) {
       ${backDetailsHtml}
     `;
   } else {
-    // Mặt trước & sau cho Từ vựng chuẩn / Từ vựng Kanji ghép
+    // Mặt trước & sau cho Từ vựng chuẩn / Từ vựng Katakana / Từ vựng Kanji
+    const hasDistinctReading = !!(card.reading && card.reading.trim() && card.reading.trim() !== String(card.jp || "").trim());
+    const needsBackRevealBtn = _studyHideReading && !_studyRevealOnFlip && isViMode && !_studyReadingRevealed && hasDistinctReading;
+
     frontHtml = isViMode ? `
       <div class="fc-word" style="font-size:24px; font-weight:700;">
         <span>${card.vi}</span>
         <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${copyBtnHtml(card.vi)}</span>
       </div>
-      <div class="fc-hint">${_studyHideReading ? "Đoán chữ Kanji & cách đọc Hiragana rồi nhấn để lật" : "Nhấn để lật"}</div>
+      <div class="fc-hint">${_studyHideReading ? "Nhớ từ Kanji & cách đọc Hiragana rồi nhấn để lật" : "Nhấn để lật"}</div>
     ` : `
       <div class="fc-word jp">
         <span>${card.jp}</span>
         <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${_studyHideReading ? "" : speakBtnHtml}${copyBtnHtml(card.jp)}</span>
       </div>
-      ${!_studyHideReading && card.reading ? `<div class="fc-reading jp">${card.reading}</div>` : ""}
+      ${!_studyHideReading && hasDistinctReading ? `<div class="fc-reading jp">${card.reading}</div>` : ""}
       <div class="fc-hint">${_studyHideReading ? "Đoán cách đọc Hiragana & nghĩa rồi nhấn để lật" : "Nhấn để lật"}</div>
     `;
 
-    const backReadingHtml = card.reading ? (
-      (_studyHideReading && isViMode && !_studyReadingRevealed)
+    const backReadingHtml = hasDistinctReading ? (
+      needsBackRevealBtn
         ? `<div class="fc-reading-masked">
              <button type="button" class="fc-reveal-reading-btn" id="fcRevealReadingBtn">Hiện cách đọc Hiragana (Phím H)</button>
            </div>`
-        : `<div class="fc-reading jp">${card.reading}</div>`
+        : `<div class="fc-reading jp${_studyRevealOnFlip && _studyHideReading ? " fc-reading-prominent" : ""}">${card.reading}</div>`
     ) : "";
 
-    const backSpeakHtml = (_studyHideReading && isViMode && card.reading && !_studyReadingRevealed) ? "" : speakBtnHtml;
+    const backSpeakHtml = needsBackRevealBtn ? "" : speakBtnHtml;
 
-    backHtml = `
+    backHtml = (_studyRevealOnFlip && _studyHideReading && !isViMode) ? `
+      ${backReadingHtml}
+      <div class="fc-meaning">
+        <span>${card.vi}</span>
+        <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${backSpeakHtml}${copyBtnHtml(card.vi)}</span>
+      </div>
+      <div class="fc-word-ref jp">
+        <span>${card.jp}</span>
+        ${copyBtnHtml(card.jp)}
+      </div>
+    ` : `
       <div class="fc-word jp">
         <span>${card.jp}</span>
         <span style="display:inline-flex; gap:6px; margin-left:6px; vertical-align:middle;">${backSpeakHtml}${copyBtnHtml(card.jp)}</span>
@@ -687,7 +708,8 @@ function renderQuizMode(body) {
       }
     } else {
       qKind = Math.random() > 0.5 ? "jp2vi" : "vi2jp";
-      if (_studyHideReading && card.reading) {
+      const hasDistinctReading = !!(card.reading && card.reading.trim() && card.reading.trim() !== String(card.jp || "").trim());
+      if (_studyHideReading && hasDistinctReading) {
         const r = Math.random();
         qKind = r < 0.4 ? "jp2reading" : (r < 0.72 ? "jp2vi" : "vi2jp");
       }
@@ -724,7 +746,8 @@ function renderQuizMode(body) {
   } else if (qKind === "jp2reading") {
     promptHtml = `<div class="fc-word jp">${card.jp}</div><div class="fill-label">Cách đọc Hiragana của từ Kanji này là gì?</div>`;
   } else if (qKind === "jp2vi") {
-    promptHtml = `<div class="fc-word jp">${card.jp} ${_studyHideReading ? "" : speakBtnHtml}</div>${!_studyHideReading && card.reading ? `<div class="fc-reading jp">${card.reading}</div>` : ""}<div class="fill-label">Nghĩa tiếng Việt là gì?</div>`;
+    const showQuizReading = !_studyHideReading && card.reading && card.reading.trim() !== String(card.jp || "").trim();
+    promptHtml = `<div class="fc-word jp">${card.jp} ${_studyHideReading ? "" : speakBtnHtml}</div>${showQuizReading ? `<div class="fc-reading jp">${card.reading}</div>` : ""}<div class="fill-label">Nghĩa tiếng Việt là gì?</div>`;
   } else {
     promptHtml = `<div class="fc-meaning" style="font-size:24px; font-weight:700;">${card.vi}</div><div class="fill-label">Từ tiếng Nhật tương ứng là gì?</div>`;
   }
